@@ -58,6 +58,19 @@ def main() -> None:
     parser.add_argument("--eval-timeout", type=float, default=20.0)
     parser.add_argument("--hard-timeout", type=float, default=45.0)
     parser.add_argument("--bcb-repo", default="vendor/memrl/3rdparty/bigcodebench-main")
+    parser.add_argument(
+        "--team-policy",
+        default="governed_social_memory",
+        choices=(
+            "social_memory",
+            "governed_social_memory",
+            "self_rated_team",
+            "random_team",
+            "fixed_three_proxy",
+            "static_all",
+        ),
+        help="Dynamic team selection policy used by the role-free live orchestrator.",
+    )
     parser.add_argument("--continue-on-error", action="store_true", default=True)
     args = parser.parse_args()
 
@@ -92,6 +105,7 @@ def main() -> None:
             critique_max_tokens=args.critique_max_tokens,
             synthesis_max_tokens=args.synthesis_max_tokens,
             temperature=0.2,
+            team_policy=args.team_policy,
         ),
     )
 
@@ -105,6 +119,7 @@ def main() -> None:
         "min_team_size": args.min_team_size,
         "max_team_size": args.max_team_size,
         "seed": args.seed,
+        "team_policy": args.team_policy,
         "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     _write_json(output_dir / "run_plan.json", run_plan)
@@ -115,7 +130,7 @@ def main() -> None:
     traces: list[EpisodeTrace] = []
     pass_count = 0
     print(f"[live_bcb] output={output_dir}")
-    print(f"[live_bcb] model={settings.chat_model} tasks={len(task_ids)}")
+    print(f"[live_bcb] model={settings.chat_model} tasks={len(task_ids)} team_policy={args.team_policy}")
 
     for episode, task_id in enumerate(task_ids):
         task = problems[task_id]
@@ -339,4 +354,3 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
 
 if __name__ == "__main__":
     main()
-

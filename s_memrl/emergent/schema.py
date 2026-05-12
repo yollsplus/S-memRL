@@ -111,15 +111,29 @@ class CoalitionMemory:
     failures: int = 0
     total_utility: float = 0.0
     uses: int = 0
+    recent_utilities: list[float] = field(default_factory=list)
 
     @property
     def q_coalition(self) -> float:
         return self.total_utility / max(1, self.uses)
 
+    @property
+    def q_recent(self) -> float:
+        return sum(self.recent_utilities) / max(1, len(self.recent_utilities))
+
+    @property
+    def recent_failure_rate(self) -> float:
+        if not self.recent_utilities:
+            return 0.0
+        failures = sum(1 for value in self.recent_utilities if value < 0.0)
+        return failures / len(self.recent_utilities)
+
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["agent_ids"] = list(self.agent_ids)
         data["q_coalition"] = self.q_coalition
+        data["q_recent"] = self.q_recent
+        data["recent_failure_rate"] = self.recent_failure_rate
         return data
 
 

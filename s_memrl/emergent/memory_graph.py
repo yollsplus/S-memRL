@@ -109,6 +109,25 @@ class SocialMemoryGraph:
         signature_bonus = math.log1p(coalition.signatures.get(task.signature(), 0)) * 0.03
         return coalition.q_coalition + signature_bonus
 
+    def coalition_recent_fit(self, agent_ids: Iterable[str]) -> float:
+        cid = coalition_id(tuple(agent_ids))
+        coalition = self.coalitions.get(cid)
+        if coalition is None:
+            return 0.0
+        return coalition.q_recent
+
+    def coalition_recent_failure_rate(self, agent_ids: Iterable[str]) -> float:
+        cid = coalition_id(tuple(agent_ids))
+        coalition = self.coalitions.get(cid)
+        if coalition is None:
+            return 0.0
+        return coalition.recent_failure_rate
+
+    def coalition_uses(self, agent_ids: Iterable[str]) -> int:
+        cid = coalition_id(tuple(agent_ids))
+        coalition = self.coalitions.get(cid)
+        return 0 if coalition is None else coalition.uses
+
     def remember_episode(self, trace: EpisodeTrace) -> None:
         self.episodes_seen += 1
         selected = tuple(trace.selected_agents)
@@ -235,6 +254,9 @@ class SocialMemoryGraph:
             coalition.successes += 1
         else:
             coalition.failures += 1
+        coalition.recent_utilities.append(float(trace.utility))
+        if len(coalition.recent_utilities) > 8:
+            del coalition.recent_utilities[:-8]
         sig = trace.task.signature()
         coalition.signatures[sig] = coalition.signatures.get(sig, 0) + 1
 

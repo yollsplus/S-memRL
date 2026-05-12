@@ -7,6 +7,11 @@ import re
 
 from s_memrl.llm.openai_client import OpenAIChatClient
 
+try:
+    from memrl.bigcodebench_eval.bcb_adapter import extract_code_from_response
+except Exception:  # pragma: no cover - vendored MemRL is optional for non-BCB use.
+    extract_code_from_response = None
+
 from .memory_graph import SocialMemoryGraph
 from .schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
 from .team import TeamAssembler
@@ -23,6 +28,14 @@ whether you should propose, critique, repair, synthesize, abstain, or recommend
 another teammate.
 
 Return JSON only.
+"""
+
+SYNTHESIS_SYSTEM_PROMPT = ROLE_FREE_SYSTEM_PROMPT + """
+
+For synthesis phases, the JSON field `final_answer` must contain exactly one
+complete fenced Python code block. Do not put prose, markdown commentary, risk
+notes, or partial snippets in `final_answer`; put any uncertainty in
+`risk_notes`. If the task provides a required code prefix, preserve it exactly.
 """
 
 
@@ -47,7 +60,7 @@ CRITIQUE_SCHEMA = {
 SYNTHESIS_SCHEMA = {
     "action": "synthesize",
     "confidence": 0.0,
-    "final_answer": "complete final answer",
+    "final_answer": "```python\ncomplete executable Python code here\n```",
     "used_agents": ["agent-00"],
     "risk_notes": "remaining uncertainty",
 }
@@ -90,6 +103,7 @@ class LiveProtocolConfig:
     temperature: float = 0.2
     max_critiques_per_agent: int = 2
     unknown_outcome_utility: float = 0.0
+    team_policy: str = "social_memory"
 
 
 class RoleFreeLiveOrchestrator:
@@ -122,7 +136,7 @@ class RoleFreeLiveOrchestrator:
         task_prompt: str,
         verifier: OutcomeVerifier | None = None,
     ) -> LiveRunResult:
-        team = self.assembler.choose(task, policy="social_memory")
+        team = self.assembler.choose(task, policy=self.config.team_policy)
         proposal_turns = tuple(
             self._proposal_turn(agent_id=agent_id, task=task, task_prompt=task_prompt, team=team.agent_ids)
             for agent_id in team.agent_ids
@@ -145,7 +159,7 @@ class RoleFreeLiveOrchestrator:
             proposals=active_proposals,
             critiques=critique_turns,
         )
-        final_answer = str(synthesis_turn.payload.get("final_answer", ""))
+        final_answer = _coerce_final_answer(synthesis_turn)
         if verifier is None:
             passed = False
             verifier_note = "No verifier supplied; graph update uses neutral unknown-outcome utility."
@@ -166,7 +180,7 @@ class RoleFreeLiveOrchestrator:
         base_quality = max((_bounded_confidence(turn.confidence()) for turn in proposal_turns), default=0.0)
         trace = EpisodeTrace(
             episode=episode,
-            variant="live_role_free_social_memory",
+            variant=f"live_role_free_{self.config.team_policy}",
             task=task,
             selected_agents=team.agent_ids,
             final_agent=synthesizer,
@@ -248,6 +262,12 @@ class RoleFreeLiveOrchestrator:
             "proposals": [_compact_turn(turn) for turn in proposals],
             "critiques": [_compact_turn(turn) for turn in critiques],
             "output_schema": SYNTHESIS_SCHEMA,
+            "hard_requirements": [
+                "The final_answer field must be one fenced Python code block.",
+                "The code must be complete and executable.",
+                "Preserve the required function signature and code prefix.",
+                "Do not return an empty final_answer.",
+            ],
         }
         return self._chat_json(agent_id, "synthesis", prompt, self.config.synthesis_max_tokens)
 
@@ -258,9 +278,10 @@ class RoleFreeLiveOrchestrator:
         payload: dict,
         max_tokens: int,
     ) -> LiveAgentTurn:
+        system_prompt = SYNTHESIS_SYSTEM_PROMPT if phase == "synthesis" else ROLE_FREE_SYSTEM_PROMPT
         response = self.chat_client.chat(
             [
-                {"role": "system", "content": ROLE_FREE_SYSTEM_PROMPT},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": json.dumps(payload, indent=2, sort_keys=True)},
             ],
             temperature=self.config.temperature,
@@ -367,6 +388,17 @@ def _compact_turn(turn: LiveAgentTurn) -> dict:
         "confidence": turn.confidence(),
         "payload": turn.payload,
     }
+
+
+def _coerce_final_answer(turn: LiveAgentTurn) -> str:
+    value = str(turn.payload.get("final_answer", "") or "").strip()
+    if value:
+        return value
+    if extract_code_from_response is not None:
+        code = extract_code_from_response(turn.raw)
+        if code.strip():
+            return f"```python\n{code.strip()}\n```"
+    return str(turn.raw or "")
 
 
 def _bounded_confidence(value: float) -> float:
