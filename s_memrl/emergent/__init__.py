@@ -1,6 +1,7 @@
 """Role-free emergent social memory research components."""
 
 from .arena import EmergentArena, HiddenAgent
+from .live_protocol import LiveProtocolConfig, LiveRunResult, RoleFreeLiveOrchestrator
 from .memory_graph import SocialMemoryGraph
 from .schema import (
     AgentProfile,
@@ -18,8 +19,10 @@ __all__ = [
     "EmergentArena",
     "EpisodeTrace",
     "HiddenAgent",
+    "LiveProtocolConfig",
+    "LiveRunResult",
+    "RoleFreeLiveOrchestrator",
     "SocialMemoryGraph",
     "TaskDescriptor",
     "TeamAssembler",
 ]
-

@@ -117,3 +117,21 @@ social-memory graph as long as they emit:
 - outcome
 - pairwise contribution signals
 
+## Live Protocol
+
+The branch also defines a live LLM protocol in
+`s_memrl.emergent.live_protocol.RoleFreeLiveOrchestrator`.
+
+The live protocol keeps the same population-level idea:
+
+1. `TeamAssembler` selects agents from the social-memory graph.
+2. Every selected agent receives the same role-free system prompt.
+3. Each agent may propose, abstain, or recommend another teammate.
+4. Agents then critique peer proposals.
+5. A synthesizer is chosen by confidence plus remembered reliability.
+6. A verifier, when available, converts the final answer into pass/fail.
+7. The result updates `AgentProfile`, `EdgeMemory`, and `CoalitionMemory`.
+
+This is the bridge from the controlled arena to real BigCodeBench or OS-style
+experiments. The crucial constraint is that the prompt never assigns fixed
+roles; agents only see learned social identity summaries.
