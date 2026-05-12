@@ -127,6 +127,7 @@ def main() -> None:
         "seed": args.seed,
         "team_policy": args.team_policy,
         "empty_response_retries": args.empty_response_retries,
+        "empty_response_retry_phases": ["synthesis"],
         "format_retry_enabled": not args.disable_format_retry,
         "format_retry_max_tokens": args.format_retry_max_tokens,
         "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),

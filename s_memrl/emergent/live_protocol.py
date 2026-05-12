@@ -106,6 +106,7 @@ class LiveProtocolConfig:
     unknown_outcome_utility: float = 0.0
     team_policy: str = "social_memory"
     empty_response_retries: int = 1
+    empty_response_retry_phases: tuple[str, ...] = ("synthesis",)
     enable_format_retry: bool = True
     format_retry_max_tokens: int = 4096
 
@@ -345,7 +346,9 @@ class RoleFreeLiveOrchestrator:
             temperature=self.config.temperature,
             max_tokens=max_tokens,
         )
-        for retry_index in range(self.config.empty_response_retries):
+        should_retry_empty = phase in set(self.config.empty_response_retry_phases)
+        retry_count = self.config.empty_response_retries if should_retry_empty else 0
+        for retry_index in range(retry_count):
             if response.content.strip():
                 break
             retry_payload = dict(payload)
