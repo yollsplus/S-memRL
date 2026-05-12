@@ -34,6 +34,7 @@ def build_report(run_dir: Path) -> str:
 
     status_counts = Counter(row.get("status", "") for row in progress)
     empty_code = [row["task_id"] for row in progress if row.get("verifier_note") == "empty_code"]
+    format_retry_count = sum(1 for row in progress if row.get("format_retry_used"))
     missing_modules = [
         (row["task_id"], _missing_module(row.get("verifier_note", "")))
         for row in progress
@@ -60,6 +61,7 @@ def build_report(run_dir: Path) -> str:
         f"- Early pass rate: `{mean(pass_curve[:midpoint]) if pass_curve else 0.0:.3f}`",
         f"- Late pass rate: `{mean(pass_curve[midpoint:]) if pass_curve[midpoint:] else 0.0:.3f}`",
         f"- Empty-code failures: `{len(empty_code)}`",
+        f"- Format retries used: `{format_retry_count}`",
         f"- Missing-module failures: `{len(missing_modules)}`",
         "",
         "## Failure Hygiene",
@@ -169,4 +171,3 @@ def _float(value: Any) -> float:
 
 if __name__ == "__main__":
     main()
-

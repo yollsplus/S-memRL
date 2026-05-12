@@ -55,6 +55,9 @@ def main() -> None:
     parser.add_argument("--proposal-max-tokens", type=int, default=1800)
     parser.add_argument("--critique-max-tokens", type=int, default=1000)
     parser.add_argument("--synthesis-max-tokens", type=int, default=3600)
+    parser.add_argument("--format-retry-max-tokens", type=int, default=8192)
+    parser.add_argument("--empty-response-retries", type=int, default=2)
+    parser.add_argument("--disable-format-retry", action="store_true")
     parser.add_argument("--eval-timeout", type=float, default=20.0)
     parser.add_argument("--hard-timeout", type=float, default=45.0)
     parser.add_argument("--bcb-repo", default="vendor/memrl/3rdparty/bigcodebench-main")
@@ -104,6 +107,9 @@ def main() -> None:
             proposal_max_tokens=args.proposal_max_tokens,
             critique_max_tokens=args.critique_max_tokens,
             synthesis_max_tokens=args.synthesis_max_tokens,
+            format_retry_max_tokens=args.format_retry_max_tokens,
+            empty_response_retries=args.empty_response_retries,
+            enable_format_retry=not args.disable_format_retry,
             temperature=0.2,
             team_policy=args.team_policy,
         ),
@@ -120,6 +126,9 @@ def main() -> None:
         "max_team_size": args.max_team_size,
         "seed": args.seed,
         "team_policy": args.team_policy,
+        "empty_response_retries": args.empty_response_retries,
+        "format_retry_enabled": not args.disable_format_retry,
+        "format_retry_max_tokens": args.format_retry_max_tokens,
         "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     _write_json(output_dir / "run_plan.json", run_plan)
@@ -167,6 +176,9 @@ def main() -> None:
                     "proposal_turns": [turn.__dict__ for turn in result.proposal_turns],
                     "critique_turns": [turn.__dict__ for turn in result.critique_turns],
                     "synthesis_turn": result.synthesis_turn.__dict__,
+                    "format_retry_turn": result.format_retry_turn.__dict__
+                    if result.format_retry_turn is not None
+                    else None,
                 },
             )
             status = "PASS" if trace.passed else "FAIL"
@@ -180,6 +192,7 @@ def main() -> None:
                 "final_agent": trace.final_agent,
                 "duration_s": round(time.time() - started, 2),
                 "verifier_note": result.verifier_note[:500],
+                "format_retry_used": result.format_retry_turn is not None,
             }
             _append_jsonl(progress_path, record)
             print(

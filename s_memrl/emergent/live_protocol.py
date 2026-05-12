@@ -91,6 +91,7 @@ class LiveRunResult:
     proposal_turns: tuple[LiveAgentTurn, ...]
     critique_turns: tuple[LiveAgentTurn, ...]
     synthesis_turn: LiveAgentTurn
+    format_retry_turn: LiveAgentTurn | None
     final_answer: str
     verifier_note: str
 
@@ -104,6 +105,9 @@ class LiveProtocolConfig:
     max_critiques_per_agent: int = 2
     unknown_outcome_utility: float = 0.0
     team_policy: str = "social_memory"
+    empty_response_retries: int = 1
+    enable_format_retry: bool = True
+    format_retry_max_tokens: int = 4096
 
 
 class RoleFreeLiveOrchestrator:
@@ -160,23 +164,40 @@ class RoleFreeLiveOrchestrator:
             critiques=critique_turns,
         )
         final_answer = _coerce_final_answer(synthesis_turn)
+        format_retry_turn = None
         if verifier is None:
             passed = False
             verifier_note = "No verifier supplied; graph update uses neutral unknown-outcome utility."
             utility = self.config.unknown_outcome_utility
         else:
             passed, verifier_note = verifier(task, final_answer)
+            if self.config.enable_format_retry and _should_format_retry(verifier_note):
+                format_retry_turn = self._format_retry_turn(
+                    agent_id=synthesizer,
+                    task=task,
+                    task_prompt=task_prompt,
+                    proposals=active_proposals,
+                    critiques=critique_turns,
+                    failed_answer=final_answer,
+                    verifier_note=verifier_note,
+                )
+                retry_answer = _coerce_final_answer(format_retry_turn)
+                retry_passed, retry_note = verifier(task, retry_answer)
+                final_answer = retry_answer
+                passed = retry_passed
+                verifier_note = f"{retry_note} [format_retry_after={verifier_note}]"
             utility = 1.0 if passed else -0.35
 
+        credit_turn = format_retry_turn or synthesis_turn
         contributions = self._contributions(
             team.agent_ids,
             proposal_turns,
             critique_turns,
-            synthesis_turn,
+            credit_turn,
             passed=passed,
             verifier_known=verifier is not None,
         )
-        final_quality = _bounded_confidence(synthesis_turn.confidence())
+        final_quality = _bounded_confidence(credit_turn.confidence())
         base_quality = max((_bounded_confidence(turn.confidence()) for turn in proposal_turns), default=0.0)
         trace = EpisodeTrace(
             episode=episode,
@@ -192,7 +213,11 @@ class RoleFreeLiveOrchestrator:
             contributions=contributions,
             coalition_id=coalition_id(team.agent_ids),
             rationale=team.rationale,
-            memory_snapshot={"live_protocol": "role_free_v1", "predicted_team_score": team.predicted_score},
+            memory_snapshot={
+                "live_protocol": "role_free_v1",
+                "predicted_team_score": team.predicted_score,
+                "format_retry_used": format_retry_turn is not None,
+            },
         )
         if verifier is not None:
             self.graph.remember_episode(trace)
@@ -201,6 +226,7 @@ class RoleFreeLiveOrchestrator:
             proposal_turns=proposal_turns,
             critique_turns=critique_turns,
             synthesis_turn=synthesis_turn,
+            format_retry_turn=format_retry_turn,
             final_answer=final_answer,
             verifier_note=verifier_note,
         )
@@ -271,6 +297,37 @@ class RoleFreeLiveOrchestrator:
         }
         return self._chat_json(agent_id, "synthesis", prompt, self.config.synthesis_max_tokens)
 
+    def _format_retry_turn(
+        self,
+        *,
+        agent_id: str,
+        task: TaskDescriptor,
+        task_prompt: str,
+        proposals: tuple[LiveAgentTurn, ...],
+        critiques: tuple[LiveAgentTurn, ...],
+        failed_answer: str,
+        verifier_note: str,
+    ) -> LiveAgentTurn:
+        prompt = {
+            "phase": "format_retry",
+            "agent_id": agent_id,
+            "task": task.to_dict(),
+            "task_prompt": task_prompt,
+            "social_identity": self._identity_summary(agent_id, task),
+            "proposals": [_compact_turn(turn) for turn in proposals],
+            "critiques": [_compact_turn(turn) for turn in critiques],
+            "failed_answer": failed_answer,
+            "verifier_note": verifier_note,
+            "output_schema": SYNTHESIS_SCHEMA,
+            "hard_requirements": [
+                "Return JSON only.",
+                "The final_answer field must contain one fenced Python code block.",
+                "Do not explain the fix outside JSON.",
+                "Repair only output formatting, missing code, or syntax; preserve the intended solution.",
+            ],
+        }
+        return self._chat_json(agent_id, "synthesis", prompt, self.config.format_retry_max_tokens)
+
     def _chat_json(
         self,
         agent_id: str,
@@ -279,14 +336,31 @@ class RoleFreeLiveOrchestrator:
         max_tokens: int,
     ) -> LiveAgentTurn:
         system_prompt = SYNTHESIS_SYSTEM_PROMPT if phase == "synthesis" else ROLE_FREE_SYSTEM_PROMPT
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": json.dumps(payload, indent=2, sort_keys=True)},
+        ]
         response = self.chat_client.chat(
-            [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": json.dumps(payload, indent=2, sort_keys=True)},
-            ],
+            messages,
             temperature=self.config.temperature,
             max_tokens=max_tokens,
         )
+        for retry_index in range(self.config.empty_response_retries):
+            if response.content.strip():
+                break
+            retry_payload = dict(payload)
+            retry_payload["empty_response_retry"] = {
+                "attempt": retry_index + 1,
+                "instruction": "Your previous response had empty visible content. Return the requested JSON with visible content.",
+            }
+            response = self.chat_client.chat(
+                [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": json.dumps(retry_payload, indent=2, sort_keys=True)},
+                ],
+                temperature=self.config.temperature,
+                max_tokens=max(max_tokens, self.config.format_retry_max_tokens),
+            )
         parsed = _parse_json_object(response.content)
         return LiveAgentTurn(agent_id=agent_id, phase=phase, payload=parsed, raw=response.content)
 
@@ -399,6 +473,11 @@ def _coerce_final_answer(turn: LiveAgentTurn) -> str:
         if code.strip():
             return f"```python\n{code.strip()}\n```"
     return str(turn.raw or "")
+
+
+def _should_format_retry(verifier_note: str) -> bool:
+    lowered = str(verifier_note or "").lower()
+    return "empty_code" in lowered or "syntax_error" in lowered
 
 
 def _bounded_confidence(value: float) -> float:
