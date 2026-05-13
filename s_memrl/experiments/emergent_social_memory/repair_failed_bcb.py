@@ -141,6 +141,7 @@ def main() -> None:
         final_note = verifier_note
         final_answer = failed_answer
         repair_records: list[dict[str, Any]] = []
+        failed_final_agents: set[str] = set()
 
         for attempt in range(1, args.repair_attempts + 1):
             started = time.time()
@@ -154,6 +155,7 @@ def main() -> None:
                     attempt=attempt,
                     team_policy=args.team_policy,
                     repair_max_tokens=args.repair_max_tokens,
+                    avoid_final_agents=failed_final_agents,
                 )
                 passed, note = _verify_bcb(
                     task=task,
@@ -191,6 +193,8 @@ def main() -> None:
                 final_answer = repair["final_answer"]
                 final_note = note
                 task_passed = passed
+                if not passed:
+                    failed_final_agents.add(str(repair["final_agent"]))
                 print(
                     f"[repair] {index:03d}/{len(failed_rows)} {task_id} "
                     f"attempt={attempt} {'PASS' if passed else 'FAIL'} "
@@ -242,7 +246,9 @@ def _run_social_repair_attempt(
     attempt: int,
     team_policy: str,
     repair_max_tokens: int,
+    avoid_final_agents: set[str] | None = None,
 ) -> dict[str, Any]:
+    avoid_final_agents = avoid_final_agents or set()
     team = orchestrator.assembler.choose(task, policy=team_policy)
     diagnosis_turns = tuple(
         orchestrator._chat_json(
@@ -258,6 +264,7 @@ def _run_social_repair_attempt(
                 "social_identity": orchestrator._identity_summary(agent_id, task),
                 "failed_answer": failed_answer,
                 "verifier_note": verifier_note,
+                "avoid_final_agents": sorted(avoid_final_agents),
                 "output_schema": DIAGNOSIS_SCHEMA,
                 "hard_requirements": [
                     "Diagnose the concrete semantic cause of failure.",
@@ -269,8 +276,11 @@ def _run_social_repair_attempt(
         )
         for agent_id in team.agent_ids
     )
+    final_candidates = tuple(agent_id for agent_id in team.agent_ids if agent_id not in avoid_final_agents)
+    if not final_candidates:
+        final_candidates = team.agent_ids
     final_agent = max(
-        team.agent_ids,
+        final_candidates,
         key=lambda agent_id: (
             _turn_confidence(diagnosis_turns, agent_id)
             + 0.35 * orchestrator.graph.agents[agent_id].rescue_rate
@@ -291,6 +301,7 @@ def _run_social_repair_attempt(
             "social_identity": orchestrator._identity_summary(final_agent, task),
             "failed_answer": failed_answer,
             "verifier_note": verifier_note,
+            "avoid_final_agents": sorted(avoid_final_agents),
             "diagnoses": [
                 {
                     "agent_id": turn.agent_id,
@@ -305,6 +316,7 @@ def _run_social_repair_attempt(
                 "The final_answer field must contain one complete fenced Python code block.",
                 "Preserve the exact required function signature and entry point.",
                 "Use verifier_note to repair semantics, not just formatting.",
+                "If avoid_final_agents is non-empty, do not copy their failed repair strategy.",
                 "The repaired code must be self-contained and executable.",
             ],
         },
