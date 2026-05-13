@@ -1,6 +1,6 @@
 # Role-Free Social Memory Live BigCodeBench 50 Result
 
-Date: 2026-05-12
+Date: 2026-05-12 and 2026-05-13
 
 Branch: `research/emergent-social-memory`
 
@@ -8,7 +8,29 @@ Output:
 
 ```text
 /home/ykz/smemrl-results/emergent_live_bcb_50_20260512
+/home/ykz/smemrl-results/emergent_live_bcb_50_governed_synthretry_20260513
 ```
+
+Latest repair analysis:
+
+```text
+docs/S-MemRL_无预设角色社会修复结果.md
+```
+
+## Latest Headline
+
+The best current result is no longer the first one-shot run. The strongest
+story is the governed role-free run plus runtime social repair:
+
+| Setting | Solved | Rate |
+| --- | ---: | ---: |
+| First role-free live run | 24/50 | 0.480 |
+| Governed one-shot with synthesis retry | 26/50 | 0.520 |
+| Governed + one social repair attempt | 35/50 | 0.700 |
+| Governed + two repair attempts with final-agent switching | 38/50 | 0.760 |
+
+The 0.760 number is not pass@1; it is a verifier-mediated runtime repair
+setting. The pass@1 result remains 26/50 for the latest governed run.
 
 Command:
 
@@ -137,4 +159,3 @@ The best research reading is:
 4. Re-run the same 50 tasks with the improved governance policy, then compare:
    pass@1, late pass rate, negative-edge ratio, coalition concentration, and
    empty-code count.
-
