@@ -14,7 +14,7 @@ from s_memrl.config import LLMSettings
 from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
 from s_memrl.emergent.arena import DEFAULT_SKILLS
 from s_memrl.emergent.reporting import write_episode_jsonl, write_summary_markdown, write_svg_dashboard
-from s_memrl.emergent.schema import EpisodeTrace, TaskDescriptor
+from s_memrl.emergent.schema import AgentContribution, EpisodeTrace, TaskDescriptor
 from s_memrl.llm.openai_client import OpenAIChatClient
 
 from memrl.bigcodebench_eval.bcb_adapter import extract_code_from_response
@@ -75,6 +75,11 @@ def main() -> None:
         help="Dynamic team selection policy used by the role-free live orchestrator.",
     )
     parser.add_argument("--continue-on-error", action="store_true", default=True)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume an existing output directory by replaying prior episodes into social memory.",
+    )
     args = parser.parse_args()
 
     output_dir = Path(args.output).expanduser().resolve()
@@ -115,6 +120,25 @@ def main() -> None:
         ),
     )
 
+    progress_path = output_dir / "progress.jsonl"
+    trace_path = output_dir / "episodes.jsonl"
+    sample_path = output_dir / "samples.jsonl"
+    traces: list[EpisodeTrace] = []
+    completed_task_ids: set[str] = set()
+    pass_count = 0
+    prior_progress = _read_jsonl(progress_path) if args.resume else []
+    if args.resume:
+        prior_traces = [_episode_trace_from_dict(item) for item in _read_jsonl(trace_path)]
+        for trace in prior_traces:
+            graph.remember_episode(trace)
+        traces.extend(prior_traces)
+        completed_task_ids = {
+            str(item["task_id"])
+            for item in prior_progress
+            if item.get("status") in {"PASS", "FAIL", "ERROR"} and "task_id" in item
+        }
+        pass_count = sum(1 for item in prior_progress if item.get("status") == "PASS")
+
     run_plan = {
         "task_ids": task_ids,
         "agent_ids": list(agent_ids),
@@ -130,19 +154,25 @@ def main() -> None:
         "empty_response_retry_phases": ["synthesis"],
         "format_retry_enabled": not args.disable_format_retry,
         "format_retry_max_tokens": args.format_retry_max_tokens,
+        "resume": args.resume,
+        "resumed_completed_tasks": len(completed_task_ids),
         "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
-    _write_json(output_dir / "run_plan.json", run_plan)
+    plan_path = output_dir / ("resume_plan.json" if args.resume else "run_plan.json")
+    _write_json(plan_path, run_plan)
 
-    progress_path = output_dir / "progress.jsonl"
-    trace_path = output_dir / "episodes.jsonl"
-    sample_path = output_dir / "samples.jsonl"
-    traces: list[EpisodeTrace] = []
-    pass_count = 0
     print(f"[live_bcb] output={output_dir}")
     print(f"[live_bcb] model={settings.chat_model} tasks={len(task_ids)} team_policy={args.team_policy}")
+    if args.resume:
+        print(
+            f"[live_bcb] resume=true completed={len(completed_task_ids)} "
+            f"loaded_traces={len(traces)} pass_count={pass_count}",
+            flush=True,
+        )
 
     for episode, task_id in enumerate(task_ids):
+        if task_id in completed_task_ids:
+            continue
         task = problems[task_id]
         task_desc = _task_descriptor(task, episode)
         prompt = get_prompt(task, split="instruct")
@@ -359,6 +389,56 @@ def _append_jsonl(path: Path, record: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    records: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    return records
+
+
+def _episode_trace_from_dict(data: dict[str, Any]) -> EpisodeTrace:
+    task = data["task"]
+    return EpisodeTrace(
+        episode=int(data["episode"]),
+        variant=str(data["variant"]),
+        task=TaskDescriptor(
+            task_id=str(task["task_id"]),
+            family=str(task["family"]),
+            required_skills={str(key): float(value) for key, value in task["required_skills"].items()},
+            difficulty=float(task.get("difficulty", 0.5)),
+            novelty=float(task.get("novelty", 0.0)),
+            metadata=dict(task.get("metadata", {})),
+        ),
+        selected_agents=tuple(str(agent_id) for agent_id in data["selected_agents"]),
+        final_agent=str(data["final_agent"]),
+        passed=bool(data["passed"]),
+        utility=float(data["utility"]),
+        base_quality=float(data["base_quality"]),
+        final_quality=float(data["final_quality"]),
+        cost=float(data["cost"]),
+        contributions=tuple(
+            AgentContribution(
+                agent_id=str(item["agent_id"]),
+                proposal_quality=float(item["proposal_quality"]),
+                critique_quality=float(item["critique_quality"]),
+                final_influence=float(item["final_influence"]),
+                rescued=bool(item.get("rescued", False)),
+                regressed=bool(item.get("regressed", False)),
+                cost=float(item.get("cost", 1.0)),
+            )
+            for item in data["contributions"]
+        ),
+        coalition_id=str(data["coalition_id"]),
+        rationale=str(data.get("rationale", "")),
+        memory_snapshot=dict(data.get("memory_snapshot", {})),
+    )
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
