@@ -412,7 +412,7 @@ def _write_repair_markdown(path: Path, summary: dict[str, Any], repair_results: 
         "",
         f"- Initial pass@1: `{summary['initial_pass']}/{summary['tasks_completed']} = {summary['initial_pass_at_1']:.3f}`",
         f"- Repaired failed tasks: `{summary['repair_success']}/{summary['failed_tasks_attempted']} = {summary['repair_success_rate_on_failures']:.3f}`",
-        f"- Final pass rate if one social repair is allowed: `{summary['final_pass_if_repair_allowed']}/{summary['tasks_completed']} = {summary['final_pass_rate_if_repair_allowed']:.3f}`",
+        f"- Final pass rate if social repair is allowed: `{summary['final_pass_if_repair_allowed']}/{summary['tasks_completed']} = {summary['final_pass_rate_if_repair_allowed']:.3f}`",
         "",
         "| Task | Repaired | Attempts | Final note |",
         "| --- | ---: | ---: | --- |",

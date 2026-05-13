@@ -28,8 +28,9 @@ story is the governed role-free run plus runtime social repair:
 | Governed one-shot with synthesis retry | 26/50 | 0.520 |
 | Governed + one social repair attempt | 35/50 | 0.700 |
 | Governed + two repair attempts with final-agent switching | 38/50 | 0.760 |
+| Governed + three repair attempts with final-agent switching | 39/50 | 0.780 |
 
-The 0.760 number is not pass@1; it is a verifier-mediated runtime repair
+The 0.780 number is not pass@1; it is a verifier-mediated runtime repair
 setting. The pass@1 result remains 26/50 for the latest governed run.
 
 Command:
