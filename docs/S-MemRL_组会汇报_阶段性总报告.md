@@ -1,9 +1,5 @@
 # S-MemRL 阶段性组会汇报总报告
 
-Date: 2026-05-13
-
-Branch: `research/emergent-social-memory`
-
 ## 0. 一句话总结
 
 这一阶段项目从最初的 S-MemRL 设计文档，逐步推进到了三层可运行实验：
@@ -43,7 +39,7 @@ score = w_sim * similarity + w_q * utility
 - role discipline：固定工作流阶段中是否遵守角色边界。
 - risk containment：是否识别并限制错误传播。
 
-## 2. 早期自研 smoke：为什么不直接作为论文实验
+## 2. 早期自研
 
 在接入原版 MemRL 前，项目先做了一个自研的 mini pipeline：
 
@@ -658,7 +654,7 @@ to ax.set_title('Distribution of Skewness').
 
 ## 11. 当前最适合汇报的研究故事
 
-我建议组会主线不要说：
+现在还不能算
 
 ```text
 我们用 social memory 提升了 BigCodeBench pass@1 到 0.78。
@@ -678,7 +674,7 @@ to ax.set_title('Distribution of Skewness').
 
 这条线比较稳，因为它承认了固定工作流的负结果，也解释了为什么新方向更有前途。
 
-## 12. 需要对导师诚实说明的限制
+## 12. 需要说明的限制
 
 1. **0.78 不是 pass@1**  
    它使用了 verifier feedback，属于 runtime repair/test-time learning 设定。
@@ -699,11 +695,9 @@ to ax.set_title('Distribution of Skewness').
    当前 edge memory 负边偏多，说明失败 credit 可能过度惩罚参与者。
 
 7. **成本还需要报告**  
-   social repair 提升明显，但 API 调用数和 token cost 也增加。组会可以先讲效果，论文需要加 cost frontier。
+   social repair 提升明显，但 API 调用数和 token cost 也增加。
 
-## 13. 下一步建议
-
-如果继续推进，我建议优先做三件事：
+## 13. 下一步
 
 1. **做 train/test transfer 版本**  
    用前 N 题生成 social memory，冻结后在 held-out 题上做 one-shot 和 repair。这样可以回应“是不是记住了同一批题”的质疑。
@@ -723,8 +717,6 @@ if repair fails:
 
 这会把“失败后转移控制权”从工程规则提升成 S-MemRL 的正式贡献点。
 
-## 14. 组会可用的结论页
-
-可以用下面这段作为最后一页：
+## 14. 结论
 
 > 本周的关键发现是：把 MemRL 简单改成固定多智能体工作流还不够，role memory 会改变行为，但不一定稳定提升 pass@1。真正有信号的是把 social memory 从“检索文本”升级为“协作控制层”。在无预设角色设置中，系统从运行时轨迹学习 agent reliability、rescue、regression、directed influence 和 coalition memory。它在 BigCodeBench 50 上 one-shot 达到 26/50，并在 verifier-mediated social repair 中额外修复 13 个失败任务，达到 39/50。这个结果说明，social memory 最有价值的地方可能是失败后的团队救援和控制权转移，而不是单纯给固定 prompt 链贴一条经验。
