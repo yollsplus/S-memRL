@@ -13,6 +13,7 @@ import traceback
 from s_memrl.config import LLMSettings
 from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
 from s_memrl.emergent.arena import DEFAULT_SKILLS
+from s_memrl.emergent.institutional_memory import InstitutionalMemory
 from s_memrl.experiments.emergent_social_memory.repair_failed_bcb import (
     _repair_trace,
     _run_social_repair_attempt,
@@ -322,6 +323,7 @@ def _run_repairs(
     attempt_path = repair_dir / "repair_attempts.jsonl"
     trace_path = repair_dir / "repair_traces.jsonl"
     task_results: list[dict[str, Any]] = []
+    institution = InstitutionalMemory()
     print(f"[transfer:repair] failed_test_tasks={len(failed)} max_attempts={max_attempts}")
     for index, row in enumerate(failed, start=1):
         task_id = str(row["task_id"])
@@ -331,6 +333,13 @@ def _run_repairs(
         task_prompt = _live_task_prompt(task, get_prompt(task, split="instruct"))
         final_answer = str(sample.get("final_answer", "") or "")
         final_note = str(row.get("verifier_note", "") or "")
+        institution.record_one_shot_failure(
+            task=task_desc,
+            verifier_note=final_note,
+            failed_team=row.get("team", []),
+            failed_final_agent=str(row.get("final_agent", "") or ""),
+            phase="held_out_test",
+        )
         failed_final_agents: set[str] = set()
         source_final_agent = str(row.get("final_agent", "") or "")
         if source_final_agent:
@@ -341,6 +350,12 @@ def _run_repairs(
             started = time.time()
             attempts_for_task = attempt
             try:
+                advice = institution.advice(
+                    task=task_desc,
+                    verifier_note=final_note,
+                    current_failed_team=row.get("team", []),
+                    current_failed_final_agent=str(row.get("final_agent", "") or ""),
+                )
                 repair = _run_social_repair_attempt(
                     orchestrator=orchestrator,
                     task=task_desc,
@@ -350,8 +365,10 @@ def _run_repairs(
                     attempt=attempt,
                     team_policy=orchestrator.config.team_policy,
                     repair_max_tokens=orchestrator.config.format_retry_max_tokens,
-                    avoid_final_agents=failed_final_agents,
-                    avoid_agent_sets=[set(row.get("team", []))],
+                    avoid_final_agents=failed_final_agents | advice.avoid_final_agents,
+                    avoid_agent_sets=advice.avoid_agent_sets,
+                    preferred_final_agents=advice.preferred_final_agents,
+                    protocol_guidance=advice.protocol_guidance,
                 )
                 passed, note = _verify_bcb(
                     task=task,
@@ -387,6 +404,15 @@ def _run_repairs(
                     "memory_updated": update_memory,
                 }
                 _append_jsonl(attempt_path, record)
+                institution.record_repair_attempt(
+                    task=task_desc,
+                    previous_verifier_note=final_note,
+                    repair_verifier_note=note,
+                    repair_team=repair["team"],
+                    final_agent=str(repair["final_agent"]),
+                    passed=passed,
+                    repair_notes=str(repair["repair_turn"].payload.get("repair_notes", "")),
+                )
                 final_answer = repair["final_answer"]
                 final_note = note
                 passed_after_repair = passed
@@ -429,6 +455,7 @@ def _run_repairs(
             }
         )
     _write_json(repair_dir / "repair_summary.json", _repair_summary(test_records, task_results))
+    institution.export(repair_dir / "institutional_memory")
     return task_results
 
 

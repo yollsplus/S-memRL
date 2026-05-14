@@ -13,6 +13,7 @@ import traceback
 from s_memrl.config import LLMSettings
 from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
 from s_memrl.emergent.arena import DEFAULT_SKILLS
+from s_memrl.emergent.institutional_memory import InstitutionalMemory
 from s_memrl.emergent.live_protocol import _coerce_final_answer
 from s_memrl.emergent.schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
 from s_memrl.emergent.team import TeamChoice
@@ -127,6 +128,7 @@ def main() -> None:
     attempt_path = output_dir / "repair_attempts.jsonl"
     repair_trace_path = output_dir / "repair_traces.jsonl"
     repair_results: list[dict[str, Any]] = []
+    institution = InstitutionalMemory()
     print(f"[repair] source={source_run}")
     print(f"[repair] output={output_dir} failed_tasks={len(failed_rows)} model={settings.chat_model}")
 
@@ -138,6 +140,12 @@ def main() -> None:
         task_prompt = _live_task_prompt(task, get_prompt(task, split="instruct"))
         failed_answer = str(sample.get("final_answer", "") or "")
         verifier_note = str(row.get("verifier_note", "") or "")
+        institution.record_one_shot_failure(
+            task=task_desc,
+            verifier_note=verifier_note,
+            failed_team=row.get("team", []),
+            failed_final_agent=str(row.get("final_agent", "") or ""),
+        )
         task_passed = False
         final_note = verifier_note
         final_answer = failed_answer
@@ -147,6 +155,12 @@ def main() -> None:
         for attempt in range(1, args.repair_attempts + 1):
             started = time.time()
             try:
+                advice = institution.advice(
+                    task=task_desc,
+                    verifier_note=final_note,
+                    current_failed_team=row.get("team", []),
+                    current_failed_final_agent=str(row.get("final_agent", "") or ""),
+                )
                 repair = _run_social_repair_attempt(
                     orchestrator=orchestrator,
                     task=task_desc,
@@ -156,8 +170,10 @@ def main() -> None:
                     attempt=attempt,
                     team_policy=args.team_policy,
                     repair_max_tokens=args.repair_max_tokens,
-                    avoid_final_agents=failed_final_agents,
-                    avoid_agent_sets=[],
+                    avoid_final_agents=failed_final_agents | advice.avoid_final_agents,
+                    avoid_agent_sets=advice.avoid_agent_sets,
+                    preferred_final_agents=advice.preferred_final_agents,
+                    protocol_guidance=advice.protocol_guidance,
                 )
                 passed, note = _verify_bcb(
                     task=task,
@@ -192,6 +208,15 @@ def main() -> None:
                 }
                 _append_jsonl(attempt_path, record)
                 repair_records.append(record)
+                institution.record_repair_attempt(
+                    task=task_desc,
+                    previous_verifier_note=final_note,
+                    repair_verifier_note=note,
+                    repair_team=repair["team"],
+                    final_agent=str(repair["final_agent"]),
+                    passed=passed,
+                    repair_notes=str(repair["repair_turn"].payload.get("repair_notes", "")),
+                )
                 final_answer = repair["final_answer"]
                 final_note = note
                 task_passed = passed
@@ -232,6 +257,7 @@ def main() -> None:
         )
 
     graph.export(output_dir / "social_memory_graph_after_repair")
+    institution.export(output_dir / "institutional_memory")
     summary = _build_summary(progress, repair_results, output_dir)
     _write_json(output_dir / "repair_summary.json", summary)
     _write_repair_markdown(output_dir / "repair_summary.md", summary, repair_results)
@@ -250,9 +276,13 @@ def _run_social_repair_attempt(
     repair_max_tokens: int,
     avoid_final_agents: set[str] | None = None,
     avoid_agent_sets: list[set[str]] | None = None,
+    preferred_final_agents: list[str] | None = None,
+    protocol_guidance: list[str] | None = None,
 ) -> dict[str, Any]:
     avoid_final_agents = avoid_final_agents or set()
     avoid_agent_sets = avoid_agent_sets or []
+    preferred_final_agents = preferred_final_agents or []
+    protocol_guidance = protocol_guidance or []
     team = orchestrator.assembler.choose(task, policy=team_policy)
     team = _diversify_repair_team(
         orchestrator=orchestrator,
@@ -276,6 +306,8 @@ def _run_social_repair_attempt(
                 "failed_answer": failed_answer,
                 "verifier_note": verifier_note,
                 "avoid_final_agents": sorted(avoid_final_agents),
+                "preferred_final_agents": preferred_final_agents,
+                "institutional_protocol_guidance": protocol_guidance,
                 "output_schema": DIAGNOSIS_SCHEMA,
                 "hard_requirements": [
                     "Diagnose the concrete semantic cause of failure.",
@@ -290,6 +322,11 @@ def _run_social_repair_attempt(
     final_candidates = tuple(agent_id for agent_id in team.agent_ids if agent_id not in avoid_final_agents)
     if not final_candidates:
         final_candidates = team.agent_ids
+    preferred_candidates = tuple(
+        agent_id for agent_id in preferred_final_agents if agent_id in final_candidates
+    )
+    if preferred_candidates:
+        final_candidates = preferred_candidates
     final_agent = max(
         final_candidates,
         key=lambda agent_id: (
@@ -313,6 +350,8 @@ def _run_social_repair_attempt(
             "failed_answer": failed_answer,
             "verifier_note": verifier_note,
             "avoid_final_agents": sorted(avoid_final_agents),
+            "preferred_final_agents": preferred_final_agents,
+            "institutional_protocol_guidance": protocol_guidance,
             "diagnoses": [
                 {
                     "agent_id": turn.agent_id,
@@ -328,6 +367,7 @@ def _run_social_repair_attempt(
                 "Preserve the exact required function signature and entry point.",
                 "Use verifier_note to repair semantics, not just formatting.",
                 "If avoid_final_agents is non-empty, do not copy their failed repair strategy.",
+                "If institutional_protocol_guidance is non-empty, treat it as team memory from prior incidents.",
                 "The repaired code must be self-contained and executable.",
             ],
         },

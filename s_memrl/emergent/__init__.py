@@ -2,6 +2,7 @@
 
 from .arena import EmergentArena, HiddenAgent
 from .live_protocol import LiveProtocolConfig, LiveRunResult, RoleFreeLiveOrchestrator
+from .institutional_memory import InstitutionalAdvice, InstitutionalMemory
 from .memory_graph import SocialMemoryGraph
 from .schema import (
     AgentProfile,
@@ -19,6 +20,8 @@ __all__ = [
     "EmergentArena",
     "EpisodeTrace",
     "HiddenAgent",
+    "InstitutionalAdvice",
+    "InstitutionalMemory",
     "LiveProtocolConfig",
     "LiveRunResult",
     "RoleFreeLiveOrchestrator",
