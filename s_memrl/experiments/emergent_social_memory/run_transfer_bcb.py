@@ -332,6 +332,9 @@ def _run_repairs(
         final_answer = str(sample.get("final_answer", "") or "")
         final_note = str(row.get("verifier_note", "") or "")
         failed_final_agents: set[str] = set()
+        source_final_agent = str(row.get("final_agent", "") or "")
+        if source_final_agent:
+            failed_final_agents.add(source_final_agent)
         passed_after_repair = False
         attempts_for_task = 0
         for attempt in range(1, max_attempts + 1):
