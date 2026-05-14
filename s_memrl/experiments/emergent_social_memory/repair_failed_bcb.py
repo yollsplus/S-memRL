@@ -15,6 +15,7 @@ from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, Socia
 from s_memrl.emergent.arena import DEFAULT_SKILLS
 from s_memrl.emergent.live_protocol import _coerce_final_answer
 from s_memrl.emergent.schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
+from s_memrl.emergent.team import TeamChoice
 from s_memrl.experiments.emergent_social_memory.run_live_bcb import (
     _live_task_prompt,
     _task_descriptor,
@@ -156,6 +157,7 @@ def main() -> None:
                     team_policy=args.team_policy,
                     repair_max_tokens=args.repair_max_tokens,
                     avoid_final_agents=failed_final_agents,
+                    avoid_agent_sets=[],
                 )
                 passed, note = _verify_bcb(
                     task=task,
@@ -247,9 +249,18 @@ def _run_social_repair_attempt(
     team_policy: str,
     repair_max_tokens: int,
     avoid_final_agents: set[str] | None = None,
+    avoid_agent_sets: list[set[str]] | None = None,
 ) -> dict[str, Any]:
     avoid_final_agents = avoid_final_agents or set()
+    avoid_agent_sets = avoid_agent_sets or []
     team = orchestrator.assembler.choose(task, policy=team_policy)
+    team = _diversify_repair_team(
+        orchestrator=orchestrator,
+        team=team,
+        task=task,
+        team_policy=team_policy,
+        avoid_agent_sets=avoid_agent_sets,
+    )
     diagnosis_turns = tuple(
         orchestrator._chat_json(
             agent_id,
@@ -331,6 +342,52 @@ def _run_social_repair_attempt(
         "repair_turn": repair_turn,
         "final_answer": _coerce_final_answer(repair_turn),
     }
+
+
+def _diversify_repair_team(
+    *,
+    orchestrator: RoleFreeLiveOrchestrator,
+    team: TeamChoice,
+    task: TaskDescriptor,
+    team_policy: str,
+    avoid_agent_sets: list[set[str]],
+) -> TeamChoice:
+    if not avoid_agent_sets:
+        return team
+    selected = set(team.agent_ids)
+    if all(selected != avoid for avoid in avoid_agent_sets):
+        return team
+
+    all_agents = tuple(orchestrator.graph.agents)
+    outside = [agent_id for agent_id in all_agents if agent_id not in selected]
+    if not outside:
+        return team
+
+    candidates: list[tuple[float, tuple[str, ...]]] = []
+    governed = team_policy == "governed_social_memory"
+    for removed in team.agent_ids:
+        for added in outside:
+            candidate = tuple(sorted((selected - {removed}) | {added}))
+            if any(set(candidate) == avoid for avoid in avoid_agent_sets):
+                continue
+            try:
+                score = orchestrator.assembler._team_score(
+                    candidate,
+                    task,
+                    include_edges=team_policy in {"social_memory", "governed_social_memory"},
+                    governed=governed,
+                )
+            except Exception:
+                score = sum(orchestrator.graph.agent_fit(agent_id, task) for agent_id in candidate)
+            candidates.append((score, candidate))
+    if not candidates:
+        return team
+    score, candidate = max(candidates)
+    return TeamChoice(
+        agent_ids=candidate,
+        rationale=team.rationale + "; repair diversified away from a previously failed coalition",
+        predicted_score=score,
+    )
 
 
 def _repair_trace(

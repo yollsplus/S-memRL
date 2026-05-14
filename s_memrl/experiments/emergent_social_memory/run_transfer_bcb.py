@@ -351,6 +351,7 @@ def _run_repairs(
                     team_policy=orchestrator.config.team_policy,
                     repair_max_tokens=orchestrator.config.format_retry_max_tokens,
                     avoid_final_agents=failed_final_agents,
+                    avoid_agent_sets=[set(row.get("team", []))],
                 )
                 passed, note = _verify_bcb(
                     task=task,
