@@ -140,6 +140,7 @@ class RoleFreeLiveOrchestrator:
         task: TaskDescriptor,
         task_prompt: str,
         verifier: OutcomeVerifier | None = None,
+        update_memory: bool = True,
     ) -> LiveRunResult:
         team = self.assembler.choose(task, policy=self.config.team_policy)
         proposal_turns = tuple(
@@ -220,7 +221,7 @@ class RoleFreeLiveOrchestrator:
                 "format_retry_used": format_retry_turn is not None,
             },
         )
-        if verifier is not None:
+        if verifier is not None and update_memory:
             self.graph.remember_episode(trace)
         return LiveRunResult(
             trace=trace,
