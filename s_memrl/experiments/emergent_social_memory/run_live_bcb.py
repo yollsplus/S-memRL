@@ -11,7 +11,13 @@ import time
 import traceback
 
 from s_memrl.config import LLMSettings
-from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
+from s_memrl.emergent import (
+    LiveProtocolConfig,
+    RoleFreeLiveOrchestrator,
+    SocialMemoryGraph,
+    SocialMemorySystem,
+    TeamAssembler,
+)
 from s_memrl.emergent.arena import DEFAULT_SKILLS
 from s_memrl.emergent.reporting import write_episode_jsonl, write_summary_markdown, write_svg_dashboard
 from s_memrl.emergent.schema import AgentContribution, EpisodeTrace, TaskDescriptor
@@ -97,6 +103,7 @@ def main() -> None:
     task_ids = args.task_ids or _select_task_ids(problems, count=args.task_count, offset=args.task_offset)
     agent_ids = tuple(f"agent-{idx:02d}" for idx in range(args.agent_count))
     graph = SocialMemoryGraph(agent_ids, DEFAULT_SKILLS)
+    memory_system = SocialMemorySystem(graph=graph)
     assembler = TeamAssembler(
         graph,
         rng=Random(args.seed),
@@ -108,6 +115,7 @@ def main() -> None:
         graph=graph,
         assembler=assembler,
         chat_client=chat_client,
+        memory_system=memory_system,
         config=LiveProtocolConfig(
             proposal_max_tokens=args.proposal_max_tokens,
             critique_max_tokens=args.critique_max_tokens,
@@ -130,7 +138,7 @@ def main() -> None:
     if args.resume:
         prior_traces = [_episode_trace_from_dict(item) for item in _read_jsonl(trace_path)]
         for trace in prior_traces:
-            graph.remember_episode(trace)
+            memory_system.remember_episode(trace, verifier_note="replayed from resume")
         traces.extend(prior_traces)
         completed_task_ids = {
             str(item["task_id"])
@@ -258,6 +266,7 @@ def main() -> None:
                 raise
 
     graph.export(output_dir / "social_memory_graph")
+    memory_system.export(output_dir / "social_memory_system")
     if traces:
         write_episode_jsonl(output_dir / "episodes.final.jsonl", traces)
         write_summary_markdown(
@@ -278,6 +287,7 @@ def main() -> None:
         "pass_count": pass_count,
         "pass_at_1": pass_count / max(1, len(traces)),
         "graph_snapshot": graph.snapshot().to_dict(),
+        "social_memory_system": memory_system.summary(),
     }
     _write_json(output_dir / "summary.json", summary)
     print(json.dumps(summary, indent=2, sort_keys=True), flush=True)

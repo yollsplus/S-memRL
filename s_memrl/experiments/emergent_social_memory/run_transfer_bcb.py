@@ -11,7 +11,13 @@ import time
 import traceback
 
 from s_memrl.config import LLMSettings
-from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
+from s_memrl.emergent import (
+    LiveProtocolConfig,
+    RoleFreeLiveOrchestrator,
+    SocialMemoryGraph,
+    SocialMemorySystem,
+    TeamAssembler,
+)
 from s_memrl.emergent.arena import DEFAULT_SKILLS
 from s_memrl.emergent.institutional_memory import InstitutionalMemory
 from s_memrl.experiments.emergent_social_memory.repair_failed_bcb import (
@@ -101,6 +107,7 @@ def main() -> None:
 
     agent_ids = tuple(f"agent-{idx:02d}" for idx in range(args.agent_count))
     graph = SocialMemoryGraph(agent_ids, DEFAULT_SKILLS)
+    memory_system = SocialMemorySystem(graph=graph)
     assembler = TeamAssembler(
         graph,
         rng=Random(args.seed),
@@ -112,6 +119,7 @@ def main() -> None:
         graph=graph,
         assembler=assembler,
         chat_client=chat_client,
+        memory_system=memory_system,
         config=LiveProtocolConfig(
             proposal_max_tokens=args.proposal_max_tokens,
             critique_max_tokens=args.critique_max_tokens,
@@ -161,6 +169,7 @@ def main() -> None:
         bcb_repo=args.bcb_repo,
     )
     graph.export(output_dir / "train_social_memory_graph")
+    memory_system.export(output_dir / "train_social_memory_system")
 
     test_records = _run_phase(
         phase="test",
@@ -174,6 +183,7 @@ def main() -> None:
         bcb_repo=args.bcb_repo,
     )
     graph.export(output_dir / "final_social_memory_graph")
+    memory_system.export(output_dir / "final_social_memory_system")
 
     repair_records = []
     if args.repair_attempts > 0:
@@ -190,6 +200,7 @@ def main() -> None:
             bcb_repo=args.bcb_repo,
         )
         graph.export(output_dir / "post_repair_social_memory_graph")
+        memory_system.export(output_dir / "post_repair_social_memory_system")
 
     summary = _build_transfer_summary(
         output_dir=output_dir,
@@ -197,6 +208,7 @@ def main() -> None:
         test_records=test_records,
         repair_records=repair_records,
         graph_snapshot=graph.snapshot().to_dict(),
+        social_memory_summary=memory_system.summary(),
     )
     _write_json(output_dir / "summary.json", summary)
     (output_dir / "summary.md").write_text(_summary_markdown(summary), encoding="utf-8")
@@ -323,7 +335,11 @@ def _run_repairs(
     attempt_path = repair_dir / "repair_attempts.jsonl"
     trace_path = repair_dir / "repair_traces.jsonl"
     task_results: list[dict[str, Any]] = []
-    institution = InstitutionalMemory()
+    institution = (
+        orchestrator.memory_system.institution
+        if orchestrator.memory_system is not None
+        else InstitutionalMemory()
+    )
     print(f"[transfer:repair] failed_test_tasks={len(failed)} max_attempts={max_attempts}")
     for index, row in enumerate(failed, start=1):
         task_id = str(row["task_id"])
@@ -386,7 +402,10 @@ def _run_repairs(
                     verifier_note=note,
                 )
                 if update_memory:
-                    orchestrator.graph.remember_episode(trace)
+                    if orchestrator.memory_system is not None:
+                        orchestrator.memory_system.remember_episode(trace, verifier_note=note)
+                    else:
+                        orchestrator.graph.remember_episode(trace)
                 _append_jsonl(trace_path, trace.to_dict())
                 record = {
                     "task_id": task_id,
@@ -466,6 +485,7 @@ def _build_transfer_summary(
     test_records: list[dict[str, Any]],
     repair_records: list[dict[str, Any]],
     graph_snapshot: dict[str, Any],
+    social_memory_summary: dict[str, Any],
 ) -> dict[str, Any]:
     train_pass = _count_status(train_records, "PASS")
     test_pass = _count_status(test_records, "PASS")
@@ -487,6 +507,7 @@ def _build_transfer_summary(
         "test_final_rate_with_repair": (test_pass + repair_success) / max(1, len(test_records)),
         "test_status_counts": dict(Counter(row.get("status", "") for row in test_records)),
         "graph_snapshot": graph_snapshot,
+        "social_memory_system": social_memory_summary,
     }
 
 
@@ -519,6 +540,9 @@ def _summary_markdown(summary: dict[str, Any]) -> str:
             "the held-out phase uses a frozen social memory graph learned from train tasks.",
             "",
             f"Graph snapshot: `{json.dumps(summary['graph_snapshot'], sort_keys=True)}`",
+            "",
+            "Social memory lifecycle snapshot: "
+            f"`{json.dumps(summary.get('social_memory_system', {}), sort_keys=True)}`",
             "",
         ]
     )

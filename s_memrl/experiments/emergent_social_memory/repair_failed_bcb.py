@@ -11,9 +11,14 @@ import time
 import traceback
 
 from s_memrl.config import LLMSettings
-from s_memrl.emergent import LiveProtocolConfig, RoleFreeLiveOrchestrator, SocialMemoryGraph, TeamAssembler
+from s_memrl.emergent import (
+    LiveProtocolConfig,
+    RoleFreeLiveOrchestrator,
+    SocialMemoryGraph,
+    SocialMemorySystem,
+    TeamAssembler,
+)
 from s_memrl.emergent.arena import DEFAULT_SKILLS
-from s_memrl.emergent.institutional_memory import InstitutionalMemory
 from s_memrl.emergent.live_protocol import _coerce_final_answer
 from s_memrl.emergent.schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
 from s_memrl.emergent.team import TeamChoice
@@ -85,8 +90,9 @@ def main() -> None:
     initial_traces = [_trace_from_dict(row) for row in _read_jsonl(source_run / "episodes.jsonl")]
     agent_ids = _agent_ids_from_run(source_run, initial_traces)
     graph = SocialMemoryGraph(agent_ids, DEFAULT_SKILLS)
+    memory_system = SocialMemorySystem(graph=graph)
     for trace in initial_traces:
-        graph.remember_episode(trace)
+        memory_system.remember_episode(trace, verifier_note="replayed from source repair run")
 
     assembler = TeamAssembler(
         graph,
@@ -99,6 +105,7 @@ def main() -> None:
         graph=graph,
         assembler=assembler,
         chat_client=chat_client,
+        memory_system=memory_system,
         config=LiveProtocolConfig(
             critique_max_tokens=args.diagnosis_max_tokens,
             synthesis_max_tokens=args.repair_max_tokens,
@@ -128,7 +135,7 @@ def main() -> None:
     attempt_path = output_dir / "repair_attempts.jsonl"
     repair_trace_path = output_dir / "repair_traces.jsonl"
     repair_results: list[dict[str, Any]] = []
-    institution = InstitutionalMemory()
+    institution = memory_system.institution
     print(f"[repair] source={source_run}")
     print(f"[repair] output={output_dir} failed_tasks={len(failed_rows)} model={settings.chat_model}")
 
@@ -190,7 +197,7 @@ def main() -> None:
                     passed=passed,
                     verifier_note=note,
                 )
-                graph.remember_episode(trace)
+                memory_system.remember_episode(trace, verifier_note=note)
                 _append_jsonl(repair_trace_path, trace.to_dict())
                 record = {
                     "task_id": task_id,
@@ -257,6 +264,7 @@ def main() -> None:
         )
 
     graph.export(output_dir / "social_memory_graph_after_repair")
+    memory_system.export(output_dir / "social_memory_system_after_repair")
     institution.export(output_dir / "institutional_memory")
     summary = _build_summary(progress, repair_results, output_dir)
     _write_json(output_dir / "repair_summary.json", summary)

@@ -14,6 +14,7 @@ except Exception:  # pragma: no cover - vendored MemRL is optional for non-BCB u
 
 from .memory_graph import SocialMemoryGraph
 from .schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
+from .social_memory_system import SocialMemorySystem
 from .team import TeamAssembler
 
 
@@ -127,11 +128,14 @@ class RoleFreeLiveOrchestrator:
         assembler: TeamAssembler,
         chat_client: OpenAIChatClient,
         config: LiveProtocolConfig | None = None,
+        memory_system: SocialMemorySystem | None = None,
     ):
         self.graph = graph
         self.assembler = assembler
         self.chat_client = chat_client
         self.config = config or LiveProtocolConfig()
+        self.memory_system = memory_system
+        self._active_retrieved_memory_ids: dict[str, tuple[str, ...]] = {}
 
     def run_task(
         self,
@@ -142,6 +146,7 @@ class RoleFreeLiveOrchestrator:
         verifier: OutcomeVerifier | None = None,
         update_memory: bool = True,
     ) -> LiveRunResult:
+        self._active_retrieved_memory_ids = {}
         team = self.assembler.choose(task, policy=self.config.team_policy)
         proposal_turns = tuple(
             self._proposal_turn(agent_id=agent_id, task=task, task_prompt=task_prompt, team=team.agent_ids)
@@ -219,10 +224,26 @@ class RoleFreeLiveOrchestrator:
                 "live_protocol": "role_free_v1",
                 "predicted_team_score": team.predicted_score,
                 "format_retry_used": format_retry_turn is not None,
+                "retrieved_social_memories": {
+                    agent_id: list(memory_ids)
+                    for agent_id, memory_ids in self._active_retrieved_memory_ids.items()
+                },
             },
         )
         if verifier is not None and update_memory:
-            self.graph.remember_episode(trace)
+            if self.memory_system is not None:
+                retrieved_ids = tuple(
+                    memory_id
+                    for memory_ids in self._active_retrieved_memory_ids.values()
+                    for memory_id in memory_ids
+                )
+                self.memory_system.remember_episode(
+                    trace,
+                    verifier_note=verifier_note,
+                    retrieved_ids=retrieved_ids,
+                )
+            else:
+                self.graph.remember_episode(trace)
         return LiveRunResult(
             trace=trace,
             proposal_turns=proposal_turns,
@@ -378,6 +399,11 @@ class RoleFreeLiveOrchestrator:
             if edge > 0.05:
                 strongest_peers.append({"target": peer_id, "task_edge_fit": edge})
         strongest_peers = sorted(strongest_peers, key=lambda item: item["task_edge_fit"], reverse=True)[:5]
+        retrieved_memories = []
+        if self.memory_system is not None:
+            retrieved = self.memory_system.retrieve(task, requester=agent_id, limit=5)
+            self._active_retrieved_memory_ids[agent_id] = tuple(item.memory_id for item in retrieved)
+            retrieved_memories = [item.to_prompt_dict() for item in retrieved]
         return {
             "agent_id": agent_id,
             "emergent_label": profile.to_dict()["emergent_label"],
@@ -387,6 +413,12 @@ class RoleFreeLiveOrchestrator:
             "rescue_rate": profile.rescue_rate,
             "regression_rate": profile.regression_rate,
             "helpful_outgoing_edges_for_this_task": strongest_peers,
+            "retrieved_social_memories": retrieved_memories,
+            "memory_lifecycle_rule": (
+                "Private memories are visible only to their owner until repeated positive "
+                "q_social evidence promotes them to shared memory. Shared memories can be "
+                "demoted or quarantined after harmful social evidence."
+            ),
             "instruction": "Use this as memory of your social identity, not as a fixed role.",
         }
 

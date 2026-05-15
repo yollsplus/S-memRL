@@ -11,10 +11,19 @@ from .schema import (
     EpisodeTrace,
     TaskDescriptor,
 )
+from .social_memory_system import (
+    CollaborationEvent,
+    LifecycleDecision,
+    MemoryLifecyclePolicy,
+    RetrievedSocialMemory,
+    SocialMemoryItem,
+    SocialMemorySystem,
+)
 from .team import TeamAssembler
 
 __all__ = [
     "AgentProfile",
+    "CollaborationEvent",
     "CoalitionMemory",
     "EdgeMemory",
     "EmergentArena",
@@ -22,10 +31,15 @@ __all__ = [
     "HiddenAgent",
     "InstitutionalAdvice",
     "InstitutionalMemory",
+    "LifecycleDecision",
     "LiveProtocolConfig",
     "LiveRunResult",
+    "MemoryLifecyclePolicy",
+    "RetrievedSocialMemory",
     "RoleFreeLiveOrchestrator",
+    "SocialMemoryItem",
     "SocialMemoryGraph",
+    "SocialMemorySystem",
     "TaskDescriptor",
     "TeamAssembler",
 ]
