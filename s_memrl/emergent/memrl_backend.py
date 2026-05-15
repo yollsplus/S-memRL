@@ -293,6 +293,14 @@ class MemRLRoleFreeMemoryBackend:
         if self._social_service is not None:
             _snapshot_service(self._social_service, output_dir / "social")
 
+    def persist_resume_checkpoints(self) -> None:
+        """Persist service-local MemRL checkpoints for crash-safe resume."""
+
+        for service in self._private_services.values():
+            _save_resume_checkpoint(service)
+        if self._social_service is not None:
+            _save_resume_checkpoint(self._social_service)
+
     def summary(self) -> dict[str, Any]:
         return {
             "backend": "memrl",
@@ -368,7 +376,7 @@ class _MemRLServiceFactory:
             q_init_pos=0.0,
             q_init_neg=0.0,
         )
-        return MemoryService(
+        service = MemoryService(
             mos_config_path=str(mos_config_path),
             llm_provider=llm,
             embedding_provider=embedder,
@@ -387,6 +395,10 @@ class _MemRLServiceFactory:
             db_max_concurrency=1,
             use_z_score_normalization=True,
         )
+        checkpoint_root = service_dir / "resume_checkpoint"
+        setattr(service, "_s_memrl_checkpoint_root", str(checkpoint_root))
+        _load_resume_checkpoint(service, checkpoint_root)
+        return service
 
 
 def _retrieve_from_service(
@@ -573,6 +585,26 @@ def _snapshot_service(service: Any, output_dir: Path) -> None:
         _write_json(output_dir / "snapshot_meta_written.json", meta)
     except Exception as exc:
         _write_json(output_dir / "snapshot_error.json", {"error": str(exc)})
+
+
+def _save_resume_checkpoint(service: Any) -> None:
+    checkpoint_root = getattr(service, "_s_memrl_checkpoint_root", None)
+    if not checkpoint_root or not hasattr(service, "save_checkpoint_snapshot"):
+        return
+    try:
+        service.save_checkpoint_snapshot(str(checkpoint_root), ckpt_id="1")
+    except Exception:
+        return
+
+
+def _load_resume_checkpoint(service: Any, checkpoint_root: Path) -> None:
+    snapshot_root = checkpoint_root / "snapshot"
+    if not snapshot_root.exists() or not hasattr(service, "load_checkpoint_snapshot"):
+        return
+    try:
+        service.load_checkpoint_snapshot(str(snapshot_root))
+    except Exception:
+        return
 
 
 def _write_mos_config(

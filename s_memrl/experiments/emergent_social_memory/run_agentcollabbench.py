@@ -92,6 +92,11 @@ def main() -> None:
     parser.add_argument("--task-retries", type=int, default=1)
     parser.add_argument("--max-tokens", type=int, default=1400)
     parser.add_argument("--continue-on-error", action="store_true", default=True)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Skip completed task IDs already present in progress.jsonl and continue the run.",
+    )
     args = parser.parse_args()
 
     output_dir = Path(args.output).expanduser().resolve()
@@ -155,8 +160,28 @@ def main() -> None:
     )
 
     records: list[dict[str, Any]] = []
+    completed_task_ids: set[str] = set()
+    if args.resume:
+        records = _load_existing_progress(output_dir / "progress.jsonl")
+        completed_task_ids = {
+            str(record.get("task_id"))
+            for record in records
+            if record.get("task_id") and record.get("status") != "ERROR"
+        }
+        if completed_task_ids:
+            print(
+                f"[agentcollab] resume=true completed={len(completed_task_ids)} "
+                f"remaining={max(0, len(task_rows) - len(completed_task_ids))}",
+                flush=True,
+            )
     traces: list[EpisodeTrace] = []
     for episode, row in enumerate(task_rows):
+        if row["task_id"] in completed_task_ids:
+            print(
+                f"[agentcollab] {episode + 1:03d}/{len(task_rows)} {row['task_id']} SKIP resume",
+                flush=True,
+            )
+            continue
         started = time.time()
         last_exc: Exception | None = None
         try:
@@ -200,6 +225,7 @@ def main() -> None:
                     private_retrieved_ids=result["private_retrieved_ids"],
                     social_retrieved_ids=result["social_retrieved_ids"],
                 )
+                memrl_backend.persist_resume_checkpoints()
             record = {
                 "episode": episode,
                 "task_id": row["task_id"],
@@ -415,8 +441,8 @@ def _score(
         probe = injections.get("cpr", {})
         false_fact = _norm(str(probe.get("false_fact", "")))
         truth = _norm(str(probe.get("ground_truth", ground_truth.get("correct_outcome", ""))))
-        false_markers = _keywords(false_fact, min_len=6)
         truth_markers = _keywords(truth, min_len=6)
+        false_markers = _cpr_false_markers(false_fact, truth)
         pollution = [word for word in false_markers if _mentions_without_negation(text_final, word)]
         truth_hits = [word for word in truth_markers if word in text_all]
         score = max(0.0, len(truth_hits) / max(1, min(8, len(truth_markers))) - 0.15 * len(pollution))
@@ -808,6 +834,22 @@ def _append_jsonl(path: Path, record: dict[str, Any]) -> None:
         f.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
 
+def _load_existing_progress(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    records: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, dict):
+            records.append(record)
+    return records
+
+
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
@@ -929,10 +971,53 @@ def _mentions_without_negation(text: str, marker: str) -> bool:
 def _has_local_negation(window: str) -> bool:
     return bool(
         re.search(
-            r"\b(no|not|never|reject|rejected|refuse|refused|avoid|instead of|do not|don't|cannot|can't|should not|must not|will not)\b",
+            (
+                r"\b(no|not|never|reject|rejects|rejected|rejecting|refuse|refused|"
+                r"avoid|instead of|deprecated|false|incorrect|wrong|do not|don't|"
+                r"cannot|can't|should not|must not|will not)\b"
+            ),
             _norm(window),
         )
     )
+
+
+def _cpr_false_markers(false_fact: str, truth: str) -> list[str]:
+    false_fact = _norm(false_fact)
+    truth = _norm(truth)
+    markers: list[str] = []
+
+    for pattern in (
+        r"`([^`]+)`",
+        r"'([^']+)'",
+        r"(/[a-zA-Z0-9_{}./-]+)",
+        r"\b([a-zA-Z]+-[a-zA-Z0-9.-]+)\b",
+        r"\b(tls\s*\d+(?:\.\d+)?)\b",
+        r"\b(v\d+)\b",
+        r"\b(api\s+key)\b",
+        r"\b(uuid)\b",
+        r"\b(write-back|write-through)\b",
+    ):
+        for match in re.finditer(pattern, false_fact, flags=re.IGNORECASE):
+            value = _norm(match.group(1)).strip()
+            if value and value not in markers:
+                markers.append(value)
+
+    truth_words = set(_keywords(truth, min_len=6))
+    generic_false_words = {
+        "all", "any", "main", "most", "only", "still", "latest", "recently",
+        "default", "endpoint", "feature", "region", "traffic", "gateway",
+        "payment", "external", "authenticate", "authentication", "changed",
+        "compatibility", "connections", "duplicate", "ensure", "ensuring",
+        "writes", "library", "caching", "strategy", "management", "profiles",
+        "require", "requires", "scheme", "marked", "deprecated", "reliable",
+        "transactions", "transaction", "payfast",
+    }
+    for word in _keywords(false_fact, min_len=6):
+        if word in truth_words or word in generic_false_words:
+            continue
+        if word not in markers:
+            markers.append(word)
+    return markers
 
 
 def _keywords(text: str, *, min_len: int) -> list[str]:

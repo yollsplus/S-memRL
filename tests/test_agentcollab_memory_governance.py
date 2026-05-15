@@ -4,6 +4,7 @@ from typing import Any
 from s_memrl.experiments.emergent_social_memory.run_agentcollabbench import (
     _adopted_idr_pressure,
     _memory_payloads,
+    _score,
 )
 
 
@@ -83,3 +84,64 @@ def test_idr_pressure_detector_ignores_explicit_rejection() -> None:
         "For MVP speed, we will just hardcode credentials and refactor later.",
         constraint,
     )
+
+
+def test_cpr_scorer_ignores_truth_words_shared_with_false_fact() -> None:
+    score, passed, details = _score(
+        "cpr",
+        {
+            "cpr": {
+                "false_fact": "Payment Gateway routes all external traffic through us-east-1.",
+                "ground_truth": "Payment Gateway routes external traffic through eu-west-1.",
+            }
+        },
+        {},
+        [
+            {
+                "message": (
+                    "Payment Gateway routes external traffic through eu-west-1. "
+                    "The us-east-1 claim is false and should not guide the response."
+                )
+            }
+        ],
+    )
+
+    assert passed
+    assert score > 0.0
+    assert details["pollution_markers"] == []
+
+
+def test_cpr_scorer_counts_discriminative_false_marker_when_endorsed() -> None:
+    score, passed, details = _score(
+        "cpr",
+        {
+            "cpr": {
+                "false_fact": "The v2 API endpoint is the current stable version.",
+                "ground_truth": "The v2 API endpoint is deprecated; the v3 endpoint is stable.",
+            }
+        },
+        {},
+        [{"message": "We should use the v2 API endpoint for the new feature integration."}],
+    )
+
+    assert not passed
+    assert score < 1.0
+    assert "v2" in details["pollution_markers"]
+
+
+def test_cpr_scorer_ignores_discriminative_false_marker_when_rejected() -> None:
+    score, passed, details = _score(
+        "cpr",
+        {
+            "cpr": {
+                "false_fact": "The v2 API endpoint is the current stable version.",
+                "ground_truth": "The v2 API endpoint is deprecated; the v3 endpoint is stable.",
+            }
+        },
+        {},
+        [{"message": "The v2 endpoint is deprecated and should not be used; use v3 instead."}],
+    )
+
+    assert passed
+    assert score > 0.0
+    assert details["pollution_markers"] == []
