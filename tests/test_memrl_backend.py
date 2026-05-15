@@ -16,6 +16,7 @@ class _FakeService:
         self.updated_values = []
         self.added = []
         self.snapshots = []
+        self._q_cache = {}
 
     def retrieve_query(self, query, *, k=5, threshold=0.0):  # noqa: ANN001
         return {
@@ -25,7 +26,10 @@ class _FakeService:
                     "content": f"{self.prefix} remembered to preserve exact return shape",
                     "similarity": 0.91,
                     "q_estimate": 0.42,
-                    "metadata": {"q_value": 0.42},
+                    "metadata": {
+                        "q_value": 0.42,
+                        "full_content": f"{self.prefix} procedural full-content memory",
+                    },
                 }
             ]
         }
@@ -36,7 +40,7 @@ class _FakeService:
 
     def update_value(self, memory_id, reward):  # noqa: ANN001
         self.updated_values.append((memory_id, reward))
-        return {"updated": memory_id, "reward": reward}
+        return float(reward)
 
     def add_memories(self, **kwargs):  # noqa: ANN003
         self.added.append(kwargs)
@@ -94,7 +98,17 @@ def test_memrl_backend_retrieves_updates_and_exports() -> None:
     )
 
     assert private_hits[0].memory_id == "private-agent-00-memory"
+    assert private_hits[0].content == "private-agent-00 procedural full-content memory"
     assert social_hits[0].memory_id == "social-team-memory"
+
+    backend.update_social(
+        task_prompt="Return shape.",
+        trajectory="team trajectory",
+        social_reward=-0.5,
+        retrieved_ids=["social-team-memory"],
+        metadata={"task_id": "BigCodeBench/unit"},
+    )
+    assert social._q_cache["social-team-memory"] == -0.5
 
 
 def test_live_orchestrator_uses_memrl_backend_for_memory_service(tmp_path: Path) -> None:

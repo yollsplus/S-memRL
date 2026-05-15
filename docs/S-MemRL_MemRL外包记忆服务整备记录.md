@@ -144,6 +144,111 @@ python -m s_memrl.experiments.emergent_social_memory.run_live_bcb --help
 python -m s_memrl.experiments.emergent_social_memory.run_transfer_bcb --help
 ```
 
+## 真实 Smoke 结果
+
+### 1. Transfer smoke
+
+Run:
+
+```text
+/home/ykz/smemrl-results/memrl_backend_transfer_smoke_20260515_sync
+```
+
+Command shape:
+
+```bash
+/home/ykz/.venvs/s-memrl/bin/python -u \
+  -m s_memrl.experiments.emergent_social_memory.run_transfer_bcb \
+  --output /home/ykz/smemrl-results/memrl_backend_transfer_smoke_20260515_sync \
+  --memory-backend memrl \
+  --train-count 2 \
+  --test-count 1 \
+  --train-offset 1 \
+  --repair-attempts 0 \
+  --min-team-size 2 \
+  --max-team-size 2 \
+  --seed 516 \
+  --model gpt-5
+```
+
+Result:
+
+| Phase | Tasks | Pass |
+| --- | ---: | ---: |
+| Train | 2 | 1 |
+| Held-out test | 1 | 1 |
+
+Backend summary:
+
+```json
+{
+  "backend": "memrl",
+  "event_count": 17,
+  "retrieve_events": 15,
+  "update_events": 2,
+  "private_services_initialized": ["agent-00", "agent-02", "agent-07"],
+  "social_service_initialized": true
+}
+```
+
+Important trace evidence:
+
+- `BigCodeBench/1` had empty retrieval, as expected for the first task.
+- `BigCodeBench/2` retrieved private memories for `agent-00` and `agent-07`, and the shared social memory from task 1.
+- held-out `BigCodeBench/3` retrieved two private memories for `agent-00` and two social memories for both selected agents.
+
+So the smoke confirms:
+
+```text
+runtime trajectory -> MemRL add_memories -> later retrieve_query -> prompt injection
+```
+
+The exported MemRL snapshots include:
+
+```text
+final_memrl_memory_backend/private/agent-00/snapshot/final/
+final_memrl_memory_backend/private/agent-02/snapshot/final/
+final_memrl_memory_backend/private/agent-07/snapshot/final/
+final_memrl_memory_backend/social/snapshot/final/
+```
+
+`mem_cache.json` contains MemRL-generated `procedure` and `adjustment` memories. The stored `memory` field is still the task/social retrieval key, while the richer procedural/reflection content is in metadata `full_content`. Retrieval formatting now prefers `metadata.full_content` when available, so future agent prompts receive the MemRL-generated script/reflection rather than only the original task key.
+
+### 2. Social Q cache persistence fix
+
+During the first smoke, private Q updates persisted correctly, but social Q updates had a subtle issue:
+
+- `update_value(...)` returned the expected social Q update, e.g. `-0.15`;
+- the exported social `q_cache.json` still showed `0.0`.
+
+Root cause:
+
+- MemRL `update_values(...)` updates both the underlying textual memory metadata and the service `_q_cache`;
+- MemRL `update_value(...)` updates the memory metadata but does not update service `_q_cache`;
+- our social path uses float rewards, so it used `update_value(...)` instead of boolean `update_values(...)`.
+
+Fix:
+
+```text
+_update_float_reward(...) now writes the returned Q value back into service._q_cache.
+```
+
+Validation run:
+
+```text
+/home/ykz/smemrl-results/memrl_backend_qcache_smoke_20260515
+```
+
+Resulting social Q cache:
+
+```json
+{
+  "9d905371-02ed-42d0-88ea-edbbafc6abe1": -0.15
+}
+```
+
+This closes an important gap: `q_social` is now not only computed during the run, but persisted into MemRL snapshot artifacts.
+
 ## 下一步 Smoke
 
 建议明天先跑一个真实 MemRL-backed smoke：

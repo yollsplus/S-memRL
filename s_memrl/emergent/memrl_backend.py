@@ -414,7 +414,7 @@ def _retrieve_from_service(
         hits.append(
             MemRLMemoryHit(
                 memory_id=memory_id,
-                content=str(item.get("content") or metadata.get("full_content") or ""),
+                content=str(metadata.get("full_content") or item.get("content") or ""),
                 source=source,
                 owner_agent=owner_agent,
                 similarity=float(item.get("similarity", 0.0) or 0.0),
@@ -441,10 +441,13 @@ def _update_float_reward(service: Any, *, reward: float, retrieved_ids: list[str
     if not retrieved_ids:
         return {}
     if hasattr(service, "update_value"):
-        return {
-            memory_id: service.update_value(memory_id, float(reward))
-            for memory_id in retrieved_ids
-        }
+        results = {}
+        for memory_id in retrieved_ids:
+            new_q = service.update_value(memory_id, float(reward))
+            results[memory_id] = new_q
+            if new_q is not None and hasattr(service, "_q_cache"):
+                service._q_cache[memory_id] = float(new_q)
+        return results
     return service.update_values([float(reward > 0)], [retrieved_ids])
 
 
