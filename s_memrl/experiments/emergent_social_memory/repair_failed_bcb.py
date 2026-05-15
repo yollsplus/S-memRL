@@ -287,6 +287,7 @@ def _run_social_repair_attempt(
     preferred_final_agents: list[str] | None = None,
     protocol_guidance: list[str] | None = None,
 ) -> dict[str, Any]:
+    orchestrator.reset_active_memory_context()
     avoid_final_agents = avoid_final_agents or set()
     avoid_agent_sets = avoid_agent_sets or []
     preferred_final_agents = preferred_final_agents or []
@@ -310,7 +311,15 @@ def _run_social_repair_attempt(
                 "team": list(team.agent_ids),
                 "task": task.to_dict(),
                 "task_prompt": task_prompt,
-                "social_identity": orchestrator._identity_summary(agent_id, task),
+                "social_identity": orchestrator._identity_summary(
+                    agent_id,
+                    task,
+                    task_prompt=task_prompt,
+                    social_context=(
+                        f"phase=social_repair_diagnosis attempt={attempt} "
+                        f"team={'+'.join(team.agent_ids)} verifier_note={verifier_note[:300]}"
+                    ),
+                ),
                 "failed_answer": failed_answer,
                 "verifier_note": verifier_note,
                 "avoid_final_agents": sorted(avoid_final_agents),
@@ -354,7 +363,15 @@ def _run_social_repair_attempt(
             "team": list(team.agent_ids),
             "task": task.to_dict(),
             "task_prompt": task_prompt,
-            "social_identity": orchestrator._identity_summary(final_agent, task),
+            "social_identity": orchestrator._identity_summary(
+                final_agent,
+                task,
+                task_prompt=task_prompt,
+                social_context=(
+                    f"phase=social_repair_synthesis attempt={attempt} "
+                    f"team={'+'.join(team.agent_ids)} verifier_note={verifier_note[:300]}"
+                ),
+            ),
             "failed_answer": failed_answer,
             "verifier_note": verifier_note,
             "avoid_final_agents": sorted(avoid_final_agents),
@@ -389,6 +406,9 @@ def _run_social_repair_attempt(
         "diagnosis_turns": diagnosis_turns,
         "repair_turn": repair_turn,
         "final_answer": _coerce_final_answer(repair_turn),
+        "retrieved_lifecycle_memory_ids": orchestrator.active_lifecycle_memory_ids(),
+        "retrieved_memrl_private_ids": orchestrator.active_memrl_private_ids(),
+        "retrieved_memrl_social_ids": orchestrator.active_memrl_social_ids(),
     }
 
 
@@ -485,6 +505,9 @@ def _repair_trace(
             "repair_attempt": attempt,
             "predicted_team_score": repair["team_score"],
             "verifier_note": verifier_note[:500],
+            "retrieved_lifecycle_memories": repair.get("retrieved_lifecycle_memory_ids", {}),
+            "retrieved_memrl_private_memories": repair.get("retrieved_memrl_private_ids", {}),
+            "retrieved_memrl_social_memories": repair.get("retrieved_memrl_social_ids", {}),
         },
     )
 

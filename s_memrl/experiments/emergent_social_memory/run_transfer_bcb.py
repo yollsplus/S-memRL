@@ -13,6 +13,7 @@ import traceback
 from s_memrl.config import LLMSettings
 from s_memrl.emergent import (
     LiveProtocolConfig,
+    MemRLRoleFreeMemoryBackend,
     RoleFreeLiveOrchestrator,
     SocialMemoryGraph,
     SocialMemorySystem,
@@ -59,6 +60,17 @@ def main() -> None:
     parser.add_argument("--empty-response-retries", type=int, default=2)
     parser.add_argument("--repair-attempts", type=int, default=2)
     parser.add_argument("--disable-format-retry", action="store_true")
+    parser.add_argument(
+        "--memory-backend",
+        default="memrl",
+        choices=("memrl", "lifecycle", "none"),
+        help=(
+            "Long-term memory service. 'memrl' delegates build/retrieve/update to "
+            "vendored MemRL; 'lifecycle' uses the older lightweight S-MemRL memory."
+        ),
+    )
+    parser.add_argument("--memrl-embedding-model", default="text-embedding-3-large")
+    parser.add_argument("--memrl-retrieve-threshold", type=float, default=0.0)
     parser.add_argument("--eval-timeout", type=float, default=20.0)
     parser.add_argument("--hard-timeout", type=float, default=45.0)
     parser.add_argument("--bcb-repo", default="vendor/memrl/3rdparty/bigcodebench-main")
@@ -107,7 +119,20 @@ def main() -> None:
 
     agent_ids = tuple(f"agent-{idx:02d}" for idx in range(args.agent_count))
     graph = SocialMemoryGraph(agent_ids, DEFAULT_SKILLS)
-    memory_system = SocialMemorySystem(graph=graph)
+    memory_system = SocialMemorySystem(graph=graph) if args.memory_backend == "lifecycle" else None
+    memrl_backend = (
+        MemRLRoleFreeMemoryBackend.from_env(
+            agent_ids=agent_ids,
+            output_dir=output_dir,
+            model=settings.chat_model,
+            base_url=settings.base_url,
+            api_key=settings.api_key,
+            embedding_model=args.memrl_embedding_model,
+            retrieve_threshold=args.memrl_retrieve_threshold,
+        )
+        if args.memory_backend == "memrl"
+        else None
+    )
     assembler = TeamAssembler(
         graph,
         rng=Random(args.seed),
@@ -120,6 +145,7 @@ def main() -> None:
         assembler=assembler,
         chat_client=chat_client,
         memory_system=memory_system,
+        memrl_backend=memrl_backend,
         config=LiveProtocolConfig(
             proposal_max_tokens=args.proposal_max_tokens,
             critique_max_tokens=args.critique_max_tokens,
@@ -144,6 +170,9 @@ def main() -> None:
         "train_offset": args.train_offset,
         "test_offset": test_offset,
         "seed": args.seed,
+        "memory_backend": args.memory_backend,
+        "memrl_embedding_model": args.memrl_embedding_model if memrl_backend is not None else None,
+        "memrl_retrieve_threshold": args.memrl_retrieve_threshold if memrl_backend is not None else None,
         "repair_attempts": args.repair_attempts,
         "test_memory_updates": args.update_memory_during_test,
         "repair_memory_updates": args.update_memory_during_repair,
@@ -169,7 +198,10 @@ def main() -> None:
         bcb_repo=args.bcb_repo,
     )
     graph.export(output_dir / "train_social_memory_graph")
-    memory_system.export(output_dir / "train_social_memory_system")
+    if memory_system is not None:
+        memory_system.export(output_dir / "train_social_memory_system")
+    if memrl_backend is not None:
+        memrl_backend.export_snapshots(output_dir / "train_memrl_memory_backend")
 
     test_records = _run_phase(
         phase="test",
@@ -183,7 +215,10 @@ def main() -> None:
         bcb_repo=args.bcb_repo,
     )
     graph.export(output_dir / "final_social_memory_graph")
-    memory_system.export(output_dir / "final_social_memory_system")
+    if memory_system is not None:
+        memory_system.export(output_dir / "final_social_memory_system")
+    if memrl_backend is not None:
+        memrl_backend.export_snapshots(output_dir / "final_memrl_memory_backend")
 
     repair_records = []
     if args.repair_attempts > 0:
@@ -200,7 +235,10 @@ def main() -> None:
             bcb_repo=args.bcb_repo,
         )
         graph.export(output_dir / "post_repair_social_memory_graph")
-        memory_system.export(output_dir / "post_repair_social_memory_system")
+        if memory_system is not None:
+            memory_system.export(output_dir / "post_repair_social_memory_system")
+        if memrl_backend is not None:
+            memrl_backend.export_snapshots(output_dir / "post_repair_memrl_memory_backend")
 
     summary = _build_transfer_summary(
         output_dir=output_dir,
@@ -208,7 +246,9 @@ def main() -> None:
         test_records=test_records,
         repair_records=repair_records,
         graph_snapshot=graph.snapshot().to_dict(),
-        social_memory_summary=memory_system.summary(),
+        memory_backend=args.memory_backend,
+        social_memory_summary=memory_system.summary() if memory_system is not None else None,
+        memrl_memory_summary=memrl_backend.summary() if memrl_backend is not None else None,
     )
     _write_json(output_dir / "summary.json", summary)
     (output_dir / "summary.md").write_text(_summary_markdown(summary), encoding="utf-8")
@@ -402,7 +442,19 @@ def _run_repairs(
                     verifier_note=note,
                 )
                 if update_memory:
-                    if orchestrator.memory_system is not None:
+                    if orchestrator.memrl_backend is not None:
+                        orchestrator.graph.remember_episode(trace)
+                        orchestrator.memrl_backend.update_from_episode(
+                            trace=trace,
+                            task_prompt=task_prompt,
+                            verifier_note=note,
+                            proposal_turns=(),
+                            critique_turns=repair["diagnosis_turns"],
+                            synthesis_turn=repair["repair_turn"],
+                            private_retrieved_ids=orchestrator.active_memrl_private_ids(),
+                            social_retrieved_ids=orchestrator.active_memrl_social_ids(),
+                        )
+                    elif orchestrator.memory_system is not None:
                         orchestrator.memory_system.remember_episode(trace, verifier_note=note)
                     else:
                         orchestrator.graph.remember_episode(trace)
@@ -485,7 +537,9 @@ def _build_transfer_summary(
     test_records: list[dict[str, Any]],
     repair_records: list[dict[str, Any]],
     graph_snapshot: dict[str, Any],
-    social_memory_summary: dict[str, Any],
+    memory_backend: str,
+    social_memory_summary: dict[str, Any] | None,
+    memrl_memory_summary: dict[str, Any] | None,
 ) -> dict[str, Any]:
     train_pass = _count_status(train_records, "PASS")
     test_pass = _count_status(test_records, "PASS")
@@ -507,7 +561,9 @@ def _build_transfer_summary(
         "test_final_rate_with_repair": (test_pass + repair_success) / max(1, len(test_records)),
         "test_status_counts": dict(Counter(row.get("status", "") for row in test_records)),
         "graph_snapshot": graph_snapshot,
+        "memory_backend": memory_backend,
         "social_memory_system": social_memory_summary,
+        "memrl_memory_backend": memrl_memory_summary,
     }
 
 
@@ -543,6 +599,9 @@ def _summary_markdown(summary: dict[str, Any]) -> str:
             "",
             "Social memory lifecycle snapshot: "
             f"`{json.dumps(summary.get('social_memory_system', {}), sort_keys=True)}`",
+            "",
+            "MemRL memory backend snapshot: "
+            f"`{json.dumps(summary.get('memrl_memory_backend', {}), sort_keys=True)}`",
             "",
         ]
     )

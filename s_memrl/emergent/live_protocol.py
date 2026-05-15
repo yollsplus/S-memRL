@@ -13,6 +13,7 @@ except Exception:  # pragma: no cover - vendored MemRL is optional for non-BCB u
     extract_code_from_response = None
 
 from .memory_graph import SocialMemoryGraph
+from .memrl_backend import MemRLRoleFreeMemoryBackend
 from .schema import AgentContribution, EpisodeTrace, TaskDescriptor, coalition_id
 from .social_memory_system import SocialMemorySystem
 from .team import TeamAssembler
@@ -129,13 +130,17 @@ class RoleFreeLiveOrchestrator:
         chat_client: OpenAIChatClient,
         config: LiveProtocolConfig | None = None,
         memory_system: SocialMemorySystem | None = None,
+        memrl_backend: MemRLRoleFreeMemoryBackend | None = None,
     ):
         self.graph = graph
         self.assembler = assembler
         self.chat_client = chat_client
         self.config = config or LiveProtocolConfig()
         self.memory_system = memory_system
+        self.memrl_backend = memrl_backend
         self._active_retrieved_memory_ids: dict[str, tuple[str, ...]] = {}
+        self._active_memrl_private_ids: dict[str, tuple[str, ...]] = {}
+        self._active_memrl_social_ids: dict[str, tuple[str, ...]] = {}
 
     def run_task(
         self,
@@ -146,7 +151,7 @@ class RoleFreeLiveOrchestrator:
         verifier: OutcomeVerifier | None = None,
         update_memory: bool = True,
     ) -> LiveRunResult:
-        self._active_retrieved_memory_ids = {}
+        self.reset_active_memory_context()
         team = self.assembler.choose(task, policy=self.config.team_policy)
         proposal_turns = tuple(
             self._proposal_turn(agent_id=agent_id, task=task, task_prompt=task_prompt, team=team.agent_ids)
@@ -224,14 +229,28 @@ class RoleFreeLiveOrchestrator:
                 "live_protocol": "role_free_v1",
                 "predicted_team_score": team.predicted_score,
                 "format_retry_used": format_retry_turn is not None,
-                "retrieved_social_memories": {
+                "retrieved_lifecycle_memories": {
                     agent_id: list(memory_ids)
                     for agent_id, memory_ids in self._active_retrieved_memory_ids.items()
                 },
+                "retrieved_memrl_private_memories": self.active_memrl_private_ids(),
+                "retrieved_memrl_social_memories": self.active_memrl_social_ids(),
             },
         )
         if verifier is not None and update_memory:
-            if self.memory_system is not None:
+            if self.memrl_backend is not None:
+                self.graph.remember_episode(trace)
+                self.memrl_backend.update_from_episode(
+                    trace=trace,
+                    task_prompt=task_prompt,
+                    verifier_note=verifier_note,
+                    proposal_turns=proposal_turns,
+                    critique_turns=critique_turns,
+                    synthesis_turn=credit_turn,
+                    private_retrieved_ids=self.active_memrl_private_ids(),
+                    social_retrieved_ids=self.active_memrl_social_ids(),
+                )
+            elif self.memory_system is not None:
                 retrieved_ids = tuple(
                     memory_id
                     for memory_ids in self._active_retrieved_memory_ids.values()
@@ -268,7 +287,12 @@ class RoleFreeLiveOrchestrator:
             "team": list(team),
             "task": task.to_dict(),
             "task_prompt": task_prompt,
-            "social_identity": self._identity_summary(agent_id, task),
+            "social_identity": self._identity_summary(
+                agent_id,
+                task,
+                task_prompt=task_prompt,
+                social_context=f"phase=proposal team={'+'.join(team)}",
+            ),
             "output_schema": PROPOSAL_SCHEMA,
         }
         return self._chat_json(agent_id, "proposal", prompt, self.config.proposal_max_tokens)
@@ -286,7 +310,15 @@ class RoleFreeLiveOrchestrator:
             "agent_id": agent_id,
             "task": task.to_dict(),
             "task_prompt": task_prompt,
-            "social_identity": self._identity_summary(agent_id, task),
+            "social_identity": self._identity_summary(
+                agent_id,
+                task,
+                task_prompt=task_prompt,
+                social_context=(
+                    "phase=critique proposal_agents="
+                    + "+".join(turn.agent_id for turn in proposals)
+                ),
+            ),
             "proposals": [_compact_turn(turn) for turn in proposals],
             "max_targets": self.config.max_critiques_per_agent,
             "output_schema": CRITIQUE_SCHEMA,
@@ -307,7 +339,17 @@ class RoleFreeLiveOrchestrator:
             "agent_id": agent_id,
             "task": task.to_dict(),
             "task_prompt": task_prompt,
-            "social_identity": self._identity_summary(agent_id, task),
+            "social_identity": self._identity_summary(
+                agent_id,
+                task,
+                task_prompt=task_prompt,
+                social_context=(
+                    "phase=synthesis proposal_agents="
+                    + "+".join(turn.agent_id for turn in proposals)
+                    + " critique_agents="
+                    + "+".join(turn.agent_id for turn in critiques)
+                ),
+            ),
             "proposals": [_compact_turn(turn) for turn in proposals],
             "critiques": [_compact_turn(turn) for turn in critiques],
             "output_schema": SYNTHESIS_SCHEMA,
@@ -336,7 +378,12 @@ class RoleFreeLiveOrchestrator:
             "agent_id": agent_id,
             "task": task.to_dict(),
             "task_prompt": task_prompt,
-            "social_identity": self._identity_summary(agent_id, task),
+            "social_identity": self._identity_summary(
+                agent_id,
+                task,
+                task_prompt=task_prompt,
+                social_context=f"phase=format_retry verifier_note={verifier_note[:300]}",
+            ),
             "proposals": [_compact_turn(turn) for turn in proposals],
             "critiques": [_compact_turn(turn) for turn in critiques],
             "failed_answer": failed_answer,
@@ -389,7 +436,14 @@ class RoleFreeLiveOrchestrator:
         parsed = _parse_json_object(response.content)
         return LiveAgentTurn(agent_id=agent_id, phase=phase, payload=parsed, raw=response.content)
 
-    def _identity_summary(self, agent_id: str, task: TaskDescriptor) -> dict:
+    def _identity_summary(
+        self,
+        agent_id: str,
+        task: TaskDescriptor,
+        *,
+        task_prompt: str = "",
+        social_context: str = "",
+    ) -> dict:
         profile = self.graph.agents[agent_id]
         strongest_peers = []
         for peer_id in self.graph.agents:
@@ -400,9 +454,37 @@ class RoleFreeLiveOrchestrator:
                 strongest_peers.append({"target": peer_id, "task_edge_fit": edge})
         strongest_peers = sorted(strongest_peers, key=lambda item: item["task_edge_fit"], reverse=True)[:5]
         retrieved_memories = []
-        if self.memory_system is not None:
+        memrl_private_memories = []
+        memrl_social_memories = []
+        if self.memrl_backend is not None:
+            private_hits, social_hits = self.memrl_backend.retrieve_for_agent(
+                agent_id=agent_id,
+                task_prompt=task_prompt or json.dumps(task.to_dict(), sort_keys=True),
+                task=task,
+                social_context=social_context,
+            )
+            self._active_memrl_private_ids[agent_id] = tuple(
+                dict.fromkeys(
+                    [*self._active_memrl_private_ids.get(agent_id, ())]
+                    + [hit.memory_id for hit in private_hits]
+                )
+            )
+            self._active_memrl_social_ids[agent_id] = tuple(
+                dict.fromkeys(
+                    [*self._active_memrl_social_ids.get(agent_id, ())]
+                    + [hit.memory_id for hit in social_hits]
+                )
+            )
+            memrl_private_memories = [hit.to_prompt_dict() for hit in private_hits]
+            memrl_social_memories = [hit.to_prompt_dict() for hit in social_hits]
+        elif self.memory_system is not None:
             retrieved = self.memory_system.retrieve(task, requester=agent_id, limit=5)
-            self._active_retrieved_memory_ids[agent_id] = tuple(item.memory_id for item in retrieved)
+            self._active_retrieved_memory_ids[agent_id] = tuple(
+                dict.fromkeys(
+                    [*self._active_retrieved_memory_ids.get(agent_id, ())]
+                    + [item.memory_id for item in retrieved]
+                )
+            )
             retrieved_memories = [item.to_prompt_dict() for item in retrieved]
         return {
             "agent_id": agent_id,
@@ -414,13 +496,39 @@ class RoleFreeLiveOrchestrator:
             "regression_rate": profile.regression_rate,
             "helpful_outgoing_edges_for_this_task": strongest_peers,
             "retrieved_social_memories": retrieved_memories,
+            "memrl_private_memories": memrl_private_memories,
+            "memrl_social_memories": memrl_social_memories,
             "memory_lifecycle_rule": (
-                "Private memories are visible only to their owner until repeated positive "
-                "q_social evidence promotes them to shared memory. Shared memories can be "
-                "demoted or quarantined after harmful social evidence."
+                "When MemRL backend is enabled, private and social memories are built, "
+                "retrieved, and value-updated by MemRL. S-MemRL uses them as social "
+                "identity evidence while keeping team selection and relationship modeling "
+                "in the role-free graph."
             ),
             "instruction": "Use this as memory of your social identity, not as a fixed role.",
         }
+
+    def active_memrl_private_ids(self) -> dict[str, list[str]]:
+        return {
+            agent_id: list(memory_ids)
+            for agent_id, memory_ids in self._active_memrl_private_ids.items()
+        }
+
+    def active_memrl_social_ids(self) -> dict[str, list[str]]:
+        return {
+            agent_id: list(memory_ids)
+            for agent_id, memory_ids in self._active_memrl_social_ids.items()
+        }
+
+    def active_lifecycle_memory_ids(self) -> dict[str, list[str]]:
+        return {
+            agent_id: list(memory_ids)
+            for agent_id, memory_ids in self._active_retrieved_memory_ids.items()
+        }
+
+    def reset_active_memory_context(self) -> None:
+        self._active_retrieved_memory_ids = {}
+        self._active_memrl_private_ids = {}
+        self._active_memrl_social_ids = {}
 
     def _choose_synthesizer(
         self,

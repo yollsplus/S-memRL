@@ -3,6 +3,7 @@
 from .arena import EmergentArena, HiddenAgent
 from .live_protocol import LiveProtocolConfig, LiveRunResult, RoleFreeLiveOrchestrator
 from .institutional_memory import InstitutionalAdvice, InstitutionalMemory
+from .memrl_backend import MemRLBackendConfig, MemRLMemoryHit, MemRLRoleFreeMemoryBackend
 from .memory_graph import SocialMemoryGraph
 from .schema import (
     AgentProfile,
@@ -34,6 +35,9 @@ __all__ = [
     "LifecycleDecision",
     "LiveProtocolConfig",
     "LiveRunResult",
+    "MemRLBackendConfig",
+    "MemRLMemoryHit",
+    "MemRLRoleFreeMemoryBackend",
     "MemoryLifecyclePolicy",
     "RetrievedSocialMemory",
     "RoleFreeLiveOrchestrator",

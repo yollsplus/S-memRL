@@ -13,6 +13,7 @@ import traceback
 from s_memrl.config import LLMSettings
 from s_memrl.emergent import (
     LiveProtocolConfig,
+    MemRLRoleFreeMemoryBackend,
     RoleFreeLiveOrchestrator,
     SocialMemoryGraph,
     SocialMemorySystem,
@@ -64,6 +65,17 @@ def main() -> None:
     parser.add_argument("--format-retry-max-tokens", type=int, default=8192)
     parser.add_argument("--empty-response-retries", type=int, default=2)
     parser.add_argument("--disable-format-retry", action="store_true")
+    parser.add_argument(
+        "--memory-backend",
+        default="memrl",
+        choices=("memrl", "lifecycle", "none"),
+        help=(
+            "Long-term memory service. 'memrl' delegates build/retrieve/update to "
+            "vendored MemRL; 'lifecycle' uses the older lightweight S-MemRL memory."
+        ),
+    )
+    parser.add_argument("--memrl-embedding-model", default="text-embedding-3-large")
+    parser.add_argument("--memrl-retrieve-threshold", type=float, default=0.0)
     parser.add_argument("--eval-timeout", type=float, default=20.0)
     parser.add_argument("--hard-timeout", type=float, default=45.0)
     parser.add_argument("--bcb-repo", default="vendor/memrl/3rdparty/bigcodebench-main")
@@ -103,7 +115,20 @@ def main() -> None:
     task_ids = args.task_ids or _select_task_ids(problems, count=args.task_count, offset=args.task_offset)
     agent_ids = tuple(f"agent-{idx:02d}" for idx in range(args.agent_count))
     graph = SocialMemoryGraph(agent_ids, DEFAULT_SKILLS)
-    memory_system = SocialMemorySystem(graph=graph)
+    memory_system = SocialMemorySystem(graph=graph) if args.memory_backend == "lifecycle" else None
+    memrl_backend = (
+        MemRLRoleFreeMemoryBackend.from_env(
+            agent_ids=agent_ids,
+            output_dir=output_dir,
+            model=settings.chat_model,
+            base_url=settings.base_url,
+            api_key=settings.api_key,
+            embedding_model=args.memrl_embedding_model,
+            retrieve_threshold=args.memrl_retrieve_threshold,
+        )
+        if args.memory_backend == "memrl"
+        else None
+    )
     assembler = TeamAssembler(
         graph,
         rng=Random(args.seed),
@@ -116,6 +141,7 @@ def main() -> None:
         assembler=assembler,
         chat_client=chat_client,
         memory_system=memory_system,
+        memrl_backend=memrl_backend,
         config=LiveProtocolConfig(
             proposal_max_tokens=args.proposal_max_tokens,
             critique_max_tokens=args.critique_max_tokens,
@@ -138,7 +164,10 @@ def main() -> None:
     if args.resume:
         prior_traces = [_episode_trace_from_dict(item) for item in _read_jsonl(trace_path)]
         for trace in prior_traces:
-            memory_system.remember_episode(trace, verifier_note="replayed from resume")
+            if memory_system is not None:
+                memory_system.remember_episode(trace, verifier_note="replayed from resume")
+            else:
+                graph.remember_episode(trace)
         traces.extend(prior_traces)
         completed_task_ids = {
             str(item["task_id"])
@@ -158,6 +187,9 @@ def main() -> None:
         "max_team_size": args.max_team_size,
         "seed": args.seed,
         "team_policy": args.team_policy,
+        "memory_backend": args.memory_backend,
+        "memrl_embedding_model": args.memrl_embedding_model if memrl_backend is not None else None,
+        "memrl_retrieve_threshold": args.memrl_retrieve_threshold if memrl_backend is not None else None,
         "empty_response_retries": args.empty_response_retries,
         "empty_response_retry_phases": ["synthesis"],
         "format_retry_enabled": not args.disable_format_retry,
@@ -177,6 +209,12 @@ def main() -> None:
             f"loaded_traces={len(traces)} pass_count={pass_count}",
             flush=True,
         )
+        if memrl_backend is not None:
+            print(
+                "[live_bcb] resume note: relation graph was replayed, but MemRL "
+                "memories are not reconstructed from prior sample turns.",
+                flush=True,
+            )
 
     for episode, task_id in enumerate(task_ids):
         if task_id in completed_task_ids:
@@ -266,7 +304,10 @@ def main() -> None:
                 raise
 
     graph.export(output_dir / "social_memory_graph")
-    memory_system.export(output_dir / "social_memory_system")
+    if memory_system is not None:
+        memory_system.export(output_dir / "social_memory_system")
+    if memrl_backend is not None:
+        memrl_backend.export_snapshots(output_dir / "memrl_memory_backend")
     if traces:
         write_episode_jsonl(output_dir / "episodes.final.jsonl", traces)
         write_summary_markdown(
@@ -287,7 +328,9 @@ def main() -> None:
         "pass_count": pass_count,
         "pass_at_1": pass_count / max(1, len(traces)),
         "graph_snapshot": graph.snapshot().to_dict(),
-        "social_memory_system": memory_system.summary(),
+        "memory_backend": args.memory_backend,
+        "social_memory_system": memory_system.summary() if memory_system is not None else None,
+        "memrl_memory_backend": memrl_backend.summary() if memrl_backend is not None else None,
     }
     _write_json(output_dir / "summary.json", summary)
     print(json.dumps(summary, indent=2, sort_keys=True), flush=True)

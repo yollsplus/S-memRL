@@ -195,7 +195,7 @@ def test_live_orchestrator_injects_and_updates_lifecycle_memories() -> None:
         verifier=lambda task, final_answer: (True, "PASS"),
     )
 
-    retrieved = result.trace.memory_snapshot["retrieved_social_memories"]
+    retrieved = result.trace.memory_snapshot["retrieved_lifecycle_memories"]
     assert memory.memory_id in retrieved["agent-00"]
     assert system.memories[memory.memory_id].q_social == 1.0
     assert system.memories[memory.memory_id].q_private == 1.0
