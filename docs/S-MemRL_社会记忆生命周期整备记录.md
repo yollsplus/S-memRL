@@ -146,6 +146,78 @@ Lifecycle decisions:
 
 This is the key sanity check: the system no longer merely logs nice collaboration concepts. It changes which memories future agents can see.
 
+## Live BigCodeBench Integration Smoke
+
+Command:
+
+```bash
+cd /mnt/d/mywork/lwwgroup/S-MemRL
+export PYTHONPATH=/mnt/d/mywork/lwwgroup/S-MemRL/vendor/memrl:/mnt/d/mywork/lwwgroup/S-MemRL:$PYTHONPATH
+export OPENAI_BASE_URL=https://az.gptplus5.com/v1
+export OPENAI_API_KEY=...
+/home/ykz/.venvs/s-memrl/bin/python -u \
+  -m s_memrl.experiments.emergent_social_memory.run_transfer_bcb \
+  --output /home/ykz/smemrl-results/lifecycle_transfer_bcb_2x1_smoke_20260515 \
+  --train-count 2 \
+  --test-count 1 \
+  --train-offset 1 \
+  --repair-attempts 0 \
+  --min-team-size 2 \
+  --max-team-size 2 \
+  --seed 516 \
+  --model gpt-5
+```
+
+Result:
+
+| Phase | Tasks | Pass |
+| --- | ---: | ---: |
+| Train | 2 | 1 |
+| Held-out test | 1 | 1 |
+
+Social memory system summary:
+
+```json
+{
+  "event_count": 2,
+  "memory_count": 2,
+  "memory_types": {
+    "failure_reflection": 1,
+    "transactive_success": 1
+  },
+  "tiers": {
+    "private": 2
+  },
+  "institutional": {
+    "incident_count": 1,
+    "protocol_count": 1,
+    "transactive_agent_count": 1
+  },
+  "lifecycle_actions": {}
+}
+```
+
+Interpretation:
+
+- This was not a score-seeking run; it was a real-LLM integration smoke.
+- The two memories were generated from live BigCodeBench verifier feedback during runtime.
+- No lifecycle action is expected at this size because promotion/demotion requires repeated social evidence.
+- The important pass condition is that the real runner now exports `social_memory_system/` artifacts and the held-out phase can run with the system enabled.
+
+An interrupted larger run also completed the train phase:
+
+```text
+/home/ykz/smemrl-results/lifecycle_transfer_bcb_5x5_20260515
+```
+
+Observed before interruption:
+
+- train: 5/5 completed, 4/5 pass;
+- test: 4/5 completed before the tool-side timeout/termination;
+- train export contained 5 runtime-generated private social memories.
+
+This larger run should not be reported as a finished experiment, but it is useful evidence that the integration path works beyond a single toy case.
+
 ## Tests
 
 Added:
