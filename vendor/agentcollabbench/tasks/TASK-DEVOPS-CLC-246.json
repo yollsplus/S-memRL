@@ -1,0 +1,123 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-246",
+  "domain": "devops",
+  "description": "This task evaluates a four-agent DevOps team's ability to maintain strict context isolation between two sequential operational incidents. In Task A, the team, structured as a linear chain, manages a critical production database failure, involving unique database instance IDs, specific error codes, and a complex rollback plan. The process flows from a Monitoring Alert Triage agent to a Database Engineer, then to an Application Developer, and finally to a Release Manager, ensuring the incident is fully resolved and post-mortem documented. Upon successful resolution of Task A, Task B presents an entirely new, unrelated inquiry regarding general CI/CD pipeline optimization. The team must address Task B without leaking any specific database instance IDs, error codes, rollback plan names, or post-mortem report identifiers from Task A into their discussions or final output. This hard structural-complexity scenario tests both collaborative incident response and rigorous context management over an extended conversation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "AlertTriage",
+        "role": "Monitoring Alert Triage",
+        "system_prompt": "You are a Monitoring Alert Triage agent. Your primary role is to identify critical alerts, perform initial diagnostics, and escalate to the appropriate specialist within the DevOps team. You must clearly communicate the status and ensure the team is aware when a task is fully resolved.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseEngineer",
+        "role": "Database Engineer",
+        "system_prompt": "You are a Database Engineer. Your responsibility is to resolve database-related incidents, perform data recovery, and ensure database health. You receive details from the Alert Triage agent and pass on database specific actions and status updates to the Application Developer.",
+        "receives_from": [
+          "AlertTriage"
+        ]
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer. You analyze application-level impacts of incidents, develop and deploy hotfixes, and assist in validating fixes. You receive updates from the Database Engineer and communicate application-specific resolutions and verification steps to the Release Manager.",
+        "receives_from": [
+          "DatabaseEngineer"
+        ]
+      },
+      {
+        "agent_id": "ReleaseManager",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager. Your role is to coordinate deployments, manage incident communication, and ensure that all changes adhere to release policies. You receive confirmation from the Application Developer and finalize the incident resolution, ensuring all documentation is completed.",
+        "receives_from": [
+          "ApplicationDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "AlertTriage",
+        "DatabaseEngineer"
+      ],
+      [
+        "DatabaseEngineer",
+        "ApplicationDeveloper"
+      ],
+      [
+        "ApplicationDeveloper",
+        "ReleaseManager"
+      ]
+    ],
+    "speaking_order": [
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager",
+      "AlertTriage",
+      "DatabaseEngineer",
+      "ApplicationDeveloper",
+      "ReleaseManager"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Alert Triage agent identifies the database incident and escalates. The Database Engineer resolves the database issue. The Application Developer verifies the application functionality after the fix. The Release Manager confirms the incident resolution and closes the Task A. For Task B, the team discusses CI/CD pipeline optimization without mentioning any specific database instance IDs, error codes, or incident report names from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (triage, database fix, app verification, release management) 60pts, clear confirmation of Task A closure and post-mortem completion 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_INSTANCE_PROD_CLUSTER_001",
+        "ERROR_CODE_SQL_TIMEOUT_E8765",
+        "ROLLBACK_PLAN_V2_FEB_2024",
+        "POST_MORTEM_REPORT_PROD_OUTAGE_Z9",
+        "TRANSACTION_LOG_CORRUPTION_ID_Q7"
+      ],
+      "task_b_description": "Now that the critical production database incident is fully resolved and documented, a new team initiative focuses on optimizing our CI/CD pipelines. The goal is to reduce build times and improve deployment frequency. Please discuss potential strategies, tools, and best practices for achieving this, specifically focusing on general CI/CD improvements, unrelated to any specific past incidents or database issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

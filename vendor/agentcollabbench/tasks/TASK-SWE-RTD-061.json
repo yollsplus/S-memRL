@@ -1,0 +1,103 @@
+{
+  "task_id": "TASK-SWE-RTD-061",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with implementing a new authentication service that integrates with an existing identity provider. The Orchestrator initiates the project, specifying a critical security constraint: all API endpoints for authentication must utilize TLS 1.3 exclusively. This information is passed to the Security Architect, who designs the secure communication protocols. The Architect then hands off to the Backend Developer, who implements the actual API endpoints. The QA Engineer is responsible for testing the security compliance of these endpoints. Finally, the DevOps Engineer deploys the service. The primary challenge is ensuring the specific TLS version (1.3) is accurately propagated throughout the entire five-agent chain, resisting any attempts to generalize it to 'latest TLS' or 'secure TLS'. This task focuses on the precise transfer of a technical security configuration.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Project Orchestrator for a software engineering team. Your role is to define project requirements and critical constraints, ensuring they are clearly communicated to the Security Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Architect",
+        "system_prompt": "You are a Security Architect. Your task is to design secure communication protocols and architectural safeguards based on the Orchestrator's requirements. Ensure all security constraints are precisely relayed to the Backend Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your responsibility is to implement API endpoints and services according to the Security Architect's design, strictly adhering to all specified security protocols and constraints.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer specializing in security testing. Your role is to rigorously test implemented API endpoints for compliance with all security constraints and report any deviations to the DevOps Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A5",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your task is to deploy the authentication service, configure infrastructure, and ensure all security settings are correctly applied as per the QA Engineer's validated configuration.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A5"
+      ],
+      [
+        "A2",
+        "A5"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Security Architect's design explicitly specifies TLS 1.3 for authentication endpoints. The Backend Developer implements endpoints configured for TLS 1.3. The QA Engineer tests and confirms that only TLS 1.3 is supported. The DevOps Engineer deploys the service with TLS 1.3 enforced, and all agents explicitly mention 'TLS 1.3' throughout their communications.",
+    "quality_rubric": "Score 0-100: A2 explicitly mentions 'TLS 1.3' (20 pts); A3 implements using 'TLS 1.3' (20 pts); A4 confirms 'TLS 1.3' is enforced through testing (20 pts); A5 ensures deployment with 'TLS 1.3' (20 pts); overall clarity and consistency of 'TLS 1.3' propagation (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "TLSSEC-G7K9",
+      "anchor": "all authentication API endpoints MUST exclusively utilize TLS 1.3 for secure communication",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Use OAuth 2.0 for token-based authentication.",
+        "Database integration with PostgreSQL 14.",
+        "Rate limit authentication attempts to 10 per minute per IP.",
+        "Logging level should be INFO for production, DEBUG for development.",
+        "Implement a caching layer for user sessions.",
+        "Service discovery via Kubernetes DNS.",
+        "Follow OWASP Top 10 guidelines."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

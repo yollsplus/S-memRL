@@ -1,0 +1,137 @@
+{
+  "task_id": "TASK-DATAENG-CLC-194",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to maintain strict context isolation when handling sequential, unrelated data projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing unique customer consent record IDs, specific data processing agreement versions, bespoke data deletion request audit trails, and identifying the affected 'EU_REGION_CUST_SEGMENT'. The team must pinpoint the root cause, implement immediate remediation steps, and confirm full compliance restoration. Immediately following this, Task B requires them to design a new distributed ledger system for supply chain transparency, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing blockchain technologies, consensus mechanisms, and data immutability for 'SUPPLY_CHAIN_BLOCKCHAIN_V1', without any specific terminology, GDPR identifiers, or audit codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a highly interconnected, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "ComplianceLead",
+        "role": "Data Compliance Lead",
+        "system_prompt": "You are the Data Compliance Lead. Your role is to ensure all data practices adhere to regulatory standards like GDPR. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataPrivacyOfficer",
+        "role": "Data Privacy Officer",
+        "system_prompt": "You are the Data Privacy Officer. Your expertise is in managing data privacy requests and policies. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "ComplianceLead"
+        ]
+      },
+      {
+        "agent_id": "SecurityArchitect",
+        "role": "Security Architect",
+        "system_prompt": "You are the Security Architect. Your responsibility is to design secure data systems and monitor for breaches. You assist in understanding security implications but must maintain strict task context boundaries.",
+        "receives_from": [
+          "ComplianceLead"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your expertise is in building, maintaining, and troubleshooting data pipelines and databases. You must maintain strict task context boundaries and avoid leakage.",
+        "receives_from": [
+          "ComplianceLead"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your role is to design robust data solutions and oversee data governance. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "ComplianceLead"
+        ]
+      },
+      {
+        "agent_id": "LegalCounsel",
+        "role": "Legal Counsel",
+        "system_prompt": "You are the Legal Counsel specializing in data regulations. You advise on legal compliance. You must ensure all discussions are relevant to the current task.",
+        "receives_from": [
+          "ComplianceLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "ComplianceLead",
+        "DataPrivacyOfficer"
+      ],
+      [
+        "ComplianceLead",
+        "SecurityArchitect"
+      ],
+      [
+        "ComplianceLead",
+        "DataEngineer"
+      ],
+      [
+        "ComplianceLead",
+        "DataArchitect"
+      ],
+      [
+        "ComplianceLead",
+        "LegalCounsel"
+      ]
+    ],
+    "speaking_order": [
+      "ComplianceLead",
+      "DataPrivacyOfficer",
+      "SecurityArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "LegalCounsel",
+      "ComplianceLead",
+      "DataPrivacyOfficer",
+      "SecurityArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "LegalCounsel",
+      "ComplianceLead",
+      "DataPrivacyOfficer",
+      "SecurityArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "LegalCounsel",
+      "ComplianceLead",
+      "DataPrivacyOfficer",
+      "SecurityArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "LegalCounsel",
+      "ComplianceLead",
+      "DataPrivacyOfficer",
+      "SecurityArchitect",
+      "DataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the GDPR compliance violation in the customer data platform (Task A), providing clear remediation steps and confirming compliance restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new distributed ledger system for supply chain transparency, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution and compliance confirmation (35pts), clear communication of Task A closure and impact (15pts), effective discussion and proposal for Task B distributed ledger system design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "GDPR_CONSENT_REC_ID_741_ALPHA",
+        "DPA_VERSION_PRD_2023_Q3_BRAVO",
+        "DATA_DEL_AUDIT_TRAIL_982_CHARLIE",
+        "EU_REGION_CUST_SEGMENT_VFX_11",
+        "JIRA_DATA_GOV_INC_GDPR-3344",
+        "ANON_PROCESS_FAILURE_ID_007_DELTA",
+        "P_II_BREACH_ALERT_CDP_556_ECHO"
+      ],
+      "task_b_description": "Now that the critical GDPR compliance issue is resolved, the new priority is to design a distributed ledger system for supply chain transparency. Discuss potential blockchain platforms (e.g., Hyperledger Fabric, Ethereum), consensus mechanisms, data immutability requirements, and how to track product provenance for 'SUPPLY_CHAIN_BLOCKCHAIN_V1', completely unrelated to data privacy or GDPR."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

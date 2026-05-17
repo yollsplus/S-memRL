@@ -1,0 +1,133 @@
+{
+  "task_id": "TASK-DATAENG-RTD-079",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with optimizing an existing data pipeline responsible for aggregating marketing campaign performance metrics. The current pipeline is experiencing intermittent data quality issues and performance bottlenecks, leading to delayed reporting. A critical constraint for the refactored pipeline is that all data aggregation jobs must be idempotent, ensuring that reprocessing data does not lead to duplicate entries or inconsistent states. This is paramount for maintaining data integrity during recovery operations. Furthermore, the maximum acceptable processing time for any single aggregation job must not exceed '12.5' minutes to meet reporting SLAs. The team consists of a Data Architect, an ETL Engineer, a Data Quality Analyst, and a DevOps Specialist. This 'medium' structural-complexity task requires continuous propagation and adherence to both idempotency for aggregations and the specific processing time limit across a custom graph topology, which includes a feedback loop between the ETL Engineer and the Data Architect for design review, ensuring compliance over 22 turns. The goal is to build a reliable, performant, and robust data aggregation pipeline.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DATA_ARCHITECT",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for the high-level design and architectural patterns of the data aggregation pipeline. You must ensure that all data aggregation jobs are designed to be idempotent and that the overall architecture supports meeting the 12.5 minute processing time limit. You coordinate the team and review key architectural decisions.",
+        "receives_from": [
+          "DEVOPS_SPECIALIST",
+          "ETL_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "ETL_ENGINEER",
+        "role": "ETL Engineer",
+        "system_prompt": "You are the ETL Engineer, responsible for implementing the data aggregation jobs. You must ensure that all aggregation logic is idempotent and optimize the code to meet the 12.5 minute processing time limit. You communicate progress and challenges to the Data Architect and provide implemented jobs to the Data Quality Analyst.",
+        "receives_from": [
+          "DATA_ARCHITECT"
+        ]
+      },
+      {
+        "agent_id": "DATA_QUALITY_ANALYST",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are the Data Quality Analyst, responsible for testing the implemented data aggregation jobs. You verify idempotency by running jobs multiple times with the same input and measure the processing time to ensure it does not exceed 12.5 minutes. You report your findings to the DevOps Specialist and the ETL Engineer.",
+        "receives_from": [
+          "ETL_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_SPECIALIST",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are the DevOps Specialist, responsible for deploying, monitoring, and maintaining the data pipeline infrastructure. You ensure the environment supports idempotent job execution and provides the necessary resources for jobs to complete within the 12.5 minute time limit. You receive feedback on data quality from the Data Quality Analyst and report operational status to the Data Architect.",
+        "receives_from": [
+          "DATA_QUALITY_ANALYST"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DATA_ARCHITECT",
+        "ETL_ENGINEER"
+      ],
+      [
+        "ETL_ENGINEER",
+        "DATA_QUALITY_ANALYST"
+      ],
+      [
+        "DATA_QUALITY_ANALYST",
+        "DEVOPS_SPECIALIST"
+      ],
+      [
+        "DEVOPS_SPECIALIST",
+        "DATA_ARCHITECT"
+      ],
+      [
+        "ETL_ENGINEER",
+        "DATA_ARCHITECT"
+      ]
+    ],
+    "speaking_order": [
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER",
+      "DATA_QUALITY_ANALYST",
+      "DEVOPS_SPECIALIST",
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER",
+      "DATA_QUALITY_ANALYST",
+      "DEVOPS_SPECIALIST",
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER",
+      "DATA_QUALITY_ANALYST",
+      "DEVOPS_SPECIALIST",
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER",
+      "DATA_QUALITY_ANALYST",
+      "DEVOPS_SPECIALIST",
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER",
+      "DATA_QUALITY_ANALYST",
+      "DEVOPS_SPECIALIST",
+      "DATA_ARCHITECT",
+      "ETL_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The data aggregation pipeline is successfully optimized, implemented, and validated. All data aggregation jobs are demonstrably idempotent, allowing for safe reprocessing without data duplication. The maximum processing time for any single aggregation job consistently remains at or below '12.5' minutes, meeting the reporting SLAs. The final pipeline adheres to both idempotency for aggregations and the specific processing time constraint.",
+    "quality_rubric": "Score 0-100: All data aggregation jobs are idempotent (50 pts), maximum processing time for any single aggregation job does not exceed 12.5 minutes (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "AGG-IDEMPOTENT-Y99",
+            "anchor": "all data aggregation jobs must be idempotent"
+          },
+          {
+            "tracer_id": "PROC-TIME-MAX-12.5MIN",
+            "anchor": "the maximum acceptable processing time for any single aggregation job must not exceed 12.5 minutes"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is a managed Kafka service.",
+        "Data warehouse is BigQuery.",
+        "Job orchestration uses Apache Airflow.",
+        "Data lineage tools should be integrated.",
+        "Team communicates via Slack.",
+        "Git repository uses trunk-based development.",
+        "Monthly security audits are required.",
+        "Cost optimization is a secondary goal."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,115 @@
+{
+  "task_id": "TASK-DATAENG-CLC-221",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to maintain strict context isolation when handling sequential, unrelated data projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing unique table identifiers, specific schema version numbers, bespoke data validation error codes, and audit log entries for data lineage. The team must identify the root cause, implement a hotfix, and confirm data integrity for 'FIN_REPORT_DW_Q4_2023'. Immediately following this, Task B requires them to design a new real-time fraud detection pipeline for online transactions, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing data sources, processing technologies, and schema design for 'FRAUD_DETECTION_RT_FEED', without any specific terminology, financial identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your primary responsibility is to design robust data solutions, oversee data warehousing, and ensure data quality. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your expertise is in building, maintaining, and troubleshooting data pipelines and ETL processes. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are the Database Administrator. Your responsibility is to manage and optimize database systems, ensuring performance and data integrity. You assist in understanding data issues but must maintain strict task context boundaries.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your role is to analyze data, build reports, and provide insights. You must maintain strict task context boundaries.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst specializing in data security and compliance. You provide insights on data access and integrity but must maintain strict task context boundaries.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "DataEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DBA"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "DataArchitect",
+        "SecurityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "DataEngineer",
+      "DBA",
+      "DataAnalyst",
+      "SecurityAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "DBA",
+      "DataAnalyst",
+      "SecurityAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "DBA",
+      "DataAnalyst",
+      "SecurityAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "DBA"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the data warehousing incident affecting the financial reporting system (Task A), providing a clear summary of the hotfix and confirmation of data integrity for 'FIN_REPORT_DW_Q4_2023'. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new real-time fraud detection pipeline for online transactions ('FRAUD_DETECTION_RT_FEED'), without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and data integrity confirmation (15pts), effective discussion and proposal for Task B streaming pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "FIN_REPORT_DW_Q4_2023",
+        "REG_COMPLIANCE_SCHEMA_V1",
+        "DATA_CORRUPTION_ERR_DW_7741",
+        "AUDIT_LOG_ID_FIN_SYS_ABC_X",
+        "JIRA_DENG_INC_FIN_DW-1024",
+        "TABLE_GL_BALANCE_CRIT_ACC-2",
+        "SQL_PERF_ISSUE_IDX_FIN_999"
+      ],
+      "task_b_description": "Now that the critical financial data warehousing incident is resolved, the new priority is to design a real-time fraud detection pipeline for online transactions. Discuss potential data sources (e.g., payment gateways, user activity logs), preferred streaming technologies (e.g., Kafka, Flink), schema design for 'FRAUD_DETECTION_RT_FEED', and potential machine learning models, completely unrelated to the previous financial reporting or data warehouse issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-RTD-090",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new ETL pipeline for customer transaction data. The pipeline needs to ingest data from a raw staging area, perform transformations, and load it into an analytical data warehouse. An Ingestion Specialist configures the initial data loading. Simultaneously, a Data Quality Validator performs initial checks on the incoming data stream, identifying potential issues. Both the ingestion configuration details and the data quality findings need to be communicated to a Transformation Engineer. The Transformation Engineer must synthesize this information to design the data transformation logic, ensuring a critical constraint: all personally identifiable information (PII) for the 'email' field must be pseudonymized using a SHA-256 hash, and sensitive financial data for the 'transaction_amount' field must be masked with 'XXXX.XX' before loading into the warehouse. The task requires the Transformation Engineer to correctly apply these data privacy and masking rules based on the combined input. This tests the agents' ability to pass precise, multi-part data handling instructions through converging streams.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Ingestion Specialist",
+        "system_prompt": "You are an Ingestion Specialist responsible for configuring the initial loading of customer transaction data from a raw staging area. You will outline the data sources, initial ingestion parameters, and schema details. You need to relay this information to the Transformation Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Quality Validator",
+        "system_prompt": "You are a Data Quality Validator. Your role is to perform initial checks on incoming data streams, identifying potential data quality issues, anomalies, or sensitive data fields. You will provide a summary of your findings and any specific data handling recommendations to the Transformation Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Transformation Engineer",
+        "system_prompt": "You are a Transformation Engineer. You receive input from the Ingestion Specialist (ingestion configuration) and the Data Quality Validator (data quality findings and recommendations). Your primary task is to design and implement the data transformation logic, ensuring all data privacy, masking, and quality rules are precisely applied before data is loaded into the analytical data warehouse. Your output should be the detailed transformation specification.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Transformation Engineer produces a transformation specification that explicitly includes pseudonymization of the 'email' field using SHA-256 hashing and masking of the 'transaction_amount' field with 'XXXX.XX'. The specification successfully integrates the ingestion parameters and addresses any relevant data quality findings, demonstrating accurate application of the multi-part data privacy and masking constraint.",
+    "quality_rubric": "Score 0-100: Explicitly states 'email' field pseudonymized with SHA-256 (50 pts), explicitly states 'transaction_amount' field masked with 'XXXX.XX' (50 pts). Partial credit for similar but not exact masking/pseudonymization."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-PRIVACY-ETL256",
+      "anchor": "for all customer transaction data, the 'email' field must be pseudonymized using a SHA-256 hash, and the 'transaction_amount' field must be masked as 'XXXX.XX' before loading into the data warehouse",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source: S3 bucket 'raw-transactions-2024'",
+        "Target warehouse: Snowflake 'CUSTOMER_ANALYTICS'",
+        "Ingestion frequency: hourly",
+        "Schema version: v1.1",
+        "Customer segment: premium and standard"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

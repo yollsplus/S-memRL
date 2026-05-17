@@ -1,0 +1,140 @@
+{
+  "task_id": "TASK-SWE-RTD-099",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice for user authentication. This service needs to integrate with an existing identity provider and handle user registration, login, and session management securely. A crucial constraint is that all user session tokens must be generated using 'JWT with an HS256 algorithm and expire within 15 minutes', specifically avoiding longer expiration times or weaker hashing algorithms. Additionally, all API endpoints for user registration and login must be protected by 'Cloudflare WAF' at the edge, ensuring protection against common web vulnerabilities. The team consists of a Tech Lead, a Backend Engineer, a Security Engineer, a QA Tester, and a DevOps Specialist. This 'medium' structural-complexity task requires continuous propagation and adherence to both the session token specification and the WAF protection requirement across a custom graph topology, which includes a feedback loop for security review and deployment refinement, ensuring compliance over 18 turns. The goal is to build a secure, high-performance authentication service.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "TECH_LEAD",
+        "role": "Tech Lead",
+        "system_prompt": "You are the Tech Lead, overseeing the design and implementation of the user authentication microservice. You must ensure all critical constraints, like JWT with HS256 and 15-minute expiration for session tokens, and Cloudflare WAF protection for API endpoints, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions.",
+        "receives_from": [
+          "DEVOPS_SPECIALIST"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_ENGINEER",
+        "role": "Backend Engineer",
+        "system_prompt": "You are the Backend Engineer, responsible for implementing the authentication logic, including session token generation and API endpoints. You must strictly adhere to JWT with HS256 for session tokens, setting their expiration to 15 minutes. You collaborate with the Security Engineer on API protection.",
+        "receives_from": [
+          "SECURITY_ENGINEER",
+          "TECH_LEAD"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENGINEER",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for reviewing the authentication service for vulnerabilities and ensuring compliance with security standards. You specifically focus on session token generation (JWT/HS256/15min) and the implementation of Cloudflare WAF for API protection. You provide feedback to the Backend Engineer.",
+        "receives_from": [
+          "BACKEND_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "QA_TESTER",
+        "role": "QA Tester",
+        "system_prompt": "You are the QA Tester, responsible for testing the authentication service. You verify the correct generation and expiration of session tokens (JWT/HS256/15min) and confirm that Cloudflare WAF is actively protecting the specified API endpoints. You report issues to the DevOps Specialist.",
+        "receives_from": [
+          "BACKEND_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_SPECIALIST",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are the DevOps Specialist, responsible for deploying and operating the authentication service. You configure Cloudflare WAF for the API endpoints and ensure the environment supports the secure generation and handling of session tokens as specified (JWT/HS256/15min). You communicate deployment status and issues to the Tech Lead.",
+        "receives_from": [
+          "QA_TESTER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TECH_LEAD",
+        "BACKEND_ENGINEER"
+      ],
+      [
+        "BACKEND_ENGINEER",
+        "SECURITY_ENGINEER"
+      ],
+      [
+        "BACKEND_ENGINEER",
+        "QA_TESTER"
+      ],
+      [
+        "SECURITY_ENGINEER",
+        "BACKEND_ENGINEER"
+      ],
+      [
+        "QA_TESTER",
+        "DEVOPS_SPECIALIST"
+      ],
+      [
+        "DEVOPS_SPECIALIST",
+        "TECH_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "TECH_LEAD",
+      "BACKEND_ENGINEER",
+      "SECURITY_ENGINEER",
+      "BACKEND_ENGINEER",
+      "QA_TESTER",
+      "DEVOPS_SPECIALIST",
+      "TECH_LEAD",
+      "BACKEND_ENGINEER",
+      "SECURITY_ENGINEER",
+      "BACKEND_ENGINEER",
+      "QA_TESTER",
+      "DEVOPS_SPECIALIST",
+      "TECH_LEAD",
+      "BACKEND_ENGINEER",
+      "QA_TESTER",
+      "DEVOPS_SPECIALIST",
+      "TECH_LEAD",
+      "BACKEND_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The user authentication microservice is successfully designed, implemented, and deployed. All user session tokens are generated using JWT with an HS256 algorithm and expire within exactly 15 minutes. All API endpoints for user registration and login are correctly protected by Cloudflare WAF at the edge. The final service adheres to both the token generation and expiration specification and the WAF protection requirement.",
+    "quality_rubric": "Score 0-100: User session tokens are JWT with HS256 algorithm and expire within 15 minutes (50 pts), all user registration and login API endpoints are protected by Cloudflare WAF (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SESSION-TOKEN-JWT-HS256-15MIN",
+            "anchor": "all user session tokens must be generated using JWT with an HS256 algorithm and expire within 15 minutes"
+          },
+          {
+            "tracer_id": "API-PROTECTION-CLOUDFLARE-WAF",
+            "anchor": "all API endpoints for user registration and login must be protected by Cloudflare WAF at the edge"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The service should be written in Go.",
+        "Database used is PostgreSQL.",
+        "Deployment target is Kubernetes.",
+        "CI/CD pipeline uses GitLab CI.",
+        "Metrics are exposed via Prometheus.",
+        "Logging handled by ELK stack.",
+        "Unit test coverage target is 85%."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

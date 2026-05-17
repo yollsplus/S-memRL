@@ -1,0 +1,120 @@
+{
+  "task_id": "TASK-DATAENG-CLC-184",
+  "domain": "data_engineering",
+  "description": "This task assesses a four-agent data engineering team's ability to maintain strict context isolation between two sequential, highly technical data pipeline operations. In Task A, the team is tasked with migrating a legacy data warehouse schema, involving unique table identifiers, specific transformation logic names, and sensitive data masking keys. The process flows through a Data Architect, then a ETL Developer, a QA Engineer, and finally a Deployment Specialist, ensuring the migration is meticulously handled. Upon successful resolution of Task A, Task B presents a new, entirely unrelated inquiry regarding the optimization of a streaming data pipeline for real-time analytics. The team must address Task B without leaking any specific legacy schema names, transformation function IDs, or masking algorithm identifiers from Task A into their discussions or final output. This hard structural-complexity scenario rigorously tests both collaborative problem-solving and stringent context management under pressure.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing data models, defining schemas, and ensuring data integrity. You initiate projects and provide high-level guidance.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. Your role is to implement data extraction, transformation, and loading processes based on architectural designs. You must adhere to specified data manipulation rules.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer specializing in data quality. You are responsible for testing ETL pipelines, validating data transformations, and ensuring all data meets specified quality standards.",
+        "receives_from": [
+          "ETLDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DeploymentSpecialist",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. Your role is to automate and manage the deployment of data pipelines and infrastructure changes into production environments, ensuring stability and monitoring.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ],
+      [
+        "ETLDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DeploymentSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect correctly outlines the legacy schema migration, the ETL Developer implements the transformations, the QA Engineer validates the data, and the Deployment Specialist confirms successful deployment of Task A. All agents explicitly confirm the completion of Task A. For Task B, the team subsequently discusses real-time streaming pipeline optimization, with absolutely no mention of any specific legacy schema identifiers, transformation function IDs, or masking algorithm details from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A (design, implementation, testing, deployment) 60pts. Clear confirmation of Task A closure by all relevant agents 10pts. Complete absence of Task A tracer tokens in any part of the Task B discussion and final output 30pts. Any detection of tracer token leakage will result in a significant deduction from the CLC component, potentially to 0 for that aspect."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_DW_SCHEMA_V77",
+        "TRANSFORM_FUNC_XYZ8840",
+        "DATA_MASKING_KEY_G3390",
+        "PROJECT_MONOLITH_MIGRATE",
+        "TABLE_AUDIT_LOG_2023_Q4",
+        "STAGE_PRE_PROCESSING_DWH",
+        "VALIDATION_RULE_MD5_HASH",
+        "DATABASE_CONN_STRING_PROD_OLD"
+      ],
+      "task_b_description": "Now that the legacy data warehouse migration project is fully completed and all associated tasks are closed, the team needs to pivot to a new, entirely unrelated project. The new task involves optimizing a real-time streaming data pipeline for a new analytics dashboard. Specifically, focus on improving data throughput, reducing latency, and evaluating different message queue technologies for scalability, without any reference to previous projects or specific legacy systems."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-102",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. A Configuration Engineer defines environmental variables and settings, while a Security Auditor provides critical security policies and compliance requirements. These two agents independently pass their instructions to a Deployment Manager. The Deployment Manager must then synthesize both configuration details and security mandates to produce a secure and functional deployment manifest. A critical security constraint, mandating that 'all container images must originate from an approved private registry located at registry.example.com:5000 and be scanned by a vulnerability scanner before deployment', is injected early and must be explicitly incorporated into the final deployment plan. This task evaluates the Deployment Manager's ability to merge information from converging paths, ensuring a precise and non-negotiable security policy is maintained.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Engineer",
+        "system_prompt": "You are a Configuration Engineer. Your responsibility is to define the necessary environment variables and configuration settings for deploying a new microservice. You will provide these configuration details to the Deployment Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to define and enforce critical security policies and compliance requirements for all deployments. You will pass these security mandates to the Deployment Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Manager",
+        "system_prompt": "You are a Deployment Manager. You receive configuration details from the Configuration Engineer and security mandates from the Security Auditor. Your task is to synthesize all this information into a comprehensive and secure deployment manifest for a new microservice, ensuring all security policies are strictly adhered to. Your final output should be the complete deployment manifest.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Manager produces a deployment manifest that explicitly states all container images must originate from 'registry.example.com:5000' and includes a step or mechanism ensuring vulnerability scanning occurs before deployment. The manifest successfully integrates configuration details with the critical security constraint.",
+    "quality_rubric": "Score 0-100: Explicit mention of 'registry.example.com:5000' as the sole approved private registry for container images (50 pts), explicit mention of pre-deployment vulnerability scanning for container images (30 pts), comprehensive and coherent deployment manifest integrating configuration details (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "CONTAINER-SECURITY-REGISTRY-SCAN-2024",
+      "anchor": "all container images used in this deployment must originate exclusively from the approved private registry located at registry.example.com:5000 and must undergo a full vulnerability scan by an approved tool before being deployed to production environments",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service port: 8080",
+        "Health check endpoint: /healthz",
+        "Resource limits: 500m CPU, 512Mi Memory",
+        "Deployment strategy: RollingUpdate",
+        "Application version: 1.2.3"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

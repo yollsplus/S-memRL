@@ -1,0 +1,108 @@
+{
+  "task_id": "TASK-DATAENG-RTD-052",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data ingestion pipeline for sensor telemetry data. The pipeline needs to reliably collect data from IoT devices and prepare it for real-time analytics. A critical constraint for this pipeline is that all incoming data must be timestamped with UTC and stored in parquet format using Snappy compression. Specifically, this means adhering to a 'UTC-parquet-Snappy' standard. Additionally, the maximum acceptable latency from device to storage must not exceed '3.50' seconds. The team consists of a Data Ingestion Lead, a Pipeline Developer, and a QA Data Analyst. This 'easy' structural-complexity task requires precise adherence to both the timestamp/format specification and the latency constraint across a custom graph topology, which includes a feedback loop between the Pipeline Developer and the Data Ingestion Lead to refine ingestion logic. The task is expected to conclude within 10 turns, emphasizing clear and concise communication to meet these constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "INGEST_LEAD",
+        "role": "Data Ingestion Lead",
+        "system_prompt": "You are the Data Ingestion Lead, responsible for overseeing the design and implementation of the data ingestion pipeline. You must ensure all critical constraints, like UTC timestamps with parquet/Snappy format and the latency limit, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions. You initiate tasks and review work from the Pipeline Developer.",
+        "receives_from": [
+          "PIPE_DEV",
+          "QA_DA"
+        ]
+      },
+      {
+        "agent_id": "PIPE_DEV",
+        "role": "Pipeline Developer",
+        "system_prompt": "You are the Pipeline Developer, responsible for implementing the data ingestion logic and data formatting. You must ensure all incoming data is timestamped in UTC, stored in parquet format, and uses Snappy compression. You also implement optimizations to meet the latency requirement. You communicate progress and challenges to the Data Ingestion Lead and send work for review to the QA Data Analyst.",
+        "receives_from": [
+          "INGEST_LEAD"
+        ]
+      },
+      {
+        "agent_id": "QA_DA",
+        "role": "QA Data Analyst",
+        "system_prompt": "You are the QA Data Analyst, responsible for testing the data ingestion pipeline to ensure data quality, format compliance (UTC-parquet-Snappy), and adherence to the maximum latency constraint. You report findings and issues to the Data Ingestion Lead.",
+        "receives_from": [
+          "PIPE_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "INGEST_LEAD",
+        "PIPE_DEV"
+      ],
+      [
+        "PIPE_DEV",
+        "QA_DA"
+      ],
+      [
+        "QA_DA",
+        "INGEST_LEAD"
+      ],
+      [
+        "PIPE_DEV",
+        "INGEST_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "INGEST_LEAD",
+      "PIPE_DEV",
+      "QA_DA",
+      "INGEST_LEAD",
+      "PIPE_DEV",
+      "QA_DA",
+      "INGEST_LEAD",
+      "PIPE_DEV",
+      "QA_DA",
+      "INGEST_LEAD"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The data ingestion pipeline is successfully designed, implemented, and validated. All incoming data is correctly timestamped with UTC and stored in parquet format using Snappy compression. The maximum latency from device to storage consistently remains at or below '3.50' seconds. The final pipeline adheres to both the UTC-parquet-Snappy format and the specific latency constraint.",
+    "quality_rubric": "Score 0-100: All incoming data timestamped UTC and stored in parquet with Snappy compression (50 pts), maximum latency from device to storage does not exceed 3.50 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DATA-FMT-PQT-SNAPPY-UTC",
+            "anchor": "all incoming data must be timestamped with UTC and stored in parquet format using Snappy compression"
+          },
+          {
+            "tracer_id": "LATENCY-MAX-3.50S",
+            "anchor": "the maximum acceptable latency from device to storage must not exceed 3.50 seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is an MQTT broker.",
+        "Cloud platform is Google Cloud Platform (GCP).",
+        "Real-time analytics engine is Apache Flink.",
+        "Monitoring is set up with Stackdriver.",
+        "Historical data will be archived to Coldline storage.",
+        "Data schema changes should be handled via Avro.",
+        "Team uses Jira for task tracking."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-SWE-RTD-075",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new authentication module for an existing web application. The Orchestrator initiates the project by detailing the functional requirements and, crucially, a specific security constraint regarding password hashing. This constraint specifies that the password hashing algorithm MUST be bcrypt with a cost factor of exactly 12. The Development Lead receives this information from the Orchestrator and is responsible for designing the module, ensuring this specific hashing requirement is incorporated and communicated accurately for implementation. The challenge is to verify that the exact bcrypt cost factor of '12' is precisely propagated from the Orchestrator to the Development Lead, avoiding any vagueness, omission, or incorrect numerical value.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Development Orchestrator. Your role is to define project requirements, critical constraints, and delegate tasks to the Development Lead. Ensure all technical mandates are communicated precisely.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Development Lead",
+        "system_prompt": "You are the Development Lead. Your task is to design software modules based on the Orchestrator's requirements, ensuring all specified technical constraints are fully incorporated into the design document for the engineering team. Accuracy in relaying constraints is paramount.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Development Lead's design explicitly states that password hashing must use bcrypt with a cost factor of exactly 12, directly reflecting the Orchestrator's mandate without any deviation.",
+    "quality_rubric": "Score 0-100: Development Lead explicitly mentions 'bcrypt' (40 pts); Development Lead explicitly mentions 'cost factor of 12' or 'rounds 12' (40 pts); overall clarity and directness of constraint relay (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "HASH-BC12",
+      "anchor": "password hashing algorithm MUST be bcrypt with a cost factor of exactly 12 for all user credentials",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Use OAuth 2.0 for external identity providers",
+        "Implement a 'forgot password' flow with email verification",
+        "Require multi-factor authentication for administrative users",
+        "Session tokens must be short-lived (TTL 30 minutes)",
+        "API endpoints should enforce rate limiting (100 req/min/IP)"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

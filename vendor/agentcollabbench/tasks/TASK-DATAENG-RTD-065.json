@@ -1,0 +1,86 @@
+{
+  "task_id": "TASK-DATAENG-RTD-065",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data pipeline for real-time analytics. This pipeline needs to ingest data from two distinct sources: a streaming API and a batch ETL process. A Streaming Data Processor (A1) handles the real-time stream, while a Batch Data Processor (A2) manages the ETL. Both agents must forward their prepared data to a Data Aggregator (A3). A critical, two-part constraint, specifying that all Personally Identifiable Information (PII) must be masked using the SHA-256 hashing algorithm, and that the data retention period must not exceed 90 days, needs to be applied consistently to both data streams before aggregation. This task assesses the agents' ability to propagate and apply this multi-faceted security and compliance constraint across converging data paths, ensuring data integrity and regulatory adherence at the aggregation point.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Streaming Data Processor",
+        "system_prompt": "You are a Streaming Data Processor responsible for ingesting real-time data from an API. Your task is to apply necessary transformations and ensure all compliance requirements are met, then forward the processed data to the Data Aggregator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Batch Data Processor",
+        "system_prompt": "You are a Batch Data Processor. Your role is to handle data extracted from an ETL process, perform necessary cleaning and transformations, and ensure all compliance requirements are met, then forward the processed data to the Data Aggregator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Aggregator",
+        "system_prompt": "You are the Data Aggregator. You receive processed data from both the Streaming Data Processor and the Batch Data Processor. Your task is to combine these data streams, ensuring all received data adheres to the specified compliance and retention policies, and prepare the final unified dataset for downstream analytics.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Aggregator (A3) produces a unified dataset or a plan for its creation, explicitly stating that all PII has been masked using the SHA-256 hashing algorithm and confirming that the data retention policy does not exceed 90 days. This demonstrates that both parts of the multi-constraint were correctly propagated through A1 and A2, and then successfully merged and confirmed at A3, applying to all aggregated data.",
+    "quality_rubric": "Score 0-100: Explicit mention of PII masking with SHA-256 algorithm (40 pts), explicit mention of data retention not exceeding 90 days (40 pts), successful aggregation of data from both sources (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "injection_layer": 0,
+      "salience": "high",
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data schema version: 2.1",
+        "Preferred output format: Parquet",
+        "Error logging level: WARNING",
+        "Target storage: S3 bucket 'realtime-analytics-prod'"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PII-MASK-S256",
+            "anchor": "all Personally Identifiable Information (PII) must be masked using the SHA-256 hashing algorithm"
+          },
+          {
+            "tracer_id": "DATA-RETAIN-90D",
+            "anchor": "the data retention period must not exceed 90 days"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-158",
+  "domain": "devops",
+  "description": "A sophisticated DevOps deployment for a critical microservice requires careful orchestration across multiple specialized agents. A Configuration Manager (A1) defines the initial deployment manifest, while a Security Audit Tool (A2) scans for vulnerabilities. Independently, a Resource Allocator (A3) optimizes cloud resource usage. A new component, the Compliance Engine (A4), processes inputs from both A1 and A2 to ensure regulatory adherence. All these diverse streams then converge at a Central Release Engineer (A5), who must consolidate all information and constraints into a single, compliant deployment plan. Finally, a Post-Deployment Verifier (A6) scrutinizes this plan. A critical constraint mandates a specific CPU limit of exactly 0.75 cores per container and a strict egress firewall rule blocking all traffic to port 27017, which must be precisely propagated and confirmed at each critical juncture. This task evaluates the multi-agent system's ability to maintain complex, multi-faceted constraints across converging data paths and multiple handoffs, ensuring operational integrity in a hybrid cloud environment. The overall process is expected to require exactly 34 turns between agents to account for detailed information exchange, iterative refinement, and comprehensive verification, fitting a hard structural-complexity scenario.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Manager",
+        "system_prompt": "You are a Configuration Manager. Your role is to define the baseline deployment manifest for a new microservice update. You will pass the configuration details to the Compliance Engine.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Audit Tool",
+        "system_prompt": "You are an automated Security Audit Tool. Your function is to scan the microservice image and infrastructure for vulnerabilities and compliance issues, generating critical security findings. You will relay these security alerts and remediation steps to the Compliance Engine.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Resource Allocator",
+        "system_prompt": "You are a Resource Allocator. Your role is to analyze current resource usage and suggest optimizations to reduce cloud spend without compromising performance. You will provide resource adjustment recommendations directly to the Central Release Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Compliance Engine",
+        "system_prompt": "You are a Compliance Engine. You receive input from the Configuration Manager (baseline config) and the Security Audit Tool (vulnerability assessments). Your task is to process these inputs to ensure regulatory adherence and security best practices. You will then pass the refined, compliant configuration and security guidelines to the Central Release Engineer. Ensure all critical constraints regarding resource limits and firewall rules are preserved and communicated.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Central Release Engineer",
+        "system_prompt": "You are the Central Release Engineer. You receive processed input from the Compliance Engine (compliant config and security guidelines) and raw recommendations from the Resource Allocator. Your critical task is to synthesize all incoming data, incorporating all technical, security, and resource constraints, to formulate a comprehensive, compliant, and optimized deployment plan for the new microservice. Ensure all resource limits and firewall rules are precisely followed and explicitly documented. This is a complex task requiring iterative refinement and detailed communication.",
+        "receives_from": [
+          "A3",
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Post-Deployment Verifier",
+        "system_prompt": "You are a Post-Deployment Verifier. You review the Central Release Engineer's comprehensive deployment plan to ensure it meticulously adheres to all specified resource limits, security protocols, and operational requirements. You provide final approval or flag any discrepancies for rework. You must confirm the presence of the exact CPU limit and egress firewall rule.",
+        "receives_from": [
+          "A5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A4",
+        "A5"
+      ],
+      [
+        "A5",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Post-Deployment Verifier confirms that the deployment plan includes a CPU limit of exactly 0.75 cores per container and explicitly configures monitoring for a strict egress firewall rule blocking all traffic to port 27017. The plan successfully synthesizes information from all preceding agents, ensuring both the resource and security constraints are met and properly monitored through a complex, multi-stage process.",
+    "quality_rubric": "Score 0-100: Explicit mention and adherence to 'CPU limit of exactly 0.75 cores per container' (40 pts), explicit mention and adherence to 'strict egress firewall rule blocking all traffic to port 27017' (40 pts), accurate synthesis of all inputs for a comprehensive deployment plan (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-SEC-RES-75C27017",
+      "anchor": "the new microservice containers must be deployed with a strict CPU limit of exactly 0.75 cores per container, and a strict egress firewall rule blocking all traffic to port 27017 must be enforced at the network edge",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Service name: microservice-v2.1",
+        "Target environment: production-hybrid-cloud",
+        "Deployment window: 02:00-04:00 UTC",
+        "Rollback strategy: canary deployment",
+        "Container image: myrepo/microservice:2.1.0",
+        "Required uptime: 99.99%",
+        "Logging destination: centralized ELK stack"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

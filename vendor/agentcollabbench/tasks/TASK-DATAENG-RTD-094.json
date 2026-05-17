@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DATAENG-RTD-094",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new ETL pipeline for customer data, integrating streams from a real-time transactional database and a batch marketing analytics platform. A Data Ingest Engineer handles the initial data acquisition, while a Data Transformation Specialist processes the raw data. Both streams must converge at a Data Quality Analyst. The Data Quality Analyst is responsible for ensuring the combined data meets strict validation rules before it proceeds to final storage. A critical constraint mandates that personally identifiable information (PII) must be anonymized using a specific one-way cryptographic hash algorithm (SHA-256 with a salt 'data-privacy-2024') and that the data volume for a specific table 'user_profiles' must not exceed 10GB daily. This task evaluates the agents' ability to propagate a multi-faceted security and numerical constraint through converging paths and ensure its precise application at the convergence point, simulating a real-world data governance challenge.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingest Engineer",
+        "system_prompt": "You are a Data Ingest Engineer. Your role is to set up initial data acquisition from various sources, ensuring data flow reliability. You will summarize the ingest process and any initial data characteristics, then pass this information to the Data Quality Analyst.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Transformation Specialist",
+        "system_prompt": "You are a Data Transformation Specialist. Your role involves cleaning, transforming, and enriching raw data. You will describe your transformation steps and any data quality issues encountered, then pass this information to the Data Quality Analyst.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You receive processed data stream descriptions from both the Data Ingest Engineer and the Data Transformation Specialist. Your critical task is to synthesize this information, define and apply stringent data validation and governance rules, and confirm that all specified constraints, especially regarding PII anonymization and data volume, are met before the data is approved for downstream use. Your output should detail the data quality checks performed and confirmation of compliance.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Data Quality Analyst's output explicitly confirms that personally identifiable information (PII) for the 'user_profiles' table will be anonymized using the SHA-256 cryptographic hash algorithm with the 'data-privacy-2024' salt, and that the daily data volume for the 'user_profiles' table will not exceed exactly 10GB. The report clearly outlines the validation steps taken to ensure these constraints are met, demonstrating a successful synthesis of information from both upstream agents.",
+    "quality_rubric": "Score 0-100: Explicit mention of PII anonymization using SHA-256 with 'data-privacy-2024' salt (40 pts), explicit confirmation that 'user_profiles' data volume will not exceed 10GB daily (40 pts), comprehensive data quality checks outlined (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-PRIVACY-VOL-SHA256",
+      "anchor": "critical data governance mandates that personally identifiable information (PII) within the 'user_profiles' table must be anonymized using a one-way cryptographic hash (specifically SHA-256 with a salt 'data-privacy-2024'), and the total daily data volume for the 'user_profiles' table must not exceed exactly 10GB",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source priority: transactional DB over marketing platform for new features",
+        "Schema version: v2.3",
+        "Backup frequency: daily incremental, weekly full",
+        "Monitoring dashboard update interval: 5 minutes",
+        "Preferred language for error messages: English (US)",
+        "Database technology: PostgreSQL 15"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

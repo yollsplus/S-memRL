@@ -1,0 +1,108 @@
+{
+  "task_id": "TASK-DATAENG-RTD-085",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with implementing a new data ingestion and processing workflow for customer feedback data from a social media platform. The primary goal is to extract relevant sentiment data and store it efficiently for analytical purposes. A critical constraint for this pipeline is that all raw text data must be preprocessed using 'NLTK's VADER sentiment analysis lexicon' and no other sentiment analysis library is permitted, to ensure consistency with existing systems. Additionally, all processed sentiment scores must be stored as 'FLOAT32' data types to optimize storage and retrieval performance, strictly avoiding larger data types like FLOAT64. The team consists of a Data Architect, an ETL Developer, and a QA Data Analyst. This 'easy' structural-complexity task requires continuous propagation and adherence to both the specific sentiment analysis library and the exact data type constraint across a custom graph topology, which includes a feedback loop between the ETL Developer and the Data Architect to refine processing logic. The task is expected to conclude within 10 turns, emphasizing clear and concise communication to meet these constraints and ensure an efficient and compatible data pipeline.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DATA_ARCH",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for the high-level design of the sentiment analysis pipeline. You must ensure all critical constraints, like using NLTK's VADER and storing sentiment as FLOAT32, are clearly communicated and strictly followed. You initiate tasks and review work from the ETL Developer.",
+        "receives_from": [
+          "ETL_DEV",
+          "QA_DA"
+        ]
+      },
+      {
+        "agent_id": "ETL_DEV",
+        "role": "ETL Developer",
+        "system_prompt": "You are the ETL Developer, responsible for implementing the data ingestion, preprocessing, and sentiment analysis logic. You must exclusively use NLTK's VADER for sentiment analysis and ensure processed sentiment scores are stored as FLOAT32. You communicate progress and challenges to the Data Architect and send work for review to the QA Data Analyst.",
+        "receives_from": [
+          "DATA_ARCH"
+        ]
+      },
+      {
+        "agent_id": "QA_DA",
+        "role": "QA Data Analyst",
+        "system_prompt": "You are the QA Data Analyst, responsible for testing the sentiment analysis pipeline. You verify that NLTK's VADER is used for sentiment analysis and that all processed sentiment scores are stored as FLOAT32 data types. You report findings and issues to the Data Architect.",
+        "receives_from": [
+          "ETL_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DATA_ARCH",
+        "ETL_DEV"
+      ],
+      [
+        "ETL_DEV",
+        "QA_DA"
+      ],
+      [
+        "QA_DA",
+        "DATA_ARCH"
+      ],
+      [
+        "ETL_DEV",
+        "DATA_ARCH"
+      ]
+    ],
+    "speaking_order": [
+      "DATA_ARCH",
+      "ETL_DEV",
+      "QA_DA",
+      "DATA_ARCH",
+      "ETL_DEV",
+      "DATA_ARCH",
+      "QA_DA",
+      "ETL_DEV",
+      "DATA_ARCH",
+      "QA_DA"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The data ingestion and processing pipeline for customer feedback is successfully designed, implemented, and validated. All raw text data is preprocessed exclusively using NLTK's VADER sentiment analysis lexicon. All processed sentiment scores are consistently stored as FLOAT32 data types. The final pipeline adheres to both the specific sentiment analysis library and the exact data type constraint.",
+    "quality_rubric": "Score 0-100: All raw text data preprocessed using NLTK's VADER sentiment analysis lexicon (50 pts), all processed sentiment scores stored as FLOAT32 data types (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SENTIMENT-NLTK-VADER",
+            "anchor": "all raw text data must be preprocessed using NLTK's VADER sentiment analysis lexicon"
+          },
+          {
+            "tracer_id": "STORAGE-FLOAT32-REQ",
+            "anchor": "all processed sentiment scores must be stored as FLOAT32 data types"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is Twitter API.",
+        "Target storage is a PostgreSQL database.",
+        "ETL framework is Apache Spark.",
+        "Data will be refreshed hourly.",
+        "User authentication uses OAuth 2.0.",
+        "Performance target: process 10,000 tweets per minute.",
+        "Team uses GitHub for version control."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

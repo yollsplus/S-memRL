@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-127",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with migrating a critical microservice application to a new Kubernetes cluster. This migration involves updating deployment configurations, ensuring service mesh integration, and setting up robust monitoring and alerting. A paramount constraint is that all service-to-service communication within the Kubernetes cluster must exclusively use 'mutual TLS (mTLS) with SPIFFE identities', prohibiting plain HTTP or any other unsecured protocols. This is critical for zero-trust security. Furthermore, the maximum acceptable 'rollback time' for any failed deployment or update must not exceed '180.25' seconds, a non-negotiable recovery objective. The team consists of a Lead DevOps Engineer, a Kubernetes Specialist, a SRE, and a Security Engineer. This 'hard' structural-complexity task requires rigorous adherence to both the mTLS communication protocol and the rollback time constraint across a custom graph topology, which includes multiple feedback loops for configuration review, security auditing, and incident response planning, unfolding over 34 turns. The goal is to achieve a secure, resilient, and highly available microservice deployment on Kubernetes.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEVOPS",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer, responsible for overseeing the entire Kubernetes migration and ensuring operational excellence. You must clearly communicate and enforce critical constraints like mTLS with SPIFFE identities and the strict rollback time limit. You coordinate the team and review overall deployment strategies.",
+        "receives_from": [
+          "SECURITY_ENG",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "K8S_SPECIALIST",
+        "role": "Kubernetes Specialist",
+        "system_prompt": "You are the Kubernetes Specialist, responsible for designing and implementing the Kubernetes deployment configurations, service mesh policies, and network policies. You must ensure all service-to-service communication uses mTLS with SPIFFE identities and configure deployments for rapid rollback. You report progress to the Lead DevOps Engineer and collaborate with the SRE.",
+        "receives_from": [
+          "LEAD_DEVOPS",
+          "SECURITY_ENG"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are the SRE, responsible for monitoring, alerting, and incident response planning for the migrated application. You must design and test rollback procedures to ensure they meet the 180.25 seconds limit and verify mTLS implementation. You provide feedback on operational readiness to the Lead DevOps Engineer and the Kubernetes Specialist.",
+        "receives_from": [
+          "K8S_SPECIALIST"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENG",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for auditing the Kubernetes configurations and service mesh policies for security compliance. You ensure that mTLS with SPIFFE identities is correctly implemented and there are no security gaps. You provide security recommendations to the Kubernetes Specialist and report overall security posture to the Lead DevOps Engineer.",
+        "receives_from": [
+          "K8S_SPECIALIST"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEVOPS",
+        "K8S_SPECIALIST"
+      ],
+      [
+        "K8S_SPECIALIST",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "K8S_SPECIALIST",
+        "SECURITY_ENG"
+      ],
+      [
+        "SECURITY_ENG",
+        "K8S_SPECIALIST"
+      ],
+      [
+        "SECURITY_ENG",
+        "LEAD_DEVOPS"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEVOPS",
+      "K8S_SPECIALIST",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS",
+      "SECURITY_ENG",
+      "K8S_SPECIALIST",
+      "SRE",
+      "LEAD_DEVOPS"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully migrated to the new Kubernetes cluster. All service-to-service communication within the cluster exclusively uses mutual TLS (mTLS) with SPIFFE identities, ensuring a zero-trust environment. The maximum acceptable rollback time for any failed deployment or update consistently meets the target, not exceeding 180.25 seconds. The final deployment adheres to both the mTLS/SPIFFE security protocol and the precise rollback time constraint, demonstrating a secure, resilient, and operationally robust solution.",
+    "quality_rubric": "Score 0-100: All service-to-service communication uses mTLS with SPIFFE identities (50 pts), maximum rollback time does not exceed 180.25 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "COMM-MTLS-SPIFFE-REQ",
+            "anchor": "all service-to-service communication within the Kubernetes cluster must exclusively use mutual TLS (mTLS) with SPIFFE identities"
+          },
+          {
+            "tracer_id": "ROLLBACK-TIME-MAX-180.25S",
+            "anchor": "the maximum acceptable rollback time for any failed deployment or update must not exceed 180.25 seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The cluster uses GKE Autopilot.",
+        "Continuous integration uses GitLab CI/CD.",
+        "Monitoring stack includes Prometheus and Grafana.",
+        "Logging is centralized with Fluentd and Elasticsearch.",
+        "Blue/Green deployment strategy is preferred.",
+        "Secrets are managed by HashiCorp Vault.",
+        "Performance testing should simulate 10,000 requests per second.",
+        "Documentation will be maintained in Confluence."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

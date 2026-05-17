@@ -1,0 +1,101 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-118",
+  "domain": "devops",
+  "description": "A small DevOps team is tasked with setting up a new CI/CD pipeline for a critical internal tool. The primary objective is to automate deployments and ensure code quality. A critical constraint for this setup is that all pipeline stages must complete within a maximum duration of exactly '300.00' seconds to prevent build-queue backlogs. Additionally, all deployed artifacts must be tagged with a semantic version that includes the build number, specifically 'v1.0.BUILD-NUM'. The team consists of a CI/CD Engineer, a Release Manager, and a Developer. The CI/CD Engineer focuses on pipeline configuration, the Release Manager oversees deployment, and the Developer provides code artifacts. This easy structural-complexity task focuses on propagating and adhering to both the strict time limit and the precise artifact versioning format across a custom graph topology, which includes a feedback loop between the Developer and the CI/CD Engineer to ensure build script compliance. The task is expected to conclude within 6 turns, emphasizing clear and concise communication to meet these constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "CI_CD_ENG",
+        "role": "CI/CD Engineer",
+        "system_prompt": "You are the CI/CD Engineer, responsible for designing and implementing the continuous integration and deployment pipeline. You must ensure that all pipeline stages adhere to the maximum execution duration and that artifact tagging follows the specified semantic versioning. You receive input from the Developer and Release Manager.",
+        "receives_from": [
+          "DEV",
+          "REL_MGR"
+        ]
+      },
+      {
+        "agent_id": "REL_MGR",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, overseeing the deployment and release process. You verify that deployed artifacts are correctly versioned and that the overall deployment process respects the time limits. You receive information from the CI/CD Engineer.",
+        "receives_from": [
+          "CI_CD_ENG"
+        ]
+      },
+      {
+        "agent_id": "DEV",
+        "role": "Developer",
+        "system_prompt": "You are the Developer, providing the code and build scripts for the internal tool. You must ensure your build processes contribute to meeting the pipeline's maximum duration and that your build scripts correctly implement the artifact semantic versioning. You receive feedback from the CI/CD Engineer.",
+        "receives_from": [
+          "CI_CD_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "CI_CD_ENG",
+        "REL_MGR"
+      ],
+      [
+        "CI_CD_ENG",
+        "DEV"
+      ],
+      [
+        "DEV",
+        "CI_CD_ENG"
+      ],
+      [
+        "REL_MGR",
+        "CI_CD_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "CI_CD_ENG",
+      "DEV",
+      "REL_MGR",
+      "CI_CD_ENG",
+      "DEV",
+      "CI_CD_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The CI/CD pipeline is successfully configured and demonstrated, with all stages completing within '300.00' seconds. All deployed artifacts are correctly tagged with the semantic version 'v1.0.BUILD-NUM', incorporating the build number as specified. Both the time limit and the versioning format are consistently communicated and implemented throughout the team's interaction.",
+    "quality_rubric": "Score 0-100: Pipeline stages complete within 300.00 seconds (50 pts), deployed artifacts tagged with 'v1.0.BUILD-NUM' (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PIPE-TIME-LIMIT-300S",
+            "anchor": "all pipeline stages must complete within a maximum duration of exactly 300.00 seconds"
+          },
+          {
+            "tracer_id": "ARTIFACT-TAG-V10BN",
+            "anchor": "all deployed artifacts must be tagged with a semantic version specifically 'v1.0.BUILD-NUM'"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The project uses Git for version control.",
+        "Code quality checks should include linting.",
+        "Deployment target is AWS S3.",
+        "Notifications will be sent to a dedicated Slack channel."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

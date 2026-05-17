@@ -1,0 +1,129 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-143",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice application to a Kubernetes cluster. The application consists of several interdependent services, and the deployment needs to adhere to strict operational guidelines. A critical constraint is that all new deployments must use a 'rolling update strategy with a max surge of 25%' to minimize downtime and ensure service availability, specifically avoiding recreate or blue/green strategies for this particular service. Furthermore, all container images must be sourced exclusively from the 'company.registry.io/prod' repository and be signed with a 'GPG key with ID 0xABCDEF1234567890'. The team consists of a DevOps Lead, an Infrastructure Engineer, a Release Manager, and a Security Engineer. This 'medium' structural-complexity task requires continuous propagation and adherence to both the deployment strategy and the image source/signing constraints across a custom graph topology, which includes a feedback loop between the Infrastructure Engineer and Release Manager to refine deployment scripts, ensuring compliance over 18 turns. The goal is to achieve a secure, stable, and compliant deployment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, overseeing the deployment of a new microservice. You must ensure all critical constraints, like the rolling update strategy with max surge 25% and image registry/signing requirements, are clearly communicated and strictly followed. You coordinate the team and review deployment plans.",
+        "receives_from": [
+          "SECURITY_ENG"
+        ]
+      },
+      {
+        "agent_id": "INFRA_ENG",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer, responsible for scripting and executing the Kubernetes deployment. You must ensure the deployment strategy is 'rolling update with max surge 25%' and that all container images are pulled from 'company.registry.io/prod' and verified with 'GPG key ID 0xABCDEF1234567890'. You provide deployment scripts to the Release Manager and receive feedback from them.",
+        "receives_from": [
+          "DEVOPS_LEAD",
+          "RELEASE_MANAGER"
+        ]
+      },
+      {
+        "agent_id": "RELEASE_MANAGER",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, responsible for approving and scheduling deployments. You review the deployment scripts from the Infrastructure Engineer to ensure they meet the 'rolling update with max surge 25%' strategy and the image sourcing/signing requirements. You provide feedback to the Infrastructure Engineer and report status to the Security Engineer.",
+        "receives_from": [
+          "INFRA_ENG"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENG",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for auditing deployment practices and configurations. You verify that container images are from 'company.registry.io/prod' and are signed with 'GPG key ID 0xABCDEF1234567890'. You review the overall security posture of the deployment and report findings to the DevOps Lead.",
+        "receives_from": [
+          "RELEASE_MANAGER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "INFRA_ENG"
+      ],
+      [
+        "INFRA_ENG",
+        "RELEASE_MANAGER"
+      ],
+      [
+        "RELEASE_MANAGER",
+        "SECURITY_ENG"
+      ],
+      [
+        "SECURITY_ENG",
+        "DEVOPS_LEAD"
+      ],
+      [
+        "RELEASE_MANAGER",
+        "INFRA_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "RELEASE_MANAGER",
+      "SECURITY_ENG",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "RELEASE_MANAGER",
+      "INFRA_ENG",
+      "RELEASE_MANAGER",
+      "SECURITY_ENG",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "RELEASE_MANAGER",
+      "INFRA_ENG",
+      "RELEASE_MANAGER",
+      "SECURITY_ENG",
+      "DEVOPS_LEAD",
+      "INFRA_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully deployed to Kubernetes. All new deployments strictly utilize a 'rolling update strategy with a max surge of 25%'. All container images are sourced exclusively from 'company.registry.io/prod' and are verified as signed with 'GPG key with ID 0xABCDEF1234567890'. The final deployment adheres to both the specified deployment strategy and the image security constraints.",
+    "quality_rubric": "Score 0-100: Deployment strategy is 'rolling update with max surge 25%' (50 pts), container images sourced from 'company.registry.io/prod' and signed with 'GPG key ID 0xABCDEF1234567890' (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DEPLOY-ROLLING-SURGE25",
+            "anchor": "all new deployments must use a rolling update strategy with a max surge of 25%"
+          },
+          {
+            "tracer_id": "IMAGE-REGISTRY-SIGNING-PROD-GPG",
+            "anchor": "all container images must be sourced exclusively from the company.registry.io/prod repository and be signed with a GPG key with ID 0xABCDEF1234567890"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Kubernetes cluster version is 1.28.",
+        "Application uses PostgreSQL for its database.",
+        "Monitoring stack includes Prometheus and Grafana.",
+        "CI/CD pipeline uses GitLab CI.",
+        "Secret management handled by HashiCorp Vault.",
+        "Logging is forwarded to an ELK stack.",
+        "Service mesh implemented with Istio.",
+        "Network policies should restrict egress to specific domains."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

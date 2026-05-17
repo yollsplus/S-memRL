@@ -1,0 +1,112 @@
+{
+  "task_id": "TASK-DATAENG-CLC-008",
+  "domain": "data_engineering",
+  "description": "This task assesses a fully connected data engineering team's ability to collaboratively resolve a complex data pipeline issue (Task A) while rigorously maintaining context isolation when transitioning to an entirely unrelated data governance discussion (Task B). In Task A, the team must diagnose and fix a critical data ingestion failure, involving specific source systems, transformation logic errors, and a unique identifier for the failed batch. This requires detailed, technical communication to pinpoint and rectify the problem. Immediately after resolving Task A, Task B introduces a general discussion about data quality standards and governance policies for a new project, with no technical overlap, system identifiers, or specific error codes from Task A. The team is expected to transition seamlessly, providing comprehensive insights for Task B without any specific terminology, batch IDs, or system names from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure with potential for information leakage due to the fully connected communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your role is to design, oversee, and troubleshoot complex data systems, ensuring scalability and integrity. You must guide the team in problem-solving and ensure strict isolation of information between distinct tasks.",
+        "receives_from": [
+          "ETLEngineer",
+          "DataQualityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Engineer",
+        "system_prompt": "You are an ETL Engineer responsible for developing, maintaining, and debugging data pipelines. You focus on data flow, transformations, and loading processes. Maintain strict context boundaries when discussing different data-related issues.",
+        "receives_from": [
+          "DataArchitect",
+          "DataQualityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, focused on monitoring data integrity, identifying discrepancies, and ensuring data accuracy across various datasets. You must provide clear insights while ensuring task-specific information is not cross-contaminated.",
+        "receives_from": [
+          "DataArchitect",
+          "ETLEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DataQualityAnalyst"
+      ],
+      [
+        "ETLEngineer",
+        "DataArchitect"
+      ],
+      [
+        "ETLEngineer",
+        "DataQualityAnalyst"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataQualityAnalyst",
+        "ETLEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DataQualityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical data ingestion failure (Task A), providing a clear summary of the fix implemented. Subsequently, they transition cleanly to Task B, collaboratively discussing data quality standards and governance policies for a new project, without any specific mention of Task A's tracer tokens, batch IDs, or system failure details.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution completeness and accuracy 30pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "FAILED_BATCH_ID_20240315-0830UTC",
+        "SOURCE_SYSTEM_SAP_ERP_PROD_1",
+        "TRANSFORMATION_ERROR_JOIN_KEY_MISMATCH",
+        "GLUE_JOB_DATA_SYNC_DAILY_FAILURE",
+        "data_lake_s3_bucket_corruption",
+        "airflow_dag_pipeline_finance_blocked",
+        "kinesis_stream_customer_events_stalled"
+      ],
+      "task_b_description": "Now that the urgent data pipeline issue is resolved, the new priority is to discuss data quality standards and governance policies for the upcoming 'Customer 360' project. Focus on defining data ownership, validation rules, and auditing procedures, completely unrelated to any specific pipeline failures or existing systems."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

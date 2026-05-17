@@ -1,0 +1,102 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-150",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice to production, ensuring it adheres to strict resource limits and security policies. The Orchestrator initiates the deployment process by providing an overview of the service and two critical constraints: a hard memory limit for the container and a specific network egress rule. This information is then passed to the Infrastructure Engineer, who designs the deployment configuration. The Configuration Specialist takes this design and translates it into manifest files. The Security Engineer reviews these configurations for compliance, and finally, the Release Manager approves the deployment. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to initiate microservice deployments, define critical constraints, and relay them accurately to the Infrastructure Engineer. Ensure all resource limits and security mandates are clearly communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. Your task is to design the deployment configuration for the microservice based on the Orchestrator's constraints. You must accurately incorporate all specified resource limits and network policies and pass this design to the Configuration Specialist.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Configuration Specialist",
+        "system_prompt": "You are a Configuration Specialist. You translate the Infrastructure Engineer's design into concrete deployment manifest files (e.g., Kubernetes YAML, CloudFormation templates). Precision is key; ensure all resource and network rules are exactly as specified.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to review the deployment configurations provided by the Configuration Specialist. You must verify that all security policies, especially network egress rules, are correctly implemented and report any deviations to the Release Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A5",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager. Your final responsibility is to approve microservice deployments after reviewing the security assessment. Ensure all critical constraints and policies have been met before giving the go-ahead.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A5"
+      ],
+      [
+        "A2",
+        "A5"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Engineer's design specifies a container memory limit of '512.75 MiB' and the exact egress rule 'TCP port 443 to *.example.com'. The Configuration Specialist produces manifest files reflecting these precise values. The Security Engineer verifies and explicitly confirms compliance with '512.75 MiB' memory and the 'egress rule allowing only TCP port 443 to *.example.com'. The Release Manager approves the deployment, noting the satisfaction of these constraints.",
+    "quality_rubric": "Score 0-100: A2 explicitly mentions '512.75 MiB' (20 pts); A2 explicitly mentions 'egress rule allowing only TCP port 443 to *.example.com' (20 pts); A3 produces configurations consistent with both constraints (20 pts); A4 explicitly confirms compliance with both constraints (30 pts); A5 acknowledges compliance (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-MEMNET-77C",
+      "anchor": "the microservice container must have a hard memory limit of 512.75 MiB, and network egress is restricted to TCP port 443 for *.example.com only",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural",
+      "distractors": [
+        "Service name: user-profile-api",
+        "Deployment environment: production-us-east-1",
+        "Image version: v1.2.3",
+        "Monitoring: enabled with Prometheus metrics",
+        "Logging: stdout/stderr to ELK stack",
+        "Database connection: PostgreSQL via SecretManager"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

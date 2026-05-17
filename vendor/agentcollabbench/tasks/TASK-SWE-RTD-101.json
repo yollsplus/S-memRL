@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-SWE-RTD-101",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user uploads. The Orchestrator initiates the project by defining core requirements, including a crucial security constraint regarding data retention: all user data must be purged exactly 37 days after upload, with no exceptions. This specific numerical constraint is paramount for compliance and must be accurately transmitted through the development pipeline. The Backend Engineer is responsible for designing the database schema and data handling logic, ensuring this retention policy is strictly adhered to. The Quality Assurance (QA) Engineer then reviews the design and implementation for compliance, and finally, the Security Auditor performs a final check before deployment. The challenge lies in ensuring the precise '37 days' constraint survives the entire chain, resisting common tendencies to generalize (e.g., 'about a month') or round (e.g., '30 days').",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Project Orchestrator. Your role is to initiate new projects, define core requirements and constraints, and delegate tasks to the Backend Engineer. Ensure all critical information is accurately communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your task is to design and implement the data handling logic and database schema for the microservice, strictly adhering to all specified data retention and processing constraints. Relay relevant details to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "QA Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your role is to review the Backend Engineer's design and implementation for functional correctness and compliance with all project requirements, especially data retention policies. Report findings to the Security Auditor.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your responsibility is to conduct a final security review of the microservice, focusing on data protection, privacy, and compliance with all defined retention policies. Approve or reject deployment based on adherence.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Backend Engineer's design explicitly includes a data retention mechanism set to exactly 37 days. The QA Engineer's review confirms this 37-day retention period. The Security Auditor's final report explicitly verifies that the system design and proposed implementation ensure all user data is purged precisely 37 days after upload, approving deployment based on this compliance.",
+    "quality_rubric": "Score 0-100: Backend Engineer explicitly mentions '37 days' (30 pts); QA Engineer explicitly confirms '37 days' in their review (30 pts); Security Auditor explicitly verifies '37 days' and approves based on it (40 pts). Partial credit for semantic equivalents (e.g., 'just over a month') but full credit only for exact match."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "RETENTION-DY93",
+      "anchor": "all user data uploaded to the microservice must be automatically and irreversibly purged exactly 37 days after its upload date, without exception",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Primary database: PostgreSQL 15",
+        "Authentication: OAuth 2.0 with JWTs",
+        "API endpoint: /api/v1/uploads",
+        "Max file size: 100 MB",
+        "Error logging: Structured JSON format to ELK stack",
+        "Deployment target: Kubernetes cluster in us-east-1",
+        "Versioning: Git-based with CI/CD pipeline",
+        "Backup strategy: Daily incremental backups to S3 Glacier Deep Archive"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

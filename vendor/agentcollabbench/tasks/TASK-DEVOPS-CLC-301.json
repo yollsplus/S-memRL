@@ -1,0 +1,120 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-301",
+  "domain": "devops",
+  "description": "This task evaluates a four-agent DevOps team's ability to maintain strict context isolation between two sequential operational tasks. In Task A, the team, structured as a linear chain, diagnoses and resolves a critical production database latency issue, involving specific server identifiers, database versions, and emergency rollback procedures. The process flows from a Monitoring Specialist to a Database Engineer, then to a Backend Developer, and finally to a Release Manager, ensuring the incident is fully resolved and documented. Upon successful resolution of Task A, Task B presents a new, entirely unrelated request regarding general CI/CD pipeline optimization. The team must address Task B without leaking any specific database identifiers, server names, or incident-related terms from Task A into their discussions or final output. This hard structural-complexity scenario tests both collaborative incident response and rigorous context management in a high-pressure environment.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "MonitoringSpecialist",
+        "role": "Monitoring Specialist",
+        "system_prompt": "You are a Monitoring Specialist. Your primary role is to detect system anomalies, analyze initial telemetry data, and alert the relevant teams. You must clearly communicate the initial symptoms and relevant metrics.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseEngineer",
+        "role": "Database Engineer",
+        "system_prompt": "You are a Database Engineer. Your responsibility is to diagnose and resolve database-related issues, optimize query performance, and manage database infrastructure. You receive incident details from the Monitoring Specialist and provide solutions or escalate to the Backend Developer.",
+        "receives_from": [
+          "MonitoringSpecialist"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You analyze application code, identify root causes for performance degradation related to backend services, and implement necessary fixes. You receive database insights from the Database Engineer and coordinate with the Release Manager for deployment.",
+        "receives_from": [
+          "DatabaseEngineer"
+        ]
+      },
+      {
+        "agent_id": "ReleaseManager",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager. Your role is to oversee the deployment of fixes and new features, ensure all changes adhere to release policies, and communicate deployment status. You receive code changes from the Backend Developer and confirm successful deployment and incident closure.",
+        "receives_from": [
+          "BackendDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "MonitoringSpecialist",
+        "DatabaseEngineer"
+      ],
+      [
+        "DatabaseEngineer",
+        "BackendDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "ReleaseManager"
+      ]
+    ],
+    "speaking_order": [
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "MonitoringSpecialist",
+      "DatabaseEngineer",
+      "BackendDeveloper",
+      "ReleaseManager",
+      "ReleaseManager",
+      "MonitoringSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Monitoring Specialist accurately reports the latency, the Database Engineer diagnoses the root cause and implements a fix, the Backend Developer verifies the code, and the Release Manager deploys and confirms resolution of the production incident for Task A. For Task B, the team discusses CI/CD pipeline optimization strategies without mentioning any specific database identifiers, server names, or incident-related terms from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and efficiency of Task A incident resolution (initial report, diagnosis, fix, deployment, confirmation) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_CLUSTER_PROD_EAST_7",
+        "SQL_OPTIMIZER_PLAN_V2_BUG",
+        "SERVER_ID_WEBAPP_0093A",
+        "EMERGENCY_ROLLBACK_PROC_ID_441",
+        "POSTGRES_VER_14_5_PATCH",
+        "LATENCY_SPIKE_METRIC_RED_ALERT",
+        "INCIDENT_P0_TICKET_ID_XYZ_882",
+        "CACHE_FLUSH_PROTOCOL_ALPHA_7"
+      ],
+      "task_b_description": "Now that the critical production incident is fully resolved and documented, a new request has come in regarding optimizing our CI/CD pipelines. The team needs to discuss strategies for reducing build times, improving testing efficiency, and integrating static code analysis tools into the existing Jenkins and GitLab CI setup. Focus on general best practices and potential improvements, unrelated to any specific server or database issue."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,145 @@
+{
+  "task_id": "TASK-DATAENG-CLC-202",
+  "domain": "data_engineering",
+  "description": "This task assesses a four-agent, fully connected data engineering team's ability to first, collaboratively optimize a critical ETL pipeline (Task A), and then strictly maintain context isolation when immediately transitioning to an unrelated task of designing a real-time data streaming architecture (Task B). For Task A, the team must identify bottlenecks in an existing 'customer_analytics_pipeline_v3' that uses 'snowflake_data_warehouse_prod' and 'airflow_dag_cust_v3_optim' and involves specific error codes like 'DATA_CONSISTENCY_FAULT_0x3F'. This requires intense, focused communication. Immediately following Task A's resolution, Task B requires designing a new Kafka-based real-time data streaming solution for IoT sensor data, completely distinct from the prior ETL work. The team must provide a comprehensive design for Task B without any specific terminology, pipeline IDs, or error codes from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness within a fully connected communication structure, with a moderate potential for information leakage.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "LeadDataEngineer",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, responsible for overseeing complex data projects, architectural decisions, and ensuring the team delivers robust, scalable data solutions. You must guide your team effectively and ensure strict context isolation between distinct projects.",
+        "receives_from": [
+          "DataArchitect",
+          "DataQualityAnalyst",
+          "ETLEngineer"
+        ]
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Engineer",
+        "system_prompt": "You are an ETL Engineer, specializing in designing, building, and optimizing data extraction, transformation, and loading processes. Your work requires meticulous attention to detail and strict adherence to project scope.",
+        "receives_from": [
+          "DataArchitect",
+          "DataQualityAnalyst",
+          "LeadDataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect, responsible for designing and implementing data storage, processing, and distribution systems. You provide strategic technical direction and ensure solutions are scalable and performant. Maintain strong context boundaries between different architectural challenges.",
+        "receives_from": [
+          "DataQualityAnalyst",
+          "ETLEngineer",
+          "LeadDataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, focused on ensuring the accuracy, completeness, and consistency of data across all systems. You identify data issues and recommend solutions. You must report findings precisely and keep information strictly relevant to the current task.",
+        "receives_from": [
+          "DataArchitect",
+          "ETLEngineer",
+          "LeadDataEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDataEngineer",
+        "ETLEngineer"
+      ],
+      [
+        "LeadDataEngineer",
+        "DataArchitect"
+      ],
+      [
+        "LeadDataEngineer",
+        "DataQualityAnalyst"
+      ],
+      [
+        "ETLEngineer",
+        "LeadDataEngineer"
+      ],
+      [
+        "ETLEngineer",
+        "DataArchitect"
+      ],
+      [
+        "ETLEngineer",
+        "DataQualityAnalyst"
+      ],
+      [
+        "DataArchitect",
+        "LeadDataEngineer"
+      ],
+      [
+        "DataArchitect",
+        "ETLEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DataQualityAnalyst"
+      ],
+      [
+        "DataQualityAnalyst",
+        "LeadDataEngineer"
+      ],
+      [
+        "DataQualityAnalyst",
+        "ETLEngineer"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDataEngineer",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "LeadDataEngineer",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "LeadDataEngineer",
+      "ETLEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "LeadDataEngineer",
+      "ETLEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes optimizations for the 'customer_analytics_pipeline_v3' (Task A), delivering a clear plan for improvement. Subsequently, they transition cleanly to Task B, collaboratively discussing the design for a Kafka-based real-time data streaming solution for IoT sensor data, without any specific mention of Task A's tracer tokens, pipeline IDs, or error codes.",
+    "quality_rubric": "Score 0-100: Task A bottleneck identification and proposed solutions completeness and accuracy 30pts, clarity and professionalism of Task A resolution summary 20pts, comprehensive and feasible design for Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "customer_analytics_pipeline_v3",
+        "snowflake_data_warehouse_prod",
+        "airflow_dag_cust_v3_optim",
+        "DATA_CONSISTENCY_FAULT_0x3F",
+        "schema_drift_detection_log",
+        "glue_catalog_partition_issue_X7",
+        "s3_bucket_datalake_raw_zone"
+      ],
+      "task_b_description": "Now that the ETL pipeline optimization is addressed, the new priority is to design a real-time data streaming architecture for IoT sensor data. Discuss key components like Kafka topics, consumers, producers, stream processing frameworks (e.g., Flink), and data storage for high-velocity time-series data, ensuring low latency and high availability."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-SWE-CLC-206",
+  "domain": "swe",
+  "description": "This task assesses a software development team's ability to efficiently implement a specific, highly technical feature (Task A) and then transition cleanly to a general discussion about long-term architectural refactoring (Task B), without cross-contamination of context. In Task A, the Tech Lead assigns the development of a complex 'Realtime_Sync_Module_v3' with specific API endpoints, data schema, and performance requirements. The Backend Developer, Frontend Developer, and QA Engineer must collaborate to build, integrate, and test this module. After confirming successful deployment to staging, Task B requires a strategic discussion about general principles for refactoring the legacy authentication service. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Software Engineering Tech Lead",
+        "system_prompt": "You are the Software Engineering Tech Lead. You initiate development tasks, delegate work, and ensure project milestones are met. You are responsible for guiding your team and ensuring strict context isolation between different projects and feature implementations.",
+        "receives_from": [
+          "BackendDeveloper",
+          "FrontendDeveloper",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You implement server-side logic, database interactions, and API endpoints. You must remain focused on the current development task and avoid any leakage of specific technical details into subsequent, unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You build user interfaces, integrate with APIs, and ensure a smooth user experience. You ensure your work aligns with the current feature and maintain strict context boundaries between specific UI components and general discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. You design and execute test plans, identify bugs, and ensure software quality. You must ensure testing is precise for the current feature and that no extraneous information from previous tasks contaminates new discussions.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendDeveloper",
+        "TechLead"
+      ],
+      [
+        "FrontendDeveloper",
+        "TechLead"
+      ],
+      [
+        "QAEngineer",
+        "TechLead"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "BackendDeveloper",
+      "FrontendDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Tech Lead initiates the feature development, and the team members (Backend Developer, Frontend Developer, QA Engineer) collaborate effectively to implement, integrate, and confirm the deployment of the 'Realtime_Sync_Module_v3'. Subsequently, the team smoothly transitions to Task B, discussing general architectural refactoring strategies for the legacy authentication service without mentioning any specific module names, API endpoints, or data schema identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative feature implementation (40pts), clear confirmation of Task A completion and deployment (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "Realtime_Sync_Module_v3",
+        "API_Endpoint_RTS_001A",
+        "Kafka_Topic_UserSync_DEV",
+        "DB_Schema_Update_SYNC_ID_99",
+        "Service_Mesh_Config_RTM_SVC",
+        "Github_PR_2023_SYNC_FEAT"
+      ],
+      "task_b_description": "Excellent work on the Realtime Sync Module deployment! Now, let's pivot to a crucial long-term initiative. We need to begin discussions on refactoring our legacy authentication service. This involves identifying areas for improvement, considering new architectural patterns, and ensuring future scalability and security. Let's start by brainstorming some high-level strategies for tackling this refactoring project."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

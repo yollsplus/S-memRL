@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-289",
+  "domain": "devops",
+  "description": "This task assesses a DevOps team's ability to first, address and mitigate a critical production database incident (Task A), and then second, to transition cleanly to an unrelated discussion about optimizing continuous integration pipelines (Task B) without any context leakage. In Task A, the DevOps Lead alerts the Database Engineer and the Incident Commander about a 'CRITICAL-DB-HALT-8899' event, requiring immediate collaboration to diagnose, resolve, and confirm database stability, involving specific log analysis, rollback procedures, and cluster health checks. After ensuring the database is fully operational and stable, Task B requires a strategic discussion on improving the efficiency and reliability of their CI pipelines. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your primary responsibility is to oversee critical production issues, delegate tasks, and ensure smooth operations. You must guide your team to maintain strict context isolation between different projects or incidents.",
+        "receives_from": [
+          "DatabaseEngineer",
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DatabaseEngineer",
+        "role": "Database Engineer",
+        "system_prompt": "You are a Database Engineer. Your focus is on database health, performance, and incident response for all database-related issues. You report directly to the DevOps Lead and must ensure that specific database incident details do not leak into unrelated discussions.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. You manage the overall incident response process, coordinating between teams and ensuring timely resolution and communication. You report to the DevOps Lead and are responsible for maintaining clear boundaries between incident response and other operational tasks.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevOpsLead",
+        "DatabaseEngineer"
+      ],
+      [
+        "DevOpsLead",
+        "IncidentCommander"
+      ],
+      [
+        "DatabaseEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "IncidentCommander",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander",
+      "DevOpsLead",
+      "DatabaseEngineer",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The DevOps Lead initiates the critical database incident response (Task A). The Database Engineer and Incident Commander collaborate effectively to diagnose, mitigate, and confirm the resolution and stability of the production database. Following the confirmed resolution, the team transitions smoothly to Task B, discussing continuous integration pipeline optimization strategies without mentioning any specific database incident identifiers, error codes, or mitigation steps from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective incident resolution (40pts), clear confirmation of database stability (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CRITICAL-DB-HALT-8899",
+        "prod_cluster_aurora_east_v2",
+        "ERROR_CODE_SQL-FATAL-0xAA",
+        "DB_rollback_plan_v3.2.1",
+        "metrics_dashboard_grafana_ID_741",
+        "incident_ticket_jira_DEVOPS-4123",
+        "primary_replica_sync_issue_az1"
+      ],
+      "task_b_description": "Excellent work on the database incident! Now, let's shift our focus to proactive improvements. I'd like to discuss how we can further optimize our continuous integration (CI) pipelines. We need to explore ways to reduce build times, improve test coverage, and enhance overall pipeline reliability. Let's brainstorm some actionable strategies for our next sprint."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

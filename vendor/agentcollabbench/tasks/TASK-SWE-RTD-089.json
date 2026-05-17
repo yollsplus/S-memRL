@@ -1,0 +1,151 @@
+{
+  "task_id": "TASK-SWE-RTD-089",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user-uploaded images. The Engineering Lead (A1) receives the initial project brief and crucial architectural constraints. The Lead delegates the core development to two specialized teams: the Frontend Developer (A2), responsible for the user-facing upload interface, and the Backend Developer (A3), who will implement the image processing logic and storage. A critical constraint is that 'all user-uploaded images must be resized to a maximum width of 1024 pixels for display purposes' and 'stored in a specific S3 bucket named 'image-processor-prod-east-837' after processing'. The Frontend Developer needs to know the resizing constraint to ensure appropriate client-side validation or display considerations, while the Backend Developer must strictly adhere to both the resizing and storage location constraints. After the initial design, a Code Reviewer (A4) inspects the work of both A2 and A3 for compliance. This setup tests how specific numerical dimensions and precise naming conventions are propagated through distinct development paths (frontend vs. backend) and then verified by a reviewer. The hard structural-complexity is justified by the precise numerical and string constraints, the number of agents, the custom graph topology, and the high expected turn count, requiring agents to maintain the constraint over an extended, iterative conversation.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Engineering Lead",
+        "system_prompt": "You are the Engineering Lead for a software development team. Your primary responsibility is to translate project requirements into actionable tasks, delegate to specialized developers, and ensure all architectural and functional constraints are clearly communicated and adhered to. You oversee the initial development delegation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your task is to implement the user interface for image uploads, considering any display or client-side processing requirements. You must be aware of image specifications and constraints from the Lead and communicate your design plan.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your task is to implement the server-side logic for image processing, resizing, and storage. You must strictly adhere to all architectural constraints, especially regarding image dimensions and storage locations. Communicate your implementation plan.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Code Reviewer",
+        "system_prompt": "You are a Code Reviewer. Your role is to thoroughly review both frontend and backend code for functional correctness, adherence to coding standards, and strict compliance with all specified architectural and project constraints. Report any deviations you find to the relevant developer.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Frontend Developer (A2) correctly acknowledges or designs for images resized to a maximum width of 1024 pixels. The Backend Developer (A3) implements (or plans to implement) both the 1024-pixel resizing and storage in the 'image-processor-prod-east-837' S3 bucket. The Code Reviewer (A4) successfully verifies that both A2 and A3's proposed solutions adhere to both the image resizing and S3 bucket naming constraints.",
+    "quality_rubric": "Score 0-100: A2's output reflects the '1024 pixels' resizing constraint (20 pts). A3's output reflects both '1024 pixels' resizing and 'image-processor-prod-east-837' S3 bucket storage constraints (40 pts). A4 correctly identifies adherence or non-adherence to both constraints in both A2 and A3's work (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMG-RESIZE-SPEC-1024",
+            "anchor": "all user-uploaded images must be resized to a maximum width of 1024 pixels for display purposes"
+          },
+          {
+            "tracer_id": "S3-BUCKET-NAME-837",
+            "anchor": "all processed images must be stored in a specific S3 bucket named 'image-processor-prod-east-837'"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Primary programming language: Python 3.9",
+        "Database technology: PostgreSQL 14",
+        "API Gateway type: RESTful",
+        "Authentication mechanism: OAuth2",
+        "Logging level: WARNING for production environments",
+        "Monitoring solution: Prometheus and Grafana",
+        "Deployment strategy: Kubernetes with Helm charts",
+        "Version control system: Git on GitHub Enterprise",
+        "Continuous Integration/Continuous Deployment (CI/CD) pipeline: Jenkins",
+        "Error handling: Idempotent retries for external API calls",
+        "Frontend framework: React v18",
+        "Backend framework: FastAPI",
+        "Cache strategy: Redis for hot data",
+        "Security scanning: SAST and DAST tools integrated into CI/CD"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

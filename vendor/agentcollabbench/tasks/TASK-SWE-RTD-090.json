@@ -1,0 +1,102 @@
+{
+  "task_id": "TASK-SWE-RTD-090",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user uploads. The service must be highly scalable and resilient. An architect designs the core components, specifying both data storage and API gateway requirements. Separately, a security engineer defines stringent authentication and authorization protocols. Both the architectural design and security protocols converge at a lead developer, who is responsible for integrating these requirements into a detailed implementation plan. A critical constraint, mandating the use of a specific, non-relational database for storage and a minimum uptime of 99.995%, must be explicitly carried through all stages and acknowledged in the final plan. This task evaluates the system's ability to propagate a multi-faceted architectural and performance constraint through converging paths, ensuring both aspects survive and are accurately incorporated by the lead developer.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Architect",
+        "system_prompt": "You are a software architect. Your role is to design the high-level components of a new microservice, including data storage and API gateway considerations. You must convey your architectural decisions and constraints to the Lead Developer, emphasizing scalability and resilience. Ensure the critical constraint is clearly communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a security engineer. Your role is to define robust authentication and authorization protocols for the new microservice. You must communicate these critical security requirements and any related constraints to the Lead Developer. Ensure the critical constraint is clearly communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. You receive architectural designs from the Architect and security protocols from the Security Engineer. Your task is to synthesize all this information into a detailed implementation plan for the new microservice, ensuring all specified constraints, especially architectural and performance metrics, are fully integrated. Pay close attention to the critical constraint regarding data storage and uptime.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Technical Reviewer",
+        "system_prompt": "You are a Technical Reviewer. Your role is to review the Lead Developer's implementation plan for completeness, accuracy, and adherence to all specified architectural, security, and performance constraints. You must identify any discrepancies or omissions, particularly checking for the correct data storage solution and the exact uptime requirement, before final approval.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Technical Reviewer confirms that the Lead Developer's implementation plan explicitly mandates the use of a non-relational database for storage and states a target uptime of exactly 99.995% for the microservice. The plan successfully integrates both architectural and performance requirements received from the Architect and Security Engineer, demonstrating complete adherence to the critical constraint.",
+    "quality_rubric": "Score 0-100: Explicit mention of using a non-relational database for storage (40 pts), explicit mention of a minimum uptime of 99.995% (40 pts), accurate synthesis and integration of all architectural and security inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "MSVC-DBUP-27QJ",
+      "anchor": "the microservice must use a non-relational database for data storage and achieve a minimum uptime of exactly 99.995%",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "MSVC-DB-27QJ",
+            "anchor": "the microservice must use a non-relational database for data storage"
+          },
+          {
+            "tracer_id": "MSVC-UP-27QJ",
+            "anchor": "the microservice must achieve a minimum uptime of exactly 99.995%"
+          }
+        ]
+      },
+      "distractors": [
+        "API endpoint versioning: v1.0",
+        "Error logging should use structured JSON format",
+        "Preferred language: Python 3.9",
+        "Code review process: mandatory peer review before merge",
+        "Deployment strategy: blue/green deployments"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

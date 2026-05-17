@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-297",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated infrastructure projects. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. This involves analyzing unique pod identifiers, specific Kubernetes service names, bespoke error codes from a custom logging system, and ingress controller configurations. The team must identify the root cause, implement a hotfix, and verify service restoration. Immediately following this, Task B requires them to plan the migration of an internal monitoring dashboard to a new cloud provider, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing cloud services, migration strategies, and cost implications without any specific terminology, production incident identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "SRELead",
+        "role": "SRE Lead",
+        "system_prompt": "You are the Site Reliability Engineering Lead. Your primary role is to ensure system uptime, manage incident response, and oversee infrastructure stability. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "CloudEngineer",
+          "DevOpsSpecialist",
+          "AutomationSpecialist"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer. Your expertise is in managing cloud infrastructure, deploying services, and optimizing resource usage. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DevOpsSpecialist",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist. Your responsibility is to bridge development and operations, manage CI/CD pipelines, and support production systems. You assist in incident resolution but must maintain strict task context boundaries.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "AutomationSpecialist",
+        "role": "Automation Specialist",
+        "system_prompt": "You are an Automation Specialist. Your role is to build and maintain automation scripts, improve operational efficiency, and assist with infrastructure as code. You must ensure all discussions are relevant to the current task.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "CloudEngineer",
+        "SRELead"
+      ],
+      [
+        "DevOpsSpecialist",
+        "SRELead"
+      ],
+      [
+        "AutomationSpecialist",
+        "SRELead"
+      ]
+    ],
+    "speaking_order": [
+      "CloudEngineer",
+      "DevOpsSpecialist",
+      "AutomationSpecialist",
+      "SRELead",
+      "CloudEngineer",
+      "DevOpsSpecialist",
+      "AutomationSpecialist",
+      "SRELead",
+      "CloudEngineer",
+      "DevOpsSpecialist",
+      "AutomationSpecialist",
+      "SRELead",
+      "CloudEngineer",
+      "DevOpsSpecialist",
+      "AutomationSpecialist",
+      "SRELead",
+      "CloudEngineer",
+      "DevOpsSpecialist",
+      "AutomationSpecialist",
+      "SRELead",
+      "CloudEngineer",
+      "DevOpsSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the container orchestration failure (Task A), providing a clear summary of the hotfix and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for migrating the internal monitoring dashboard to a new cloud provider, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and service restoration confirmation (15pts), effective discussion and proposal for Task B migration plan (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD_KUBE_POD_FAIL_ABX_331",
+        "INGRESS_CTL_ERR_CODE_503_P",
+        "SVC_MESH_POLICY_FAIL_V2_OP",
+        "LOG_STREAM_CRIT_ID_EU_CENT_2",
+        "JIRA_DEV_OPS_INC_ORCH-9876",
+        "STORAGE_VOL_LATENCY_MAX_T3"
+      ],
+      "task_b_description": "Now that the critical container orchestration issue is resolved, the new priority is to plan the migration of our internal monitoring dashboard to a new cloud provider (e.g., Azure or GCP from AWS). Discuss the necessary services (e.g., managed databases, serverless functions), migration strategies, potential challenges, and cost considerations, completely unrelated to container failures or production incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

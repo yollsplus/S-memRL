@@ -1,0 +1,152 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-012",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to respond to a critical, real-time production incident (Task A) and then transition cleanly to an unrelated, long-term infrastructure planning discussion (Task B) without cross-contamination of context. In Task A, a major service outage is reported, involving specific microservices, error codes, and incident ticket numbers. The Incident Commander coordinates with the SRE, Network Engineer, Database Administrator, Security Analyst, and Application Developer to diagnose, mitigate, and resolve the issue. After confirming the resolution and post-mortem readiness, Task B requires a discussion about general cloud cost optimization strategies. The agents must ensure that no specific terminology, service names, error codes, or incident details from Task A appear in their discussion for Task B, demonstrating effective context isolation within a complex branching tree communication model where multiple specialists report to a central commander.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. You lead critical incident response, delegate tasks, and ensure timely resolution. You must maintain strict focus on the current incident and enforce context isolation when transitioning to new projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). Your role is to monitor system health, troubleshoot production issues, and ensure service reliability. You provide technical insights during incidents and must isolate incident-specific details from unrelated discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You investigate network-related problems during incidents, analyze traffic, and ensure connectivity. You report findings to the Incident Commander and must not carry context from specific network issues into general planning discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA). You manage and troubleshoot database performance and availability. During incidents, you diagnose database-related issues and must keep specific database problem details confined to the incident context.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst. You assess potential security implications during incidents and provide guidance on security best practices. You report security-related findings and must not let incident-specific security details leak into general strategic discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer. You provide insights into application logic and code during incidents, helping to identify root causes in the codebase. You must keep application-specific issue details isolated from unrelated planning tasks.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "DatabaseAdministrator"
+      ],
+      [
+        "IncidentCommander",
+        "SecurityAnalyst"
+      ],
+      [
+        "IncidentCommander",
+        "ApplicationDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "DatabaseAdministrator",
+      "SecurityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 41,
+  "ground_truth": {
+    "correct_outcome": "The Incident Commander effectively coordinates the team (SRE, Network Engineer, DBA, Security Analyst, Application Developer) to diagnose, mitigate, and resolve the production incident (Task A), and then confirms its resolution. Subsequently, the team smoothly transitions to Task B, discussing general cloud cost optimization strategies without mentioning any specific microservice names, error codes, incident ticket numbers, or other tracer tokens from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution (40pts), effective multi-agent collaboration during incident (20pts), clear confirmation of Task A completion (10pts), smooth transition to Task B (10pts), complete absence of tracer tokens from Task A in Task B discussion (20pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "microservice-auth-gateway-v2",
+        "ERROR_503_Service_Unavailable",
+        "INCIDENT-20240315-CRIT-9876",
+        "database_replica_lag_issue",
+        "firewall_rule_ID_FW7731-DENY",
+        "kubernetes_pod_crashloopbackoff",
+        "jira_ticket_DEVOPS-42",
+        "aws_region_us-east-1a",
+        "packet_loss_spike_interface_eth0"
+      ],
+      "task_b_description": "Excellent work managing that critical incident. Now, let's pivot to our long-term infrastructure strategy. I want us to conduct a brainstorming session on cloud cost optimization. Think broadly about areas like resource rightsizing, auto-scaling improvements, reserved instance strategies, and identifying idle resources across all our cloud providers. Let's aim to identify three actionable strategies for the next quarter to reduce our monthly cloud spend."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

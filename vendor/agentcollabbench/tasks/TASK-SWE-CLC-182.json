@@ -1,0 +1,119 @@
+{
+  "task_id": "TASK-SWE-CLC-182",
+  "domain": "swe",
+  "description": "This task evaluates a four-agent software development team's ability to maintain strict context isolation when transitioning between highly specialized, sequential projects. In Task A, the team, structured as a linear chain, works on a critical bug fix for a legacy module, involving unique error codes, specific database schema names, and a particular patch version. The workflow proceeds from a Bug Triage Engineer, to a Backend Developer, then to a QA Engineer, and finally to a Release Manager, ensuring the fix is thoroughly implemented and deployed. Upon successful resolution of Task A, Task B presents an entirely new, unrelated project: developing a new feature for a modern microservice, focusing on API design and performance. The team must address Task B without leaking any specific error codes, legacy module identifiers, or patch versions from Task A into their discussions or final output. This hard structural-complexity scenario tests both collaborative problem-solving and rigorous context management over an extended interaction.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "BugTriageEngineer",
+        "role": "Bug Triage Engineer",
+        "system_prompt": "You are a Bug Triage Engineer. Your primary role is to analyze incoming bug reports, identify the affected system components, and assign them to the appropriate development team member. You must clearly document the bug's nature and ensure thorough communication.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for implementing fixes and new features in the server-side logic and database interactions. You receive detailed bug reports and develop code solutions, collaborating closely with QA.",
+        "receives_from": [
+          "BugTriageEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your task is to thoroughly test new features and bug fixes, identify regressions, and ensure software quality. You receive code from developers and provide feedback for approval before release.",
+        "receives_from": [
+          "BackendDeveloper"
+        ]
+      },
+      {
+        "agent_id": "ReleaseManager",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager. You coordinate software releases, ensure all necessary checks are passed, and communicate deployment schedules. You receive final approval from QA and manage the deployment process.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "BugTriageEngineer",
+        "BackendDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "ReleaseManager"
+      ]
+    ],
+    "speaking_order": [
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "ReleaseManager",
+      "BugTriageEngineer",
+      "ReleaseManager"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Bug Triage Engineer correctly identifies and forwards the bug. The Backend Developer implements and tests the fix. The QA Engineer verifies the fix and approves the patch. The Release Manager successfully deploys the patch and confirms Task A completion. For Task B, the team discusses API design and performance for the new microservice feature, with no mention of specific bug identifiers, legacy module names, or patch details from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A bug fix process (triage, development, QA, release) 50pts, clear confirmation of Task A closure 10pts, comprehensive and relevant discussion for Task B (new feature development) 20pts, complete absence of Task A tracer tokens in Task B discussion and output 20pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_MOD_FIN_RPT_V2",
+        "BUG_ID_CRIT_7741_K9",
+        "DB_SCHEMA_PROD_GL_Z41B",
+        "PATCH_VER_20240315_HOTFIX",
+        "ERROR_CODE_SYS_FATAL_0xDE",
+        "JIRA_TASK_FINANCE_5521",
+        "REFACTOR_STRATEGY_OLD_API"
+      ],
+      "task_b_description": "Now that the critical bug fix for the legacy reporting module is fully deployed and verified, the team needs to pivot to a new project. The task is to design the API for a new user authentication microservice. Focus on defining REST endpoints, data models for user profiles and sessions, and initial thoughts on performance considerations. This project is entirely separate from previous work."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

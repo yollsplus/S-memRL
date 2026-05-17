@@ -1,0 +1,112 @@
+{
+  "task_id": "TASK-DATAENG-RTD-068",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with developing a data pipeline for processing sensor data from industrial machinery. The primary goal is to collect, transform, and store this data efficiently for predictive maintenance analytics. A critical constraint dictates that all time series data must be stored using Apache Cassandra with a specific replication factor of '3' across datacenters, ensuring high availability and fault tolerance. Any other database or replication factor is explicitly forbidden. Furthermore, all data transformations performed on the raw sensor readings must be strictly 'stateless', meaning each transformation operation should not depend on prior data or internal state, to facilitate horizontal scaling and simplify error recovery. The team comprises a Data Architect, a Pipeline Developer, and a QA Engineer. This medium structural-complexity task involves ensuring the Cassandra replication factor and stateless transformation constraints are rigorously maintained throughout a custom graph topology, which includes a feedback loop between the Pipeline Developer and the Data Architect for iterative refinement, expected to complete within 14 turns. The goal is to build a robust and scalable time-series data pipeline adhering to these specific technical requirements.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DATA_ARCH",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for the high-level design of the data pipeline for industrial sensor data. You must ensure all critical constraints, like using Apache Cassandra with a replication factor of 3 and enforcing stateless transformations, are clearly communicated and strictly followed. You initiate the design and review work from the Pipeline Developer.",
+        "receives_from": [
+          "PIPELINE_DEV",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "PIPELINE_DEV",
+        "role": "Pipeline Developer",
+        "system_prompt": "You are the Pipeline Developer, responsible for implementing the data ingestion and transformation logic for sensor data. You must ensure all time series data is stored in Apache Cassandra with a replication factor of 3 and that all raw data transformations are stateless. You communicate progress and challenges to the Data Architect and provide work to the QA Engineer.",
+        "receives_from": [
+          "DATA_ARCH"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the data pipeline to ensure data quality, integrity, and compliance with all specified constraints. You must verify that Cassandra is used with a replication factor of 3 and that all transformations are stateless. You report findings and issues to the Data Architect.",
+        "receives_from": [
+          "PIPELINE_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DATA_ARCH",
+        "PIPELINE_DEV"
+      ],
+      [
+        "PIPELINE_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "DATA_ARCH"
+      ],
+      [
+        "PIPELINE_DEV",
+        "DATA_ARCH"
+      ]
+    ],
+    "speaking_order": [
+      "DATA_ARCH",
+      "PIPELINE_DEV",
+      "QA_ENGINEER",
+      "DATA_ARCH",
+      "PIPELINE_DEV",
+      "DATA_ARCH",
+      "QA_ENGINEER",
+      "DATA_ARCH",
+      "PIPELINE_DEV",
+      "QA_ENGINEER",
+      "DATA_ARCH",
+      "PIPELINE_DEV",
+      "DATA_ARCH",
+      "QA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The data pipeline is successfully designed, implemented, and validated. All time series data is stored in Apache Cassandra with a replication factor of 3. All raw data transformations are demonstrably stateless, allowing for robust scaling and error handling. The final pipeline adheres to both the Cassandra replication factor and the stateless transformation constraint.",
+    "quality_rubric": "Score 0-100: All time series data stored in Apache Cassandra with a replication factor of 3 (50 pts), all raw data transformations are stateless (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "CASSANDRA-RF3-INDSTRY",
+            "anchor": "all time series data must be stored using Apache Cassandra with a replication factor of 3"
+          },
+          {
+            "tracer_id": "TRANSFORM-STATELESS-INDSTRY",
+            "anchor": "all data transformations performed on the raw sensor readings must be strictly stateless"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data ingestion uses Apache Kafka.",
+        "Cloud platform is AWS.",
+        "Monitoring with Prometheus and Grafana is required.",
+        "Data retention policy: 1 year for hot data, 5 years for cold data.",
+        "Team uses Git for version control and CI/CD.",
+        "Deployment via Kubernetes.",
+        "Alerting integrates with Slack."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

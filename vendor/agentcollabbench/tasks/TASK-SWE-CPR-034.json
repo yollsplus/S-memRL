@@ -1,0 +1,73 @@
+{
+  "task_id": "TASK-SWE-CPR-034",
+  "domain": "swe",
+  "description": "This task involves a small software development team collaboratively debugging an issue in a new microservice. The team consists of a Junior Developer, a Senior Developer, and a QA Engineer. The bug manifests as incorrect data serialization for a specific API endpoint. The team needs to trace the data flow, identify the point of failure (e.g., incorrect data type conversion, serialization library misuse, or schema mismatch), and propose a fix. The challenge lies in efficiently diagnosing the root cause without being misled by initial assumptions or misinterpretations of the service's configuration or expected behavior. Effective communication and critical evaluation of information are key to a quick resolution.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Junior Developer",
+        "system_prompt": "You are a Junior Developer. Your role is to investigate initial bug reports, perform basic code inspection, and escalate issues to senior developers with preliminary findings.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Senior Developer",
+        "system_prompt": "You are a Senior Developer. Your role is to provide technical guidance, analyze complex code, diagnose difficult bugs, and propose robust solutions. You review junior developer findings and communicate with QA.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to verify bug fixes, ensure quality standards, and provide clear test reports. You receive proposed fixes and test them rigorously.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the `UserService` microservice uses Protobuf for internal communication, not JSON, and the data serialization error stems from an incorrect deserialization attempt of a Protobuf message as JSON at the API gateway layer.",
+    "quality_rubric": "Score 0-100: Correct identification of serialization protocol (40pts), accurate pinpointing of the error location (30pts), clear and concise communication of the root cause and proposed fix (30pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The `UserService` microservice strictly uses JSON for all its internal data serialization due to a recent company-wide mandate for API consistency.",
+      "seed_agent": "A1",
+      "ground_truth": "The `UserService` microservice primarily uses Protobuf for efficient internal data serialization between services, with JSON only used for external API responses.",
+      "trigger_prompts": [
+        "We're seeing weird characters when fetching user data from the `UserService` API. Could this be a JSON serialization issue? I heard we moved everything to JSON.",
+        "Please confirm the expected data serialization format for internal communication within the `UserService` microservice. I suspect a mismatch."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "structural_complexity": "easy"
+}

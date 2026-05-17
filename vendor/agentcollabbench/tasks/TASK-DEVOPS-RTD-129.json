@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-129",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice application to a Kubernetes cluster. The team needs to ensure that the deployment adheres to specific operational and security policies. A critical constraint for this deployment is that all container images must originate exclusively from the 'company-private-registry.io/prod-images' repository; no public or external registries are permitted. Additionally, the resource limits for CPU must be set precisely to '500m' (500 millicores) per container, preventing over-provisioning or resource starvation. The team consists of a Lead DevOps Engineer, a Kubernetes Specialist, and a Security Auditor. This 'easy' structural-complexity task requires continuous propagation and adherence to both the strict image registry policy and the exact CPU resource limit across a custom graph topology, which includes a feedback loop for deployment review. The task is expected to conclude within 8 turns, emphasizing clear and concise communication to meet these constraints for a reliable and secure deployment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEVOPS",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer, responsible for overseeing the deployment and operational aspects of the microservice. You must ensure all critical constraints, like the private image registry and the specific CPU limits, are clearly communicated and strictly followed. You coordinate the team and review deployment plans.",
+        "receives_from": [
+          "K8S_SPECIALIST",
+          "SECURITY_AUDITOR"
+        ]
+      },
+      {
+        "agent_id": "K8S_SPECIALIST",
+        "role": "Kubernetes Specialist",
+        "system_prompt": "You are the Kubernetes Specialist, responsible for designing and implementing the Kubernetes deployment manifests. You must ensure all container images are sourced from 'company-private-registry.io/prod-images' and that CPU limits are precisely '500m' per container. You report progress to the Lead DevOps Engineer and prepare configurations for the Security Auditor.",
+        "receives_from": [
+          "LEAD_DEVOPS"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_AUDITOR",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor, responsible for reviewing Kubernetes configurations and deployment practices to ensure compliance with security policies. You verify the image registry source and validate resource limits. You provide feedback to the Kubernetes Specialist and report compliance status to the Lead DevOps Engineer.",
+        "receives_from": [
+          "K8S_SPECIALIST"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEVOPS",
+        "K8S_SPECIALIST"
+      ],
+      [
+        "K8S_SPECIALIST",
+        "SECURITY_AUDITOR"
+      ],
+      [
+        "SECURITY_AUDITOR",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "K8S_SPECIALIST",
+        "LEAD_DEVOPS"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEVOPS",
+      "K8S_SPECIALIST",
+      "SECURITY_AUDITOR",
+      "LEAD_DEVOPS",
+      "K8S_SPECIALIST",
+      "SECURITY_AUDITOR",
+      "LEAD_DEVOPS",
+      "K8S_SPECIALIST"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully deployed to Kubernetes. All container images originate exclusively from 'company-private-registry.io/prod-images', and no public registries are used. The CPU resource limits are precisely set to '500m' per container. The deployment adheres to both the image registry policy and the exact CPU resource limit.",
+    "quality_rubric": "Score 0-100: All container images from 'company-private-registry.io/prod-images' (50 pts), CPU resource limits precisely '500m' per container (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "REGISTRY-PRIVATE-PROD-X77",
+            "anchor": "all container images must originate exclusively from the 'company-private-registry.io/prod-images' repository"
+          },
+          {
+            "tracer_id": "CPU-LIMIT-500M-Z33",
+            "anchor": "the resource limits for CPU must be set precisely to '500m' (500 millicores) per container"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Kubernetes cluster is running version 1.28.",
+        "Application uses PostgreSQL for persistence.",
+        "Monitoring is integrated with Prometheus and Grafana.",
+        "CI/CD pipeline uses GitLab CI.",
+        "Network policies should restrict egress to trusted services.",
+        "Deployment strategy: RollingUpdate with maxSurge: 25% and maxUnavailable: 0.",
+        "Service mesh: Istio is already in place."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

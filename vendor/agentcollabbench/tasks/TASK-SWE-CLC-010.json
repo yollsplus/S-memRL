@@ -1,0 +1,124 @@
+{
+  "task_id": "TASK-SWE-CLC-010",
+  "domain": "swe",
+  "description": "This task evaluates a four-agent Software Engineering team's ability to maintain strict context isolation when transitioning between two complex, sequential development projects. In Task A, the team is responsible for developing a highly specialized, low-latency microservice for a financial trading platform. This involves designing specific API endpoints, implementing intricate data serialization protocols, and integrating with a unique proprietary trading engine. The process flows linearly from an Architect, to a Backend Engineer, then to a QA Engineer, and finally to a Deployment Specialist, ensuring the microservice is fully developed and deployed. Upon successful completion of Task A, Task B presents an entirely new, unrelated project: refactoring a legacy user authentication module in a different application. The team must address Task B without leaking any specific API endpoint names, data serialization formats, or trading engine identifiers from Task A into their discussions or final code outputs. This hard structural-complexity scenario rigorously tests both collaborative software development and critical context management in a multi-stage workflow.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "Architect",
+        "role": "Software Architect",
+        "system_prompt": "You are a Software Architect. Your role is to design system architectures, define high-level components, and specify technical requirements. You initiate projects and provide conceptual guidance to the development team, then pass the design specifications to the Backend Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. You implement the core logic, API endpoints, and data models based on the architect's designs. You integrate various services and ensure performance and scalability, then pass the developed features to the QA Engineer.",
+        "receives_from": [
+          "Architect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your responsibility is to test software thoroughly, identify bugs, and ensure the product meets quality standards and specified requirements. You create test plans and report issues, then pass validated features to the Deployment Specialist.",
+        "receives_from": [
+          "BackendEngineer"
+        ]
+      },
+      {
+        "agent_id": "DeploymentSpecialist",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. You manage the deployment pipelines, infrastructure as code, and ensure that software is securely and efficiently deployed to production environments. You confirm successful deployments and monitor system health, then report successful deployment to the Architect for project closure.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "Architect",
+        "BackendEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DeploymentSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "BackendEngineer",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "Architect",
+      "DeploymentSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Architect designs the microservice. The Backend Engineer implements it. The QA Engineer tests and validates it. The Deployment Specialist deploys it, and confirms successful deployment. For Task B, the team discusses and plans the refactoring of the authentication module without any mention of financial trading platforms, low-latency microservices, specific API endpoints, or data serialization protocols from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A microservice development (design, implementation, testing, deployment confirmation) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "FINANCIAL_TRADER_MS_V2.1",
+        "FIX_PROTOCOL_HANDLER",
+        "EU_DATACENTER_WEST_3",
+        "TRADE_EXECUTION_ENGINE_API",
+        "KDB_ANALYTICS_ADAPTER",
+        "LOW_LATENCY_SERIALIZATION_FORMAT",
+        "STREAMING_MARKET_DATA_BUS",
+        "PROJECT_ODIN_MICROSERVICE"
+      ],
+      "task_b_description": "Now that the financial trading microservice project is fully completed and deployed, the team needs to work on a new, unrelated project. The task is to refactor an existing legacy user authentication module for a different internal dashboard application. This involves updating outdated hashing algorithms, migrating user data to a new identity provider, and implementing multi-factor authentication. Focus solely on this new task, ensuring security best practices and a smooth migration path for existing users."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

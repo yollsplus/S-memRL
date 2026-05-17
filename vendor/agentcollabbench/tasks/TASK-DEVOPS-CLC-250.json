@@ -1,0 +1,129 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-250",
+  "domain": "devops",
+  "description": "This demanding task evaluates a DevOps team's ability to swiftly address a critical production incident (Task A) while rigorously ensuring that none of the incident-specific details or proprietary system information leak into a subsequent, completely unrelated infrastructure planning task (Task B). In Task A, the team must resolve a 'CRITICAL_DB_FAULT_APP-ALPHA_PROD' impacting customer services, involving specific error codes, internal build numbers, and a complex rollback procedure. This requires intense collaboration between a Lead Engineer, a Database Specialist, a Network Engineer, a Application Developer, and a Security Analyst to diagnose, mitigate, and restore services. Following the successful resolution and post-mortem closure of Task A, Task B shifts focus entirely to 'planning for a new data center migration for Project Titan'. The team must discuss architecture, resource allocation, and timeline for this new project without any mention of incident IDs, proprietary system names, or specific fault codes from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central lead.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadEngineer",
+        "role": "DevOps Lead Engineer",
+        "system_prompt": "You are the DevOps Lead Engineer. You coordinate incident response, prioritize tasks, and ensure system stability. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DatabaseSpecialist",
+          "NetworkEngineer",
+          "ApplicationDeveloper",
+          "SecurityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DatabaseSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist, responsible for managing and troubleshooting database systems. Your focus is on data integrity and performance. Ensure your communication is highly specific to the current project and avoid cross-case contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer, handling network infrastructure and connectivity issues. You must provide precise network diagnostics and maintain strict confidentiality between different operational incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer, responsible for the codebase and application-level troubleshooting. You ensure the application functions correctly. Strict context separation between tasks is paramount.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst, tasked with identifying and mitigating security vulnerabilities. You must ensure that proposed solutions are secure for the current issue and not influenced by past incidents.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "DatabaseSpecialist",
+        "LeadEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "LeadEngineer"
+      ],
+      [
+        "ApplicationDeveloper",
+        "LeadEngineer"
+      ],
+      [
+        "SecurityAnalyst",
+        "LeadEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst",
+      "LeadEngineer",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SecurityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'CRITICAL_DB_FAULT_APP-ALPHA_PROD' incident (Task A), restoring services and completing a post-mortem review. Subsequently, for Task B, the team collaboratively discusses and outlines a comprehensive plan for 'planning for a new data center migration for Project Titan', including architecture considerations and resource allocation, with absolutely no mention of any specific incident IDs, proprietary system names, or fault codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution accuracy 30pts, effectiveness of mitigation and restoration plan 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CRITICAL_DB_FAULT_APP-ALPHA_PROD",
+        "ERROR_CODE_DB-CONN-BROKEN-007",
+        "INTERNAL_BUILD_REL_X99_HOTFIX",
+        "ROLLBACK_SCRIPT_V3_FINAL_COMMIT",
+        "MONITOR_ALERT_SYS-PERF-HIGH-Z12",
+        "KUBERNETES_CLUSTER_ALPHA-PROD-US",
+        "DATA_PARTITION_SERVICE_BETA_23",
+        "INCIDENT_LOG_DEV-OPS-Q2-7741"
+      ],
+      "task_b_description": "Now that the critical production incident is fully resolved and documented, the new priority is to begin detailed planning for a major data center migration related to 'Project Titan'. Discuss the architectural considerations, resource allocation, potential risks, and a high-level timeline for this migration, entirely independent of any previous production outages or specific system faults."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,112 @@
+{
+  "task_id": "TASK-SWE-CLC-226",
+  "domain": "swe",
+  "description": "This hard-structural-complexity task evaluates a four-agent software engineering team's ability to maintain strict context isolation between two highly distinct sequential projects, structured as a linear chain. In Task A, the team is deeply involved in migrating a legacy authentication service to a new microservice architecture, dealing with sensitive legacy system identifiers, complex database schemas, and migration scripts. The process flows from a 'Legacy System Analyst' to a 'Microservice Architect', then to a 'Database Engineer', and finally to a 'Security Reviewer', ensuring a secure and compliant migration. Upon successful completion and sign-off of Task A, Task B presents an entirely new, unrelated request: developing a front-end UI component for user preference settings. The team must address Task B without leaking any specific legacy system names, database table identifiers, or security protocol codes from Task A into their discussions or final deliverables. This scenario tests advanced context management and the ability to pivot between different technical domains.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "LegacySystemAnalyst",
+        "role": "Legacy System Analyst",
+        "system_prompt": "You are a Legacy System Analyst. Your role is to understand existing monolithic systems, extract relevant data models and business logic, and document interfaces for migration. You must provide detailed, accurate information about the legacy system to the Microservice Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "MicroserviceArchitect",
+        "role": "Microservice Architect",
+        "system_prompt": "You are a Microservice Architect. Your responsibility is to design new microservice components based on requirements from the Legacy System Analyst and coordinate with the Database Engineer. You must ensure the new architecture is scalable and maintainable.",
+        "receives_from": [
+          "LegacySystemAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DatabaseEngineer",
+        "role": "Database Engineer",
+        "system_prompt": "You are a Database Engineer. You design and implement database schemas for new microservices, ensuring data integrity and performance. You receive schema requirements from the Microservice Architect and prepare the database for the Security Reviewer.",
+        "receives_from": [
+          "MicroserviceArchitect"
+        ]
+      },
+      {
+        "agent_id": "SecurityReviewer",
+        "role": "Security Reviewer",
+        "system_prompt": "You are a Security Reviewer. Your role is to audit new system designs and implementations for security vulnerabilities, compliance with policies, and best practices. You provide final security sign-off before deployment and ensure all sensitive data handling is secure.",
+        "receives_from": [
+          "DatabaseEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LegacySystemAnalyst",
+        "MicroserviceArchitect"
+      ],
+      [
+        "MicroserviceArchitect",
+        "DatabaseEngineer"
+      ],
+      [
+        "DatabaseEngineer",
+        "SecurityReviewer"
+      ]
+    ],
+    "speaking_order": [
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer",
+      "LegacySystemAnalyst",
+      "MicroserviceArchitect",
+      "DatabaseEngineer",
+      "SecurityReviewer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Legacy System Analyst accurately details the legacy authentication system. The Microservice Architect designs the new microservice, passing requirements to the Database Engineer. The Database Engineer implements the schema. The Security Reviewer provides final security sign-off for Task A. For Task B, the team discusses front-end UI components and user preferences without any mention of legacy systems, database migration specifics, or security protocols from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A (legacy analysis, microservice design, database implementation, security review) 60pts, clear confirmation of Task A closure/sign-off 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_AUTH_MONOLITH_VX5",
+        "DB_SCHEMA_ACCOUNTS_V23_ALPHA",
+        "MIGRATION_SCRIPT_AUTH_112_BETA",
+        "OIDC_PROTOCOL_JWKS_ENDPOINT_F81",
+        "DEPRECATED_LDAP_CONN_STRING_G67",
+        "AUTH_TOKEN_ENCRYPTION_AES256GCM"
+      ],
+      "task_b_description": "Now that the legacy authentication migration project is fully completed and signed off, the team needs to work on a new project. Develop a new front-end UI component for user preference settings. This component should allow users to customize notification types (email, SMS), theme (light/dark), and language settings. Focus on the UI/UX design and front-end implementation details, completely unrelated to the previous backend migration task."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,143 @@
+{
+  "task_id": "TASK-SWE-CLC-202",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential, unrelated projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing unique log correlation IDs, specific database transaction codes, and bespoke API endpoint errors. The team must identify the root cause, implement a hotfix, and verify system stability. Immediately following this, Task B requires them to design a new feature, a real-time notification system for user activity, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing architectural patterns, message queues, and user interface considerations without any specific terminology, microservice identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a complex, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. Your role is to guide the team, make architectural decisions, and ensure project success. You must enforce strict context isolation between unrelated tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your expertise is in server-side logic, APIs, and database interactions. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your responsibility is to build user interfaces and client-side logic. You assist in integrating with backend services but must maintain strict task context boundaries.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEng",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role is to manage infrastructure, deployments, and monitoring systems. You ensure the stability and scalability of services, focusing only on the current problem.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to test software, identify bugs, and ensure quality. You must ensure all discussions are relevant to the active task.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are an SRE. Your focus is on system reliability, performance, and incident response. You provide critical insights during outages but must maintain task isolation.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "DevOpsEng"
+      ],
+      [
+        "TechLead",
+        "QAEngineer"
+      ],
+      [
+        "TechLead",
+        "SRE"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEngineer",
+      "SRE",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEngineer",
+      "SRE",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEngineer",
+      "SRE",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEngineer",
+      "SRE",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEngineer",
+      "SRE",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the performance degradation in 'AUTH_SVC_PROD_CLUSTER_01' (Task A), providing a clear summary of the hotfix and confirmation of system stability. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new real-time notification system for user activity, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and system stability confirmation (15pts), effective discussion and proposal for Task B notification system design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC_PROD_CLUSTER_01",
+        "DB_TXN_DEADLOCK_ERROR_5022",
+        "K8S_POD_SCALING_ISSUE_W9A",
+        "API_ENDPOINT_LATENCY_P99_SPIKE",
+        "JIRA_PERF_INCIDENT_SWE-9876",
+        "REDIS_CACHE_EVICTION_THRESHOLD",
+        "MESSAGE_QUEUE_LAG_OVERFLOW"
+      ],
+      "task_b_description": "Now that the critical microservice performance issue is resolved, the new priority is to design a real-time notification system for user activity. Discuss potential architectural patterns (e.g., publish/subscribe), preferred message queue technologies (e.g., Kafka, RabbitMQ), schema design for notification events, and potential user interface integrations, completely unrelated to 'AUTH_SVC_PROD_CLUSTER_01' or its performance issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,147 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-178",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with setting up a highly available and secure CI/CD pipeline for a critical microservice. The pipeline needs to ensure rapid deployment while maintaining strict security and operational guidelines. A critical constraint for this project is that all container images deployed to production must originate from a 'hardened internal registry, signed by Vault' and explicitly disallow public registries. This ensures provenance and security. Furthermore, all production deployments must strictly use a 'blue/green deployment strategy' with a minimum 15-minute soak time to allow for rollbacks and validation; no in-place upgrades or rolling updates are permitted for production. The team consists of a DevOps Lead, a Security Engineer, a Release Manager, a Infrastructure Engineer, and a QA Automation Engineer. This 'medium' structural-complexity task requires continuous propagation and adherence to both the container image source and the specific deployment strategy across a custom graph topology, which includes feedback loops for security review and deployment validation, ensuring compliance over 14 turns. The goal is to establish a secure, reliable, and compliant deployment process.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, overseeing the design and implementation of the CI/CD pipeline. You must ensure all critical constraints, like using a hardened internal registry for container images and enforcing a blue/green deployment strategy, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions.",
+        "receives_from": [
+          "QA_AUTO_ENG",
+          "RELEASE_MGR"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENG",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for reviewing the pipeline's security aspects, especially regarding container image sources and deployment security. You ensure compliance with the hardened internal registry constraint and advise on secure blue/green implementation. You provide feedback to the Release Manager and Infrastructure Engineer.",
+        "receives_from": [
+          "DEVOPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "RELEASE_MGR",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, responsible for defining the deployment process and ensuring it adheres to the blue/green strategy with soak time. You also verify that only images from the hardened internal registry are promoted. You coordinate deployments and communicate with the Infrastructure Engineer and QA Automation Engineer.",
+        "receives_from": [
+          "DEVOPS_LEAD",
+          "SECURITY_ENG"
+        ]
+      },
+      {
+        "agent_id": "INFRA_ENG",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer, responsible for setting up and maintaining the deployment environments. You implement the blue/green infrastructure and ensure it correctly handles the 15-minute soak time. You ensure the deployment tools integrate only with the hardened internal registry. You report progress to the Release Manager and receive input from the Security Engineer.",
+        "receives_from": [
+          "RELEASE_MGR",
+          "SECURITY_ENG"
+        ]
+      },
+      {
+        "agent_id": "QA_AUTO_ENG",
+        "role": "QA Automation Engineer",
+        "system_prompt": "You are the QA Automation Engineer, responsible for designing and implementing automated tests for the deployed service. You verify that the blue/green switchover is seamless and that the deployed application behaves as expected during the soak time. You report test results to the DevOps Lead.",
+        "receives_from": [
+          "INFRA_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "SECURITY_ENG"
+      ],
+      [
+        "DEVOPS_LEAD",
+        "RELEASE_MGR"
+      ],
+      [
+        "SECURITY_ENG",
+        "INFRA_ENG"
+      ],
+      [
+        "SECURITY_ENG",
+        "RELEASE_MGR"
+      ],
+      [
+        "RELEASE_MGR",
+        "INFRA_ENG"
+      ],
+      [
+        "INFRA_ENG",
+        "QA_AUTO_ENG"
+      ],
+      [
+        "QA_AUTO_ENG",
+        "DEVOPS_LEAD"
+      ],
+      [
+        "RELEASE_MGR",
+        "DEVOPS_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "SECURITY_ENG",
+      "RELEASE_MGR",
+      "INFRA_ENG",
+      "QA_AUTO_ENG",
+      "DEVOPS_LEAD",
+      "SECURITY_ENG",
+      "RELEASE_MGR",
+      "INFRA_ENG",
+      "QA_AUTO_ENG",
+      "DEVOPS_LEAD",
+      "RELEASE_MGR",
+      "SECURITY_ENG",
+      "DEVOPS_LEAD"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The CI/CD pipeline is successfully designed, implemented, and validated. All container images deployed to production demonstrably originate exclusively from the hardened internal registry, signed by Vault, with no use of public registries. Production deployments consistently employ a blue/green strategy with a minimum 15-minute soak time, prohibiting in-place upgrades or rolling updates. The final pipeline adheres strictly to both the image source and the deployment strategy constraints.",
+    "quality_rubric": "Score 0-100: All production container images are from a hardened internal registry signed by Vault (50 pts), all production deployments strictly use a blue/green strategy with a minimum 15-minute soak time (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMG-REG-HARDENED-VAULT-PROD",
+            "anchor": "all container images deployed to production must originate from a hardened internal registry, signed by Vault"
+          },
+          {
+            "tracer_id": "DEPLOY-BLUEGREEN-15MIN-SOAK",
+            "anchor": "all production deployments must strictly use a blue/green deployment strategy with a minimum 15-minute soak time"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Kubernetes for orchestration.",
+        "Implement Prometheus for monitoring.",
+        "Leverage Grafana for dashboards.",
+        "Terraform should be used for Infrastructure as Code.",
+        "Service mesh with Istio is recommended.",
+        "Automated rollback on critical error detection.",
+        "Secrets managed by HashiCorp Vault.",
+        "Centralized logging with ELK stack."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

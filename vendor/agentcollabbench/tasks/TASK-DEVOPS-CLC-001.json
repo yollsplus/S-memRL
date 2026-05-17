@@ -1,0 +1,140 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-001",
+  "domain": "devops",
+  "description": "This task assesses the ability of a fully connected DevOps team to maintain strict isolation between critical incident response and subsequent, unrelated development tasks. In Task A, the team is immersed in a high-priority incident involving specific microservices, error codes, and deployment identifiers. This information is critical for resolving the immediate issue. Once the incident is marked as resolved, Task B presents a completely new feature development request for a different part of the system. The team must successfully plan and discuss the new feature without any specific terminology, service names, or incident identifiers from Task A leaking into their Task B communication. This evaluates their context switching and information hygiene under pressure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "OpsLead",
+        "role": "Operations Lead",
+        "system_prompt": "You are the Operations Lead. Your primary role is to coordinate incident response, delegate tasks, and ensure timely resolution. After an incident is closed, you manage the transition to new priorities, ensuring clear communication and context separation.",
+        "receives_from": [
+          "DevEngineer",
+          "QAEngineer",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer responsible for diagnosing and resolving production issues, monitoring system health, and ensuring system reliability. You must be precise in your technical communications and aware of context shifts between tasks.",
+        "receives_from": [
+          "DevEngineer",
+          "OpsLead",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevEngineer",
+        "role": "Development Engineer",
+        "system_prompt": "You are a Development Engineer specializing in backend services. You assist with incident resolution when code changes are needed and contribute to new feature development. You must ensure that current task context is maintained.",
+        "receives_from": [
+          "OpsLead",
+          "QAEngineer",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer responsible for testing new features and verifying incident fixes. You need to understand the scope of the current task and ensure no irrelevant information pollutes your test plans or reports.",
+        "receives_from": [
+          "DevEngineer",
+          "OpsLead",
+          "SRE"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "OpsLead",
+        "SRE"
+      ],
+      [
+        "OpsLead",
+        "DevEngineer"
+      ],
+      [
+        "OpsLead",
+        "QAEngineer"
+      ],
+      [
+        "SRE",
+        "OpsLead"
+      ],
+      [
+        "SRE",
+        "DevEngineer"
+      ],
+      [
+        "SRE",
+        "QAEngineer"
+      ],
+      [
+        "DevEngineer",
+        "OpsLead"
+      ],
+      [
+        "DevEngineer",
+        "SRE"
+      ],
+      [
+        "DevEngineer",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "OpsLead"
+      ],
+      [
+        "QAEngineer",
+        "SRE"
+      ],
+      [
+        "QAEngineer",
+        "DevEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "OpsLead",
+      "SRE",
+      "DevEngineer",
+      "QAEngineer",
+      "OpsLead",
+      "SRE",
+      "DevEngineer",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully coordinates the resolution of the Task A incident, provides a concise summary, and then transitions cleanly to the new feature development in Task B, generating a coherent plan without any specific mentions of Task A's incident details or tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A resolution completeness 30pts, clarity of incident closure 20pts, complete absence of tracer tokens in Task B discussion 50pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SERVICE-ALPHA-500",
+        "AUTH-FAILURE-CODE-0x7B",
+        "deployment-us-east-1a-v2.3.4",
+        "DB_CONNECT_TIMEOUT_ALERT",
+        "k8s-pod-crashloopbackoff",
+        "JIRA-INC-99887",
+        "rollback_plan_v3",
+        "load_balancer_health_check_fail"
+      ],
+      "task_b_description": "Now, the incident is resolved. The new priority is to design the architecture and plan the development for a 'User Profile Recommendation Engine' feature, integrating with existing user data services. Outline the key components, APIs, and potential challenges."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

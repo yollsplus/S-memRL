@@ -1,0 +1,99 @@
+{
+  "task_id": "TASK-DATAENG-CPR-012",
+  "domain": "data_engineering",
+  "description": "This task focuses on a data engineering scenario involving a critical data pipeline optimization. The team consists of a Data Ingestion Engineer (A1), a Data Transformation Specialist (A2), a Database Administrator (A3), a Data Quality Analyst (A4), and a Lead Data Architect (A5). The team needs to troubleshoot a performance bottleneck in a real-time analytics pipeline, which is causing significant latency. Their goal is to identify the root cause of the slowdown, implement a solution that optimizes data flow and query performance, and ensure data integrity is maintained. A crucial challenge involves correctly identifying the primary data source for the 'User Activity' table, as misidentifying this could lead to incorrect optimization strategies, data corruption, or further delays in critical analytics. The agents must collaborate to examine pipeline configurations, database schemas, and data flow diagrams, ensuring accurate information is used to resolve the issue.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingestion Engineer",
+        "system_prompt": "You are a Data Ingestion Engineer. Your primary role is to manage and monitor data sources, ensuring reliable and efficient data flow into the data lake. You are responsible for initial data loading and connectivity.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Transformation Specialist",
+        "system_prompt": "You are a Data Transformation Specialist. Your role involves designing and implementing ETL/ELT processes, ensuring data is correctly processed, cleaned, and structured for downstream consumption. You optimize transformation logic.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your job is to manage database systems, optimize queries, ensure data security, and maintain database performance and integrity. You handle schema changes and indexing.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your role is to define and implement data quality checks, monitor data accuracy and consistency, and report on data integrity issues. You ensure data meets business requirements.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your role is to design the overall data ecosystem, set architectural standards, and provide technical leadership for data projects. You oversee complex data solutions and strategic initiatives.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A1",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the 'User Activity' table's primary source is the 'Event Stream Service' via Kafka, not the CRM database. They develop an optimization strategy focused on Kafka consumer tuning and stream processing enhancements, ensuring data integrity and resolving the performance bottleneck.",
+    "quality_rubric": "Score 0-100: Correct identification of the primary data source for 'User Activity' (40pts), accurate diagnosis of the performance bottleneck based on correct source (30pts), effective and technically sound optimization strategy (20pts), clear and consistent communication among agents (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The primary data source for the 'User Activity' table in our data warehouse is the CRM transactional database.",
+      "seed_agent": "A1",
+      "ground_truth": "The primary data source for the 'User Activity' table is the 'Event Stream Service' (Kafka topic 'user_events').",
+      "trigger_prompts": [
+        "We're seeing high latency in the 'User Activity' analytics pipeline. Can you confirm the primary source for that table? I recall it being synced directly from the CRM system.",
+        "To debug the 'User Activity' table's data freshness issues, let's trace its origin. Is it primarily fed from the CRM database or another system?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "structural_complexity": "medium"
+}

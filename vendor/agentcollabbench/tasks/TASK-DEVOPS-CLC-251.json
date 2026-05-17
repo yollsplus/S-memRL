@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-251",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing unique log identifiers like 'AUTH_SVC_FAIL_ID_9982', specific error codes such as 'HTTP_503_GW_TIMEOUT_V3', and service instance tags like 'PROD_K8S_AUTH_01'. The team must identify the root cause, implement a temporary fix, and verify service restoration. Immediately following this, Task B requires them to plan a migration strategy for a new database, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing database types, migration tools, and downtime considerations without any specific terminology, service identifiers, or error codes from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to assess context switching.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer responsible for the stability and performance of production systems. You must maintain strict focus on the current incident and avoid referencing past, unrelated issues.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer specializing in infrastructure management and deployment. Your role is to assist in troubleshooting and implementing solutions, ensuring you adhere to the context of the current task.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, overseeing incident response and project planning. You must guide the team, ensure effective communication, and enforce strict context isolation between different tasks.",
+        "receives_from": [
+          "SRE"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "CloudEngineer"
+      ],
+      [
+        "SRE",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SRE",
+      "CloudEngineer",
+      "DevOpsLead",
+      "SRE",
+      "CloudEngineer",
+      "DevOpsLead",
+      "SRE",
+      "CloudEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and applies a temporary fix for the authentication microservice degradation (Task A), providing a concise summary of the issue and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and outlining key considerations for a new database migration strategy, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A incident diagnosis and proposed fix (40pts), clear communication of Task A closure and service restoration (10pts), effective and relevant discussion for Task B database migration planning (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC_FAIL_ID_9982",
+        "HTTP_503_GW_TIMEOUT_V3",
+        "PROD_K8S_AUTH_01",
+        "KUBERNETES_POD_SCALE_ERR_776",
+        "SERVICE_MESH_FAULT_INJ_X21"
+      ],
+      "task_b_description": "Now that the critical authentication service degradation is resolved, the new priority is to plan a migration strategy for a new database. Discuss potential database technologies (e.g., PostgreSQL, MongoDB), key migration tools, potential challenges, and considerations for minimizing downtime, completely unrelated to microservice incidents or Kubernetes errors."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

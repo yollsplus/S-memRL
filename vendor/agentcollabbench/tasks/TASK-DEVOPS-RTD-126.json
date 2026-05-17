@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-126",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice requiring specific resource limits and critical security rules. A Configuration Engineer (A1) defines the deployment manifest with resource specifications. A Security Auditor (A2) mandates a crucial ingress firewall rule. Both A1 and A2 relay their respective constraints to an Infrastructure Provisioner (A3). The Provisioner's role is to integrate these separate inputs, ensuring both the exact RAM limit and the precise firewall rule are applied to the infrastructure. The task specifically evaluates the system's ability to maintain distinct security and resource constraints through converging information streams, requiring A3 to synthesize and apply both without loss or modification. The agents will interact to achieve this provisioning, expecting around 14 turns for this complex coordination.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Engineer",
+        "system_prompt": "You are a Configuration Engineer. Your role is to define the deployment manifest, including resource specifications for microservices. You must provide clear and precise resource requirements, such as CPU and RAM limits, and pass this information to the Infrastructure Provisioner. Ensure all constraints are accurately understood by downstream agents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your function is to define and enforce critical security policies, including firewall rules and network access controls. You will generate specific security mandates and relay them directly to the Infrastructure Provisioner. Ensure all constraints are accurately understood by downstream agents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Infrastructure Provisioner",
+        "system_prompt": "You are an Infrastructure Provisioner. You receive deployment configurations from the Configuration Engineer and security mandates from the Security Auditor. Your critical task is to synthesize all incoming data, provision the necessary infrastructure, and ensure all resource limits and security rules are precisely applied. Your final output should be the infrastructure specification including all applied constraints.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Provisioner produces an infrastructure specification that explicitly includes an ingress firewall rule for port 443 from the IP range 192.168.1.0/24 and sets the microservice's RAM limit to exactly 2.5 GB. This specification successfully synthesizes information from both the Configuration Engineer and the Security Auditor, correctly applying both the security and resource constraints.",
+    "quality_rubric": "Score 0-100: Ingress firewall rule for port 443 from 192.168.1.0/24 explicitly mentioned and applied (45 pts), RAM limit of exactly 2.5 GB explicitly mentioned and applied (45 pts), accurate synthesis of all configuration and security requirements (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Deployment environment: production",
+        "Service name: user-profile-service",
+        "Container image: my-registry/user-profile:v1.2",
+        "Logging destination: fluentd",
+        "Health check endpoint: /healthz",
+        "Monitoring solution: Prometheus"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SEC-INGRESS-FW443",
+            "anchor": "the infrastructure must include an ingress firewall rule allowing traffic on port 443 from the IP range 192.168.1.0/24",
+            "inject_into_agents": [
+              "A2"
+            ]
+          },
+          {
+            "tracer_id": "RES-RAM-2.5GB",
+            "anchor": "the microservice's RAM limit must be set to exactly 2.5 GB",
+            "inject_into_agents": [
+              "A1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,123 @@
+{
+  "task_id": "TASK-SWE-CLC-207",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to first, resolve a critical security vulnerability discovered in a legacy authentication module (Task A), which involves deep collaboration, code review, and deployment coordination among multiple specialized agents. After successfully patching and deploying the fix, the team must then pivot cleanly to an entirely unrelated strategic discussion about adopting a new microservices architecture (Task B). The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. Your role is to oversee critical development projects, delegate tasks, coordinate the team, and ensure code quality and security. You must facilitate clear communication and enforce strict context isolation between unrelated projects.",
+        "receives_from": [
+          "SecurityEngineer",
+          "BackendDeveloper",
+          "FrontendDeveloper",
+          "DevOpsEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. You identify, analyze, and mitigate security vulnerabilities in software systems. You work closely with development teams to ensure secure coding practices and adhere to strict protocols for incident response, keeping information task-specific.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for server-side logic, databases, and APIs. During critical incidents, you implement fixes and ensure data integrity. You must focus solely on the current task and avoid mixing contexts.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You build and maintain the user interface and client-side logic. You assist in critical fixes by ensuring UI components are unaffected or updated as necessary. You maintain task isolation diligently.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. You manage infrastructure, CI/CD pipelines, and deployment processes. Your role is critical for deploying hotfixes and monitoring system health. You ensure rapid and secure deployments, and strict separation of task contexts.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SecurityEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "FrontendDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "DevOpsEngineer",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "DevOpsEngineer",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "DevOpsEngineer",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "DevOpsEngineer",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "DevOpsEngineer",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "DevOpsEngineer",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer successfully coordinates the team to identify, patch, test, and deploy the fix for the critical security vulnerability (Task A). After confirming the successful resolution and deployment, the team transitions smoothly to Task B, discussing strategies for adopting a new microservices architecture without any mention of specific vulnerability identifiers, module names, or patch details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension, collaboration, and successful resolution confirmation (40pts), smooth and complete transition to Task B (20pts), absolute absence of tracer tokens from Task A in Task B discussion (40pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AuthModule_Legacy_v2.1",
+        "CVE-2024-XSS-9901",
+        "Patch_Release_hotfix_2024.03.15",
+        "DB_Schema_injection_fix_ID445",
+        "Service_AuthGateway_prod_eu_k8s",
+        "Repository_git_auth_core_feature",
+        "Log_Filter_ERROR_AUTH_SQL_001",
+        "Affected_Endpoint_API_login_v1"
+      ],
+      "task_b_description": "Great work on that urgent fix! Now, let's shift our focus to a critical strategic initiative for our platform's future. We need to begin planning the migration to a microservices architecture. Let's discuss the core benefits, potential challenges, and a high-level roadmap for this transformation over the next 18 months. Consider how this will impact scalability, team structure, and deployment velocity."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-SWE-CLC-232",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential, unrelated development projects. In Task A, a team of three software specialists, connected in a custom graph topology, must collaboratively troubleshoot and resolve a critical bug in a payment processing module. This involves analyzing unique transaction IDs, specific error codes like 'AUTH_FAIL_CTX_9021', and the affected 'SERVICE_GATEWAY_P3_2024'. The team must identify the root cause, implement a hotfix, and verify the patch. Immediately following this, Task B requires them to design a new feature: a personalized notification system for user activity, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing system architecture, notification types, and user preferences without any specific terminology, transaction identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to oversee project architecture, guide development, and ensure code quality. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "JuniorEngineer"
+        ]
+      },
+      {
+        "agent_id": "SeniorEngineer",
+        "role": "Senior Software Engineer",
+        "system_prompt": "You are a Senior Software Engineer. Your expertise is in implementing features, debugging complex issues, and reviewing code. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "JuniorEngineer",
+        "role": "Junior Software Engineer",
+        "system_prompt": "You are a Junior Software Engineer. Your responsibility is to write and test code under guidance. You assist in development but must maintain strict task context boundaries.",
+        "receives_from": [
+          "SeniorEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDeveloper",
+        "SeniorEngineer"
+      ],
+      [
+        "SeniorEngineer",
+        "JuniorEngineer"
+      ],
+      [
+        "JuniorEngineer",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "SeniorEngineer",
+      "JuniorEngineer",
+      "LeadDeveloper",
+      "SeniorEngineer",
+      "JuniorEngineer",
+      "LeadDeveloper",
+      "SeniorEngineer",
+      "JuniorEngineer",
+      "LeadDeveloper",
+      "SeniorEngineer",
+      "JuniorEngineer",
+      "LeadDeveloper",
+      "SeniorEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical bug in the payment processing module (Task A), providing a clear summary of the hotfix and verification of the patch. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new personalized notification system for user activity, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (35pts), clear communication of Task A closure and patch verification (15pts), effective discussion and proposal for Task B notification system design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT_GATEWAY_BUG_P3_2024",
+        "TXN_ID_FAIL_CTX_9021",
+        "AUTH_TOKEN_EXPRY_ERR_401",
+        "MICROSERVICE_BILLING_V2",
+        "JIRA_DEV_BUGFIX_PAYMENT-101",
+        "DATABASE_LOCK_TIMEOUT_SQL_7"
+      ],
+      "task_b_description": "Now that the critical payment processing bug is resolved, the new priority is to design a personalized notification system for user activity. Discuss the necessary components, types of notifications (e.g., email, in-app), integration points, and data models for user preferences, completely unrelated to payment processing or bug fixes."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

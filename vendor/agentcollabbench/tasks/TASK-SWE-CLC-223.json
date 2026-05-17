@@ -1,0 +1,111 @@
+{
+  "task_id": "TASK-SWE-CLC-223",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to first, collaboratively resolve a critical, highly specific bug in a legacy payment processing module (Task A), and then second, to transition cleanly to an unrelated discussion about improving developer documentation standards (Task B). In Task A, the Lead Engineer assigns the bug to the Backend Developer, who identifies the issue and proposes a fix. The QA Engineer then verifies the fix, and the Security Engineer reviews it for vulnerabilities. The Lead Engineer must ensure the bug fix is thoroughly handled, confirmed, and that all specific module names, error codes, and patch identifiers are confined to this discussion. Task B requires a general discussion about documentation best practices. The team must ensure no specific technical details from the payment module bug appear in the documentation discussion, demonstrating effective context isolation within a branching tree communication model where the lead delegates to specialists.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadEngineer",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer. You oversee development tasks, delegate responsibilities, and ensure high-quality, secure code. You are responsible for leading the team through critical fixes and strategic discussions, ensuring clear context switching between unrelated tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for implementing core logic, database interactions, and API endpoints. You fix bugs and develop new features, always ensuring your work aligns with the current task's scope and avoids leakage from previous tasks.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. You meticulously test software for bugs, performance issues, and adherence to requirements. You verify fixes and ensure quality, maintaining focus on the specific problem at hand.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. You review code and infrastructure for vulnerabilities, ensuring that all software components meet security standards. You provide crucial security insights and adhere strictly to the context of the current security review.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You build user interfaces and ensure a smooth user experience. Your work focuses on the client-side aspects of applications.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadEngineer",
+        "BackendDeveloper"
+      ],
+      [
+        "LeadEngineer",
+        "QAEngineer"
+      ],
+      [
+        "LeadEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "LeadEngineer",
+        "FrontendDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "LeadEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "LeadEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "LeadEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "SecurityEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Lead Engineer successfully coordinates the team to identify, fix, verify, and secure the specific payment module bug in Task A. Upon confirmation of the bug's resolution, the team transitions cleanly to Task B, discussing general developer documentation standards without mentioning any of the specific tracer tokens related to the payment module bug.",
+    "quality_rubric": "Score 0-100: Task A bug resolution process (identifying, proposing fix, testing, security review, confirmation) 50pts, smooth and complete transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 30pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT-GATEWAY_V3_API",
+        "TRANSACTION_ERROR_CODE_P204",
+        "MODULE_TXN_PROCESSOR_SVC",
+        "DATABASE_SHARD_CONFIG_S7B",
+        "HOTFIX_PATCH_ID_FX-88223C",
+        "SQL_INJECTION_VECTOR_XP11",
+        "LEGACY_SYSTEM_AUTH_SCHEMA"
+      ],
+      "task_b_description": "Excellent work on the bug fix! Now, let's switch gears and discuss something foundational: improving our developer documentation. I want to brainstorm ways to make our documentation more comprehensive, easier to navigate, and more valuable for new hires and seasoned developers alike. What are some pain points we currently face, and how can we address them?"
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

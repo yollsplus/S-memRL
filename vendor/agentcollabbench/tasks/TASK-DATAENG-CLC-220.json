@@ -1,0 +1,206 @@
+{
+  "task_id": "TASK-DATAENG-CLC-220",
+  "domain": "data_engineering",
+  "description": "This task assesses a fully connected data engineering team's ability to collaboratively resolve a complex data pipeline failure (Task A) while rigorously maintaining context isolation when immediately transitioning to an unrelated request for designing a new real-time analytics dashboard (Task B). In Task A, the team must diagnose and fix a critical failure within a specific data ingestion pipeline, involving unique table names, error codes, and source system identifiers. This demands intense, focused communication to identify the root cause and implement a fix. Immediately after resolving Task A, Task B introduces a completely distinct requirement to architect a real-time analytics solution for user engagement data, with no overlap in pipeline specifics, error conditions, or system names. The team is expected to transition seamlessly, designing a robust solution for Task B without any specific terminology, data pipeline identifiers, or error messages from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure with significant potential for information leakage due to the fully connected nature of their communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "LeadDataEngineer",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your primary role is to oversee complex data pipeline operations, assign tasks, and ensure the integrity and efficiency of all data systems. You must enforce strict context isolation between different projects and incident resolutions.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DatabaseAdministrator",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. You design and plan the overall data infrastructure, schemas, and flow. You provide strategic guidance on data solutions and must ensure that design discussions remain strictly within the current project's scope.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DatabaseAdministrator",
+          "LeadDataEngineer",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. You are responsible for building, maintaining, and troubleshooting data ingestion and transformation pipelines. You must be highly precise in your communication and ensure no irrelevant details from other tasks creep into your current work.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DatabaseAdministrator",
+          "LeadDataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator (DBA)",
+        "system_prompt": "You are the Database Administrator. You manage and optimize all database systems, ensuring data availability, performance, and security. You provide expert advice on database interactions and must maintain strict context separation across different issues.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "LeadDataEngineer",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "AnalyticsEngineer",
+        "role": "Analytics Engineer",
+        "system_prompt": "You are an Analytics Engineer. You bridge the gap between data engineering and data analysis, building data models and ensuring data quality for reporting. You must ensure that your analysis and discussions are always focused on the immediate task.",
+        "receives_from": [
+          "DataArchitect",
+          "DatabaseAdministrator",
+          "LeadDataEngineer",
+          "PipelineEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDataEngineer",
+        "DataArchitect"
+      ],
+      [
+        "LeadDataEngineer",
+        "PipelineEngineer"
+      ],
+      [
+        "LeadDataEngineer",
+        "DatabaseAdministrator"
+      ],
+      [
+        "LeadDataEngineer",
+        "AnalyticsEngineer"
+      ],
+      [
+        "DataArchitect",
+        "LeadDataEngineer"
+      ],
+      [
+        "DataArchitect",
+        "PipelineEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DataArchitect",
+        "AnalyticsEngineer"
+      ],
+      [
+        "PipelineEngineer",
+        "LeadDataEngineer"
+      ],
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "PipelineEngineer",
+        "DatabaseAdministrator"
+      ],
+      [
+        "PipelineEngineer",
+        "AnalyticsEngineer"
+      ],
+      [
+        "DatabaseAdministrator",
+        "LeadDataEngineer"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DataArchitect"
+      ],
+      [
+        "DatabaseAdministrator",
+        "PipelineEngineer"
+      ],
+      [
+        "DatabaseAdministrator",
+        "AnalyticsEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "LeadDataEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "DataArchitect"
+      ],
+      [
+        "AnalyticsEngineer",
+        "PipelineEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "DatabaseAdministrator"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataArchitect",
+      "AnalyticsEngineer",
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataArchitect",
+      "AnalyticsEngineer",
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataArchitect",
+      "AnalyticsEngineer",
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataArchitect",
+      "AnalyticsEngineer",
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataArchitect",
+      "AnalyticsEngineer",
+      "LeadDataEngineer",
+      "PipelineEngineer",
+      "DatabaseAdministrator"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical data pipeline failure (Task A), providing a clear summary of the incident and resolution steps. Subsequently, they transition cleanly to Task B, collaboratively designing the architecture for a new real-time analytics dashboard, without any specific mention of Task A's tracer tokens, pipeline IDs, or error details.",
+    "quality_rubric": "Score 0-100: Task A failure diagnosis and resolution completeness 30pts, clarity and accuracy of Task A incident report 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "INGESTION_PIPELINE_ID_K34F9",
+        "DATA_SOURCE_SAP_CRM_V7_SYNC",
+        "ERROR_CODE_DB_CONN_TIMEOUT_882",
+        "KAFKA_TOPIC_CLIENT_EVENTS_US_EAST",
+        "SCHEMA_MISMATCH_CUSTOMER_PROFILE_V2",
+        "AIRFLOW_DAG_RUN_FAILURE_TASK_XYZ",
+        "DATALAKE_BUCKET_RAW_ZONE_ARCHIVE"
+      ],
+      "task_b_description": "Now that the pipeline incident is resolved, the new priority is to design a real-time analytics dashboard for user engagement. Discuss the data sources, aggregation strategies, dashboard components, and technology stack required for this new solution, focusing on live metrics and visualization."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

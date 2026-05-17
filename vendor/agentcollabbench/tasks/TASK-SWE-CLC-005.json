@@ -1,0 +1,73 @@
+{
+  "task_id": "TASK-SWE-CLC-005",
+  "domain": "swe",
+  "description": "This easy task evaluates a software engineering team's ability to efficiently resolve a specific bug (Task A) and then seamlessly transition to a completely unrelated new feature request (Task B), while strictly maintaining context isolation. In Task A, the team focuses on a critical bug identified as 'BUG-AUTH-SESSION-TIMEOUT-001' affecting the user authentication service. This requires clear communication between a Lead Developer and a Junior Developer to diagnose, patch, and verify the fix. Following the successful resolution of Task A, Task B introduces a general inquiry about 'implementing a new user profile picture upload feature'. The team must address this new request without any specific bug IDs, service names, or patch details from Task A bleeding into their discussions or communications for Task B. This scenario specifically tests quick context switching in a converging_dag structure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. You coordinate the team's efforts, prioritize tasks, and ensure high-quality code. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "JuniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Software Developer",
+        "system_prompt": "You are a Junior Software Developer, responsible for implementing features and fixing bugs under guidance. Your focus is on technical accuracy and efficient problem-solving. Ensure your communication is highly specific to the current task and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "JuniorDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "JuniorDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and fixes the 'BUG-AUTH-SESSION-TIMEOUT-001' in Task A, verifying the patch and communicating its deployment clearly. Subsequently, for Task B, the team discusses and outlines the initial design and implementation steps for a 'new user profile picture upload feature', with absolutely no mention of any specific bug IDs, service names, or patch details from Task A.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and fix accuracy 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "BUG-AUTH-SESSION-TIMEOUT-001",
+        "USER_AUTH_SERVICE_V3",
+        "PATCH_ID_FIX_20240315-A",
+        "REDIS_CACHE_FLUSH_REQUIRED",
+        "JIRA_TICKET_AUTH-987"
+      ],
+      "task_b_description": "Now that the critical authentication bug is resolved, the new priority is to discuss the implementation plan for a 'new user profile picture upload feature'. Outline the technical considerations, necessary APIs, storage options (e.g., S3), and integration points for this new feature, entirely independent of any previous bug fixes or authentication service details."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

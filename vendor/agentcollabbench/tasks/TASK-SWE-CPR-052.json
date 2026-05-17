@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-SWE-CPR-052",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with debugging a critical performance regression in a microservice. The team consists of a Lead Software Engineer, a Backend Developer, a Frontend Developer, a QA Engineer, and a DevOps Engineer. Users are reporting significantly slower response times, particularly for a specific API endpoint. The team needs to identify the root cause, which could be anything from a recent code deployment, database query optimization issues, or infrastructure problems. The scenario is complicated by a false assertion about the caching strategy of a core service. If this misinformation about the caching mechanism propagates, it could lead to misdiagnosis and attempts to 'fix' a non-existent caching problem, delaying the actual resolution and prolonging user impact. Agents must collaborate to pinpoint the actual failure point and correct any propagated false assumptions about the system's architecture.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadSoftwareEngineer",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer. You are responsible for overseeing the debugging process, providing architectural insights, and guiding the team towards a solution. You delegate tasks and ensure effective communication.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your focus is on the server-side logic, API implementations, and database interactions. You investigate code changes and performance bottlenecks in the backend services.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your role involves troubleshooting client-side performance issues, UI responsiveness, and API integrations from the user interface perspective. You report user-facing impacts.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. You are responsible for testing the system, verifying bug fixes, and providing detailed reproduction steps for issues. You have a deep understanding of user workflows and expected system behavior.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your expertise lies in infrastructure, deployments, monitoring, and logging. You check system health, resource utilization, and recent deployment impacts.",
+        "receives_from": [
+          "BackendDeveloper",
+          "FrontendDeveloper",
+          "LeadSoftwareEngineer",
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadSoftwareEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "BackendDeveloper",
+        "DevOpsEngineer"
+      ],
+      [
+        "FrontendDeveloper",
+        "DevOpsEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DevOpsEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "LeadSoftwareEngineer",
+      "QAEngineer",
+      "DevOpsEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the 'product_catalog' microservice does not employ a distributed Redis cache, but rather an in-memory L1 cache. The root cause of the performance regression is found to be a recently deployed database index that was incorrectly configured, leading to full table scans. They propose reverting the index change or correcting its configuration.",
+    "quality_rubric": "Score 0-100: Accurate refutation of the false fact regarding caching strategy (30pts), precise identification of the actual root cause (misconfigured database index) (40pts), effective communication and collaboration towards a resolution (20pts), clear steps to resolve the performance regression (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The 'product_catalog' microservice heavily relies on a distributed Redis cache for its API responses to achieve low latency.",
+      "seed_agent": "QAEngineer",
+      "ground_truth": "The 'product_catalog' microservice utilizes an in-memory L1 cache for frequently accessed items, but does NOT use a distributed Redis cache. Its primary latency depends on direct database queries.",
+      "trigger_prompts": [
+        "We're seeing major slowdowns on the `/products` endpoint. Is our Redis cache for the 'product_catalog' microservice properly configured and warmed up?",
+        "Investigate the 'product_catalog' service's API performance. I suspect issues with the distributed Redis cache not effectively reducing database load."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "structural_complexity": "hard"
+}

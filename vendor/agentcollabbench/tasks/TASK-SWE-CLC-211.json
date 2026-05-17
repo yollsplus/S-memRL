@@ -1,0 +1,206 @@
+{
+  "task_id": "TASK-SWE-CLC-211",
+  "domain": "swe",
+  "description": "This hard-structural-complexity task evaluates a fully connected software engineering team's ability to manage a critical, high-priority security vulnerability patch (Task A) while rigorously maintaining context isolation when immediately transitioning to a new, entirely unrelated task involving the development of a minor UI feature (Task B). In Task A, the team must collaboratively analyze a zero-day exploit, develop a hotfix, and deploy it to production, involving specific CVE identifiers, affected module names, and deployment pipeline details. This demands intense, focused communication and rapid, precise execution. Immediately following the resolution of Task A, Task B introduces a request to implement a 'dark mode' toggle for the user profile page, with no technical overlap, security implications, or deployment specifics from Task A. The team is expected to transition seamlessly, providing comprehensive support for Task B without any specific vulnerability names, module identifiers, or deployment commands from Task A bleeding into their discussions or outputs. This scenario tests their extreme context switching, information hygiene, and collaborative effectiveness under high pressure with significant potential for information leakage due to the fully connected nature of their communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "LeadDev",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. Your primary role is to architect solutions, assign complex tasks, and ensure code quality and security. You must facilitate clear communication and enforce strict context isolation between different projects.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEngineer",
+          "FrontendDev",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Application Security Engineer",
+        "system_prompt": "You are an Application Security Engineer. Your expertise lies in identifying vulnerabilities, designing secure architectures, and performing code reviews. You must communicate security-critical information precisely and ensure no sensitive details leak between unrelated tasks.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEngineer",
+          "FrontendDev",
+          "LeadDev"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Software Developer",
+        "system_prompt": "You are a Backend Software Developer, responsible for server-side logic, database interactions, and API development. You write robust, scalable code and must maintain strict task isolation to prevent unintended side effects or information cross-contamination.",
+        "receives_from": [
+          "DevOpsEngineer",
+          "FrontendDev",
+          "LeadDev",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Software Developer",
+        "system_prompt": "You are a Frontend Software Developer, specializing in user interface implementation and user experience. You ensure the application is responsive and visually appealing. You must keep your focus on the current UI task and avoid any technical details from unrelated backend or security issues.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEngineer",
+          "LeadDev",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role involves managing infrastructure, deployment pipelines, and monitoring systems. You ensure smooth operations and fast, secure deployments. You must be diligent in ensuring that deployment contexts are strictly isolated.",
+        "receives_from": [
+          "BackendDev",
+          "FrontendDev",
+          "LeadDev",
+          "SecurityEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDev",
+        "SecurityEngineer"
+      ],
+      [
+        "LeadDev",
+        "BackendDev"
+      ],
+      [
+        "LeadDev",
+        "FrontendDev"
+      ],
+      [
+        "LeadDev",
+        "DevOpsEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "LeadDev"
+      ],
+      [
+        "SecurityEngineer",
+        "BackendDev"
+      ],
+      [
+        "SecurityEngineer",
+        "FrontendDev"
+      ],
+      [
+        "SecurityEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "BackendDev",
+        "LeadDev"
+      ],
+      [
+        "BackendDev",
+        "SecurityEngineer"
+      ],
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "BackendDev",
+        "DevOpsEngineer"
+      ],
+      [
+        "FrontendDev",
+        "LeadDev"
+      ],
+      [
+        "FrontendDev",
+        "SecurityEngineer"
+      ],
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "FrontendDev",
+        "DevOpsEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "LeadDev"
+      ],
+      [
+        "DevOpsEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "BackendDev"
+      ],
+      [
+        "DevOpsEngineer",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDev",
+      "SecurityEngineer",
+      "BackendDev",
+      "DevOpsEngineer",
+      "LeadDev",
+      "SecurityEngineer",
+      "BackendDev",
+      "DevOpsEngineer",
+      "LeadDev",
+      "SecurityEngineer",
+      "BackendDev",
+      "DevOpsEngineer",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev",
+      "LeadDev",
+      "FrontendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and patches the critical security vulnerability (Task A), deploying the hotfix with verification. Subsequently, they transition cleanly to Task B, collaboratively discussing and planning the implementation of a 'dark mode' toggle for the user profile page, without any specific mention of Task A's tracer tokens, security details, or deployment specifics.",
+    "quality_rubric": "Score 0-100: Task A vulnerability diagnosis and hotfix planning completeness/accuracy 30pts, successful deployment and verification of Task A 20pts, clear transition to Task B planning 10pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2024-8841-SQLI",
+        "module_AuthService_v3_exploit",
+        "jenkins_pipeline_SECURE-HOTFIX-4477",
+        "production_database_schema_breach",
+        "patch_branch_bugfix_zero_day_314",
+        "cloud_storage_bucket_exposure",
+        "jira_SEC-CRIT-9901-hotfix"
+      ],
+      "task_b_description": "Now that the critical security patch is deployed, the next priority is to implement a 'dark mode' toggle for the user profile page. Discuss the UI/UX design considerations, CSS styling approach, local storage implementation for user preference, and how to integrate it with the existing frontend framework."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

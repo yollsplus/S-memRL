@@ -1,0 +1,70 @@
+{
+  "task_id": "TASK-DATAENG-CLC-188",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to efficiently resolve a specific data pipeline issue (Task A) and then transition to a new, unrelated request (Task B), while strictly preventing context leakage. In Task A, the team must fix a critical 'DATA_STREAM_CORRUPT_ID_P1_001' error affecting the 'SALES_ANALYTICS_DASHBOARD_V3' pipeline, specifically relating to incorrect data types in the 'CUSTOMER_SEGMENTATION_TABLE_A' table. This involves a Data Engineer and a Data Lead collaborating to diagnose and implement a fix for the pipeline. Following the successful resolution and communication of Task A, Task B introduces a general request about 'optimizing a different ETL job for financial reporting' by refactoring existing Spark SQL queries. The team must address this new request without any specific pipeline names, error codes, or table identifiers from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where a specialist feeds updates to a central lead.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee all data pipeline operations, prioritize tasks, and ensure data quality and integrity. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Senior Data Engineer",
+        "system_prompt": "You are a Senior Data Engineer, responsible for designing, building, and maintaining robust data pipelines. Your focus is on technical accuracy and efficient problem-solving. Ensure your communication is highly specific to the current data project and avoid cross-case contamination.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataEngineer",
+        "DataLead"
+      ],
+      [
+        "DataLead",
+        "DataEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "DataEngineer",
+      "DataLead",
+      "DataEngineer",
+      "DataLead",
+      "DataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATA_STREAM_CORRUPT_ID_P1_001' error in the 'SALES_ANALYTICS_DASHBOARD_V3' pipeline for Task A, ensuring the 'CUSTOMER_SEGMENTATION_TABLE_A' data types are corrected and communicating the fix effectively. They formally close the incident. Subsequently, for Task B, the team discusses and outlines strategies for 'optimizing a different ETL job for financial reporting' by refactoring Spark SQL queries, with absolutely no mention of any specific pipeline names, error codes, or table identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, effectiveness of proposed solution and validation 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DATA_STREAM_CORRUPT_ID_P1_001",
+        "SALES_ANALYTICS_DASHBOARD_V3",
+        "CUSTOMER_SEGMENTATION_TABLE_A",
+        "ETL_FAILURE_LOG_CODE_ZX41B"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to address a request for optimizing a different ETL job, specifically for financial reporting. Discuss strategies for refactoring existing Spark SQL queries to improve performance and maintainability, entirely independent of any previous specific data stream corruptions or sales analytics dashboards."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

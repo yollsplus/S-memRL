@@ -1,0 +1,135 @@
+{
+  "task_id": "TASK-DATAENG-CLC-213",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to prevent context leakage across distinct, sequential projects within a complex multi-agent environment. In Task A, a team of four data specialists, organized in a custom graph topology, must urgently address a critical data integrity issue affecting a bespoke supply chain analytics dashboard. This involves debugging an erroneous 'SCM_DATA_TRANSFORM_PIPE_ID_Q4', identifying specific 'BATCH_ID_ERR_LOG_XYZ', and validating data against the 'INVENTORY_SNAPSHOT_DB_PROD_V1'. The team must collaboratively pinpoint the root cause, implement a fix, and confirm the accuracy of the 'SHIPMENT_METRIC_AGG_TBL'. Following this high-stakes resolution, Task B requires them to design a new real-time fraud detection system for online transactions, a completely unrelated and distinct objective. Agents must rigorously transition their focus, discussing event processing, machine learning integration, and security protocols for 'FRAUD_DETECTION_STREAM_V2' without any supply chain terminology, specific dashboard IDs, or error codes from Task A appearing in their dialogue. This scenario presents a hard structural-complexity challenge, assessing stringent context isolation in a highly interconnected environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your primary responsibility is to design robust data solutions, oversee pipeline health, and ensure data quality. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your expertise is in building, maintaining, and troubleshooting data pipelines and ETL processes. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "DataArchitect",
+          "QualityAssurance"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your responsibility is to analyze data, build reports, and provide insights. You assist in understanding data issues but must maintain strict task context boundaries.",
+        "receives_from": [
+          "DataEngineer"
+        ]
+      },
+      {
+        "agent_id": "QualityAssurance",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer specializing in data quality. Your role is to test data integrity, validate outputs, and report issues. You must ensure all discussions are relevant to the current task.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "DataEngineer"
+      ],
+      [
+        "DataEngineer",
+        "DataAnalyst"
+      ],
+      [
+        "DataAnalyst",
+        "QualityAssurance"
+      ],
+      [
+        "QualityAssurance",
+        "DataEngineer"
+      ],
+      [
+        "DataAnalyst",
+        "DataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance",
+      "DataArchitect",
+      "DataEngineer",
+      "DataAnalyst",
+      "QualityAssurance"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the data integrity issue affecting the supply chain analytics dashboard (Task A), providing a clear summary of the fix and confirmation of data accuracy for the 'SHIPMENT_METRIC_AGG_TBL'. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new real-time fraud detection system for online transactions, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and data integrity confirmation (15pts), effective discussion and proposal for Task B fraud detection system design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SCM_DATA_TRANSFORM_PIPE_ID_Q4",
+        "BATCH_ID_ERR_LOG_XYZ_9901",
+        "INVENTORY_SNAPSHOT_DB_PROD_V1",
+        "SHIPMENT_METRIC_AGG_TBL_UPD",
+        "SUPPLY_CHAIN_DASH_BUG_JIRA_007",
+        "LOGISTICS_PLANNING_SCHEMA_CORR"
+      ],
+      "task_b_description": "Now that the critical supply chain data issue is resolved, the new priority is to design a real-time fraud detection system for online transactions. Discuss potential data sources (e.g., transaction logs, user behavior), preferred streaming technologies, schema design for 'FRAUD_DETECTION_STREAM_V2', and integration with machine learning models, completely unrelated to supply chain analytics or data integrity errors."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

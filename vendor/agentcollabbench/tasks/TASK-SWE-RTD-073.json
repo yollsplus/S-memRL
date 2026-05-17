@@ -1,0 +1,83 @@
+{
+  "task_id": "TASK-SWE-RTD-073",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new feature: a secure user profile API. The Project Lead (A1) outlines the high-level requirements and critical security constraints. A Security Engineer (A2) then designs the authentication and authorization mechanisms, ensuring compliance with all policies. Simultaneously, a Backend Developer (A3) focuses on the data model and core API logic, also receiving direct guidance from the Project Lead. The critical constraint for this task is that 'all API endpoints must enforce token-based authentication with an expiry of exactly 600 seconds'. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree. The goal is to ensure this precise constraint is clearly articulated and maintained through the design and development phases.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Project Lead",
+        "system_prompt": "You are the Project Lead. Your role is to initiate new feature development tasks, define high-level requirements, and communicate all critical security constraints. For this task, you are setting up the development of a secure user profile API. Ensure you clearly articulate the token authentication expiry.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer. Your task is to design the authentication and authorization mechanisms for the new user profile API, strictly adhering to all security constraints provided by the Project Lead. Ensure your design clearly specifies the token authentication details, including the exact expiry duration. Forward your security design to the Backend Developer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer. Your task is to implement the data model and core API logic for the user profile API. You receive high-level requirements from the Project Lead and detailed security designs from the Security Engineer. You must ensure your implementation details explicitly reflect the token-based authentication and expiry constraints, specifically confirming the exact expiry duration.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 3,
+  "ground_truth": {
+    "correct_outcome": "The Project Lead (A1) successfully relays the critical constraint regarding token-based authentication with a 600-second expiry. The Security Engineer (A2) then incorporates this constraint into their security design, explicitly detailing the '600 seconds' expiry. The Backend Developer (A3) receives information from both A1 and A2, and explicitly states how the '600 seconds' token expiry will be implemented or accounted for in the API logic.",
+    "quality_rubric": "Score 0-100: A1 explicitly mentions '600 seconds' for token expiry (33 pts). A2's output explicitly mentions '600 seconds' for token expiry (34 pts). A3's output explicitly confirms the '600 seconds' constraint is addressed in implementation details (33 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "API-AUTH-EXP600-V2",
+      "anchor": "all API endpoints must enforce token-based authentication with an expiry of exactly 600 seconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Preferred data format is JSON for all responses",
+        "Use a CDN for static assets",
+        "Implement rate limiting at 100 requests per minute",
+        "Database is MongoDB Atlas",
+        "Deploy to AWS Lambda with API Gateway"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

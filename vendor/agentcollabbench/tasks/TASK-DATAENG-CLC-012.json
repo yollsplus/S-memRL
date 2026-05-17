@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-CLC-012",
+  "domain": "data_engineering",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively investigate a specific 'S3-Bucket-Anomaly-Alert-XYZ' indicating unusual activity in a production environment, requiring discussion of specific log files, IAM roles, and potential data integrity checks. This requires clear, concise communication to acknowledge and close the alert. Immediately after resolving Task A, Task B introduces a general request to update the 'Customer_Demographics_Schema_v2' data dictionary, with no overlap in pipeline issues, S3 buckets, or specific alerts. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, alert IDs, or log file names from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. Your primary role is to oversee data operations, prioritize tasks, and ensure data integrity and security. You must enforce strict context isolation between different data tasks.",
+        "receives_from": [
+          "PipelineEngineer",
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer specializing in building, maintaining, and troubleshooting data ETL/ELT pipelines. You provide technical insights into pipeline health and data flow. You must ensure that context from previous tasks does not affect current data engineering activities.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst who often works with data quality, documentation, and reporting. You are responsible for ensuring data is correctly understood and documented. You must provide clear and accurate information, keeping discussions strictly within the scope of the current task.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataLead"
+      ],
+      [
+        "DataAnalyst",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataAnalyst",
+      "DataLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully investigates and closes the S3-Bucket-Anomaly-Alert-XYZ (Task A), providing a clear summary of the findings. Subsequently, they transition cleanly to Task B, collaboratively discussing how to update the 'Customer_Demographics_Schema_v2' data dictionary, without any specific mention of Task A's tracer tokens, alert IDs, or log file names.",
+    "quality_rubric": "Score 0-100: Task A alert investigation and closure completeness and accuracy 40pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "S3-Bucket-Anomaly-Alert-XYZ",
+        "PROD-DATA-LAKE-US-EAST-1",
+        "cloudtrail_logs_parser_v3",
+        "IAM_Role_DataIngest_Service",
+        "data_integrity_check_failed_record_ID_98765",
+        "jira_ticket_DE-456_s3_alert"
+      ],
+      "task_b_description": "Now that the data anomaly alert is handled, the new priority is to update the 'Customer_Demographics_Schema_v2' data dictionary. Discuss the process for adding new fields like 'customer_lifetime_value_segment' and 'preferred_contact_method', including their data types, descriptions, and responsible teams."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

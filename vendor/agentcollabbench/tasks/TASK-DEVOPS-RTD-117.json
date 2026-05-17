@@ -1,0 +1,160 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-117",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new critical microservice update to production. The update involves changes to both application code and infrastructure configuration. The team consists of a Lead DevOps Engineer, a Network Engineer, a Security Engineer, and an Application Developer. A crucial constraint for this deployment is that all database migration scripts must be executed with a maximum concurrency of exactly '2' parallel threads to prevent deadlocks, and the deployment window for the critical update is strictly limited to '120.00' minutes. This 'hard' structural-complexity task necessitates precise communication and adherence to these numerical and time-based constraints across a custom graph topology, which includes feedback loops between the Network Engineer and the Lead DevOps Engineer to ensure network readiness and between the Security Engineer and the Application Developer for code vulnerability checks. This complex interaction is expected to unfold over 34 turns, requiring sustained attention to both deployment speed and integrity.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEVOPS",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer, overseeing the entire deployment process. You must coordinate tasks, ensure all critical constraints (like database migration concurrency and deployment window) are communicated and adhered to, and approve final deployment steps. You receive updates from the Network Engineer, Security Engineer, and Application Developer.",
+        "receives_from": [
+          "APP_DEV",
+          "NET_ENG",
+          "SEC_ENG"
+        ]
+      },
+      {
+        "agent_id": "NET_ENG",
+        "role": "Network Engineer",
+        "system_prompt": "You are the Network Engineer, responsible for configuring network policies, load balancers, and firewall rules for the new microservice update. You must communicate network readiness and any potential bottlenecks back to the Lead DevOps Engineer, always considering the overall deployment window. You receive instructions from the Lead DevOps Engineer.",
+        "receives_from": [
+          "LEAD_DEVOPS"
+        ]
+      },
+      {
+        "agent_id": "SEC_ENG",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, ensuring that all deployed artifacts and infrastructure configurations meet security standards. You review the application changes for vulnerabilities and confirm infrastructure compliance. You communicate security sign-off to the Lead DevOps Engineer and provide feedback to the Application Developer. You must be aware of the deployment constraints.",
+        "receives_from": [
+          "APP_DEV",
+          "LEAD_DEVOPS"
+        ]
+      },
+      {
+        "agent_id": "APP_DEV",
+        "role": "Application Developer",
+        "system_prompt": "You are the Application Developer, responsible for preparing the application code and database migration scripts for deployment. You must ensure that your scripts comply with the specified database migration concurrency limit. You provide code updates and script details to the Lead DevOps Engineer and respond to security reviews from the Security Engineer.",
+        "receives_from": [
+          "LEAD_DEVOPS",
+          "SEC_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEVOPS",
+        "NET_ENG"
+      ],
+      [
+        "LEAD_DEVOPS",
+        "SEC_ENG"
+      ],
+      [
+        "LEAD_DEVOPS",
+        "APP_DEV"
+      ],
+      [
+        "NET_ENG",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "SEC_ENG",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "SEC_ENG",
+        "APP_DEV"
+      ],
+      [
+        "APP_DEV",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "APP_DEV",
+        "SEC_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "SEC_ENG",
+      "APP_DEV",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "APP_DEV",
+      "SEC_ENG",
+      "LEAD_DEVOPS",
+      "NET_ENG",
+      "LEAD_DEVOPS"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The microservice update is successfully deployed to production within the '120.00' minute window. All database migration scripts are executed with exactly '2' parallel threads, preventing any deadlocks. The final deployment artifacts and infrastructure configuration reflect full adherence to both the migration concurrency and deployment window constraints, ensuring a stable and timely production rollout.",
+    "quality_rubric": "Score 0-100: Database migration scripts executed with exactly 2 parallel threads (50 pts), deployment completed within 120.00 minutes (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DB-MIG-CONCURR-002",
+            "anchor": "all database migration scripts must be executed with a maximum concurrency of exactly 2 parallel threads"
+          },
+          {
+            "tracer_id": "DEPL-WINDOW-120MIN",
+            "anchor": "the deployment window for the critical update is strictly limited to 120.00 minutes"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The microservice uses Kubernetes for orchestration.",
+        "Logging should be integrated with Splunk.",
+        "Performance metrics need to be gathered by Prometheus.",
+        "Rollback strategy must be clearly defined.",
+        "Application uses Java 17.",
+        "Security scans should be run before every major deployment.",
+        "The change management ticket ID is CHG-2024-DEV-001.",
+        "Customer impact during deployment must be minimized."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

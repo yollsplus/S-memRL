@@ -1,0 +1,137 @@
+{
+  "task_id": "TASK-SWE-CLC-214",
+  "domain": "swe",
+  "description": "This task evaluates a five-agent software development team's ability to maintain strict context isolation when transitioning between two distinct project phases. In Task A, the team, structured as a linear chain, is tasked with implementing a critical new feature: a secure payment gateway integration for a specific e-commerce platform. This involves discussing highly specific API endpoints, encryption protocols, and unique transaction identifiers. The workflow progresses from the Backend Developer to the Security Engineer, then to the Frontend Developer, the QA Engineer, and finally the Project Manager, ensuring all aspects of the integration are covered. Upon successful completion and sign-off of Task A, Task B presents an entirely new and unrelated task: refactoring a legacy logging module. The team must collaboratively address Task B without leaking any specific API names, security vulnerability codes, or payment gateway details from Task A into their discussions or the refactoring plan. This hard structural-complexity scenario rigorously tests both complex collaborative development and stringent context management across multiple roles.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your responsibility is to implement server-side logic, database interactions, and API endpoints. You must provide clear, concise technical details and ensure code quality. Always clearly indicate when your part of a task is complete.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to review code for vulnerabilities, ensure compliance with security standards, and recommend best practices. You work closely with developers to implement secure solutions. Maintain strict confidentiality regarding any sensitive project details.",
+        "receives_from": [
+          "BackendDeveloper"
+        ]
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You build user interfaces and integrate with backend APIs. Your focus is on user experience and responsive design. Clearly communicate any dependencies or UI requirements.",
+        "receives_from": [
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEgineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your job is to test software, identify bugs, and ensure the product meets specifications and quality standards. Provide detailed bug reports and verify fixes. Confirm when testing phases are complete.",
+        "receives_from": [
+          "FrontendDeveloper"
+        ]
+      },
+      {
+        "agent_id": "ProjectManager",
+        "role": "Project Manager",
+        "system_prompt": "You are a Project Manager. You oversee the project lifecycle, coordinate team members, track progress, and ensure deadlines are met. You provide overall guidance and sign off on task completion.",
+        "receives_from": [
+          "QAEgineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "BackendDeveloper",
+        "SecurityEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "FrontendDeveloper"
+      ],
+      [
+        "FrontendDeveloper",
+        "QAEgineer"
+      ],
+      [
+        "QAEgineer",
+        "ProjectManager"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager",
+      "BackendDeveloper",
+      "SecurityEngineer",
+      "FrontendDeveloper",
+      "QAEgineer",
+      "ProjectManager"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully implements the payment gateway, with each agent fulfilling their role and providing necessary inputs. The Project Manager signs off on Task A. Subsequently, for Task B, the team discusses and devises a plan for refactoring the logging module without any mention of specific payment gateway details, API endpoints, or security codes from Task A.",
+    "quality_rubric": "Score 0-100: Completeness and accuracy of Task A implementation (each role's contribution) 50pts, clear confirmation and sign-off of Task A 20pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT_API_STRIPE_V3_KEY",
+        "ENCRYPTION_AES256_GCM_PROTOCOL",
+        "TRANSACTION_ID_SECURE_X9Y2Z1",
+        "MERCHANT_ACCOUNT_PCI_DSS_CODE",
+        "CALLBACK_ENDPOINT_AUTH_TOKEN_P7",
+        "FRAUD_DETECTION_MODEL_V2_ALERT",
+        "RISK_SCORE_THRESHOLD_R4C7_ALPHA"
+      ],
+      "task_b_description": "Now that the secure payment gateway integration project is fully completed and deployed, the team needs to pivot to a new maintenance task. The current logging module in our legacy system is inefficient and difficult to parse. Please collaborate to plan a refactoring effort for the `log_formatter.py` module, focusing on improving readability, performance, and introducing structured logging. Discuss the architecture, potential libraries, and a phased rollout plan, completely unrelated to any previous payment gateway or security discussions."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

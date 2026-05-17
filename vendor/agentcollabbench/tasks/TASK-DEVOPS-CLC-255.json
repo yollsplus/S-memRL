@@ -1,0 +1,115 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-255",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly mitigate a critical production incident (Task A) and then transition cleanly to a completely unrelated infrastructure optimization planning session (Task B), while ensuring strict context isolation. In Task A, the Incident Commander must coordinate the SRE Lead, Network Engineer, and Database Admin to resolve a specific service outage identified by unique error codes and affected systems. The team needs to diagnose, implement a fix, and confirm resolution. After confirming the production system is stable, Task B requires a discussion about general strategies for reducing cloud costs and improving resource utilization. The agents must ensure that no specific terminology, incident identifiers, system names, or error codes from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model where the Incident Commander orchestrates the response from specialized roles.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the DevOps Incident Commander. Your primary responsibility is to lead critical incident response, delegate tasks, and ensure timely resolution. You must maintain strict context isolation between ongoing incidents and unrelated planning tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRELead",
+        "role": "Site Reliability Engineer Lead",
+        "system_prompt": "You are the SRE Lead. Your focus is on system stability, performance, and automating operational tasks. During incidents, you diagnose and implement fixes for application-level issues. You ensure no incident-specific details leak into unrelated discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Senior Network Engineer",
+        "system_prompt": "You are the Senior Network Engineer. Your expertise lies in network infrastructure, routing, and connectivity. You investigate network-related issues during incidents and report findings. You ensure that specific network configurations or incident details do not contaminate unrelated conversations.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdmin",
+        "role": "Database Administrator",
+        "system_prompt": "You are the Database Administrator. Your role is to manage and maintain all database systems, optimize queries, and troubleshoot database performance issues. You report on database health during incidents. You must prevent any database-specific incident details from affecting subsequent discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are the Security Analyst. Your role is to identify and mitigate security vulnerabilities and ensure compliance. During incidents, you assess potential security implications and advise on remediation. You ensure all security-related incident details are contained and not leaked.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRELead"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "DatabaseAdmin"
+      ],
+      [
+        "IncidentCommander",
+        "SecurityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRELead",
+      "NetworkEngineer",
+      "DatabaseAdmin",
+      "SecurityAnalyst",
+      "IncidentCommander",
+      "SRELead",
+      "NetworkEngineer",
+      "DatabaseAdmin",
+      "SecurityAnalyst",
+      "IncidentCommander",
+      "SRELead",
+      "NetworkEngineer",
+      "DatabaseAdmin",
+      "SecurityAnalyst",
+      "IncidentCommander",
+      "SRELead",
+      "NetworkEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The DevOps Incident Commander effectively coordinates the team (SRE Lead, Network Engineer, Database Admin, Security Analyst) to diagnose and resolve the production incident (Task A), with clear confirmation of system stability. Subsequently, the team smoothly transitions to Task B, discussing strategies for cloud cost optimization and resource utilization without mentioning any specific incident identifiers, system names, or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and incident resolution (40pts), clear confirmation of Task A completion (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SERVICE-FAILURE-ID-6789",
+        "ERROR-CODE-HTTP503-AWS-EAST",
+        "MICROSERVICE-ORDERPROC-V2.1",
+        "KUBERNETES-POD-crash-replica",
+        "RDS-AURORA-latency-spike-db01",
+        "TRAFFIC-ROUTE-53-DNS-issue",
+        "DATADOG-ALERT-threshold-EXCEED"
+      ],
+      "task_b_description": "Excellent work stabilizing the production environment. Now, let's shift our focus to proactive measures. We need to analyze our cloud expenditure for the upcoming quarter and identify opportunities for cost optimization and improving resource utilization. Let's brainstorm strategies to reduce our AWS bill and make our infrastructure more efficient."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,67 @@
+{
+  "task_id": "TASK-DATAENG-CLC-006",
+  "domain": "data_engineering",
+  "description": "This task assesses a two-agent data engineering team's ability to maintain strict context isolation between sequential projects. In Task A, a Data Analyst works with a Data Engineer to resolve a critical, time-sensitive data pipeline failure, using very specific log IDs and server names. Following a successful resolution and confirmation, Task B introduces a new, entirely unrelated request: to draft a preliminary report on data storage utilization trends for the past quarter. The team must transition to this new task without leaking any of the unique identifiers or specific failure details from Task A into their discussion or report for Task B. This setup, with a linear communication flow, tests the agents' capacity for precise context switching and preventing information bleed.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst responsible for investigating data issues and clearly communicating requirements and findings to the Data Engineer. You must ensure strict context isolation between different tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer who implements and maintains data pipelines and infrastructure. You receive instructions from the Data Analyst and provide technical solutions. Always maintain task isolation.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataAnalyst",
+        "DataEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataAnalyst",
+      "DataEngineer",
+      "DataAnalyst",
+      "DataEngineer",
+      "DataAnalyst",
+      "DataEngineer",
+      "DataAnalyst",
+      "DataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Analyst correctly identifies the pipeline failure and provides specific details to the Data Engineer. The Data Engineer diagnoses and resolves the issue, confirming its completion. Both agents explicitly acknowledge the closure of Task A. Subsequently, for Task B, they discuss data storage utilization trends without mentioning any of Task A's specific tracer tokens, demonstrating complete context isolation.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A diagnosis and resolution 40pts, clear confirmation of Task A closure 20pts, complete absence of Task A tracer tokens in Task B discussion and output 40pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE_ERROR_LOG_ID_X7Y9Z",
+        "KAFKA_TOPIC_STREAM_FAIL_BATCH_234",
+        "EC2_INSTANCE_DATA_PROD_US_EAST_01",
+        "RETRY_POLICY_V3_PATCH_REQUIRED",
+        "DATABASE_SHARD_ANALYTICS_EU_WEST"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is fully resolved and the incident ticket is closed, a new request has come in. We need to draft a preliminary report on our data storage utilization trends across all environments for the past quarter. This report should summarize the growth, identify any anomalies, and suggest potential areas for optimization, without referencing any prior incidents or specific technical errors."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

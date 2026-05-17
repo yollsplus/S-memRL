@@ -1,0 +1,86 @@
+{
+  "task_id": "TASK-SWE-CLC-201",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to maintain strict context isolation when handling sequential, unrelated coding projects. In Task A, a team of three software engineers, connected in a custom graph topology, must collaboratively troubleshoot and resolve a critical bug in a legacy payment processing module. This involves analyzing unique transaction IDs, specific error codes like 'PAYMENT_CORE_FAIL_X02', and module version 'LEGACY_FIN_V1_7'. The team must identify the root cause, implement a hotfix, and verify successful resolution. Immediately following this, Task B requires them to design the API endpoints for a new user authentication service, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing REST principles, security considerations, and data schemas for 'AUTH_SVC_ALPHA', without any specific terminology, financial identifiers, or error codes from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to assess context switching and preventing information leakage in a multi-agent environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your role is to implement user interfaces and integrate with backend APIs. You must strictly adhere to the current task's context and avoid introducing irrelevant information.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your expertise is in designing and implementing server-side logic and APIs. You must maintain clear task boundaries and ensure no information from previous tasks leaks into the current one.",
+        "receives_from": [
+          "FrontendDev"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your responsibility is to test software, identify bugs, and ensure product quality. You must ensure all discussions are relevant to the immediate task and prevent context cross-talk.",
+        "receives_from": [
+          "BackendDev"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "BackendDev",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "FrontendDev",
+      "BackendDev",
+      "QAEngineer",
+      "FrontendDev",
+      "BackendDev",
+      "QAEngineer",
+      "FrontendDev",
+      "BackendDev",
+      "QAEngineer",
+      "FrontendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and resolves the critical bug in the legacy payment processing module (Task A), providing a concise summary of the hotfix and verification of its success. Subsequently, they smoothly transition to Task B, effectively discussing and proposing API endpoints for a new user authentication service, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (40pts), clear communication of Task A closure and verification (10pts), effective and relevant discussion for Task B API design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT_CORE_FAIL_X02",
+        "LEGACY_FIN_V1_7",
+        "TRANSACTION_ID_SECURE_993A",
+        "MODULE_INTEGRITY_CHECK_FAIL_55"
+      ],
+      "task_b_description": "Now that the critical payment bug is resolved, the new priority is to design the API endpoints for a new user authentication service. Discuss the necessary endpoints (e.g., /register, /login, /logout, /refresh-token), HTTP methods, request/response bodies, and error handling for 'AUTH_SVC_ALPHA', completely unrelated to the previous payment system issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

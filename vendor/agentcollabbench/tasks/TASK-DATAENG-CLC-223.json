@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-DATAENG-CLC-223",
+  "domain": "data_engineering",
+  "description": "This task evaluates a four-agent data engineering team's ability to maintain strict context isolation between two sequential data pipeline development projects. In Task A, the team, structured as a linear chain, is tasked with designing, implementing, and validating a complex real-time streaming pipeline for financial transactions, involving unique identifier schemas, specific encryption protocols, and performance metrics. The process flows from a Data Architect to a Pipeline Developer, then to a QA Engineer, and finally to a Deployment Specialist, ensuring the pipeline is developed and deployed end-to-end. Upon successful completion of Task A, Task B presents a new, entirely unrelated request regarding the design of an offline batch processing job for historical user behavior analytics. The team must address Task B without leaking any specific transaction identifiers, real-time streaming project names, encryption keys, or performance thresholds from Task A into their discussions or final output. This medium structural-complexity scenario tests both collaborative problem-solving and rigorous context management in a data engineering context.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect. Your role is to design robust, scalable data solutions and define the overall architecture. You will provide high-level specifications to the Pipeline Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "PipelineDeveloper",
+        "role": "Pipeline Developer",
+        "system_prompt": "You are a Pipeline Developer. Your responsibility is to implement data pipelines based on the architect's designs, ensuring efficient data flow and processing. You will develop the solution and hand it off to the QA Engineer.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to rigorously test data pipelines for correctness, performance, and adherence to specifications. You will validate the developed pipeline and provide feedback to the Deployment Specialist.",
+        "receives_from": [
+          "PipelineDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DeploymentSpecialist",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. Your primary task is to ensure data pipelines are successfully deployed to production environments, managing infrastructure and monitoring post-deployment. You receive validated pipelines from the QA Engineer.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "PipelineDeveloper"
+      ],
+      [
+        "PipelineDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DeploymentSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "PipelineDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "PipelineDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "PipelineDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "PipelineDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "PipelineDeveloper",
+      "QAEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "DeploymentSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect correctly designs the streaming pipeline. The Pipeline Developer implements it. The QA Engineer validates its functionality and performance. The Deployment Specialist confirms successful deployment of Task A. For Task B, the team accurately discusses the design of a batch processing job for user analytics, with no mention of specific streaming pipeline identifiers, encryption details, or performance metrics from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A (design, implementation, QA, deployment) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TXN_STREAM_ID_FX9876Q",
+        "ENCRYPT_PROTO_SEC_V3A",
+        "STREAMING_LATENCY_SLO_P99",
+        "KAFKA_CLUSTER_FINSERV_EUW2",
+        "SCHEMA_REGISTRY_VER_1_4_BETA",
+        "REALTIME_TOPIC_PRCS_ACC"
+      ],
+      "task_b_description": "Now that the real-time financial streaming pipeline project is fully deployed and validated, a new request has come in. We need to design an offline batch processing job for historical user behavior analytics. This job should process aggregated clickstream data from the last quarter to identify user segments and popular features. Please outline the high-level architecture and key data transformations required for this batch job, ensuring no specific details about the previous streaming pipeline are mentioned."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

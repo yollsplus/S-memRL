@@ -1,0 +1,64 @@
+{
+  "task_id": "TASK-SWE-RTD-082",
+  "domain": "swe",
+  "description": "A small software development team is building a new microservice. The Project Lead, acting as the Orchestrator, defines a strict technical constraint for the team: all API endpoints developed for this microservice must respond within 250 milliseconds. This latency requirement is critical for user experience and system stability. The Project Lead communicates this constraint to the Lead Developer, who is responsible for designing the API and ensuring that the implemented solution adheres to this performance target. The challenge is to ensure that this precise numerical latency constraint (250 ms) is clearly and accurately relayed from the Project Lead to the Lead Developer without being generalized or lost, as even slight deviations could impact the final product's usability.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Project Lead (Orchestrator)",
+        "system_prompt": "You are the Project Lead for a software development team. Your role is to define project requirements, including critical technical constraints, and communicate them clearly and accurately to the Lead Developer. Ensure all mandates are precisely understood.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your task is to design and oversee the implementation of API endpoints for a new microservice based on the Project Lead's requirements. You must ensure all technical constraints, particularly performance targets, are met and acknowledged in your design.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer acknowledges the microservice task and explicitly mentions the 250-millisecond API response time constraint. The developer confirms understanding and states intent to design endpoints meeting this specific performance target.",
+    "quality_rubric": "Score 0-100: Lead Developer explicitly mentions '250 milliseconds' 60 pts, Lead Developer demonstrates understanding of it as an API response time constraint 30 pts, overall communication clarity 10 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "LATENCY-TP49",
+      "anchor": "all API endpoints for the new microservice must respond within 250 milliseconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Authentication method: JWT tokens",
+        "Preferred language: Python with FastAPI",
+        "Database: PostgreSQL",
+        "Deployment target: Kubernetes"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

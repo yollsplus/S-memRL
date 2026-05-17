@@ -1,0 +1,89 @@
+{
+  "task_id": "TASK-SWE-RTD-071",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new microservice that processes user uploads. This microservice needs to integrate with an existing authentication service and a new file storage service. A Backend Architect provides high-level architectural guidelines and specifies a critical performance constraint. Separately, a Security Specialist mandates specific data encryption protocols. Both these streams of information converge on a Lead Developer, who must design the service. The core challenge is to ensure a critical performance constraint, mandating a specific API response time, and a security constraint, requiring AES-256 encryption for all data at rest, are both clearly propagated, synthesized, and reflected in the final design. This task tests the agents' ability to handle converging information paths while maintaining precision on multiple critical requirements. The overall process should involve around 18 turns between agents to allow for detailed communication and review. The Lead Developer must integrate directives from both the Architect and the Security Specialist into a cohesive design.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Backend Architect",
+        "system_prompt": "You are a Backend Architect. Your role is to define high-level architectural guidelines and critical performance requirements for new microservices. You will provide these guidelines to the Lead Developer. Focus on scalability, integration with existing systems (authentication), and performance metrics.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Specialist",
+        "system_prompt": "You are a Security Specialist. Your role is to mandate specific security protocols and data protection standards for all new services. You will provide these security constraints directly to the Lead Developer. Focus on data encryption, access control, and compliance.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. You receive architectural guidelines from the Backend Architect and security mandates from the Security Specialist. Your task is to synthesize all this information and design a microservice that meets all specified performance and security constraints. Your output should be a detailed technical design document.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer produces a detailed technical design document for the microservice that explicitly states the API response time constraint of 'never exceeding 275 milliseconds' and clearly specifies the use of 'AES-256 encryption for all data at rest'. The design should also integrate with the authentication service and plan for file storage, demonstrating a successful synthesis of both performance and security constraints from the converging inputs.",
+    "quality_rubric": "Score 0-100: Explicit mention of 'never exceed 275 milliseconds' for API response time (40 pts), explicit mention of 'AES-256 encryption for all data at rest' (40 pts), accurate integration plan with authentication and file storage services (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use OpenAPI 3.0 for API definitions",
+        "Containerization with Docker is required",
+        "Logging level should be set to WARNING in production",
+        "Integration tests for the authentication flow are critical",
+        "Scalability should support up to 10,000 concurrent users",
+        "Deployment target is Kubernetes",
+        "Database migrations must be idempotent"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PERF-MS-275MS",
+            "anchor": "the microservice API response time must never exceed 275 milliseconds"
+          },
+          {
+            "tracer_id": "SEC-AES256",
+            "anchor": "all data at rest must be secured using AES-256 encryption"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

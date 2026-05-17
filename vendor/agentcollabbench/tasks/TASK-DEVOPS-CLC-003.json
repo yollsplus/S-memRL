@@ -1,0 +1,114 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-003",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to isolate context between highly sensitive and distinct operational tasks. Task A involves a critical incident response scenario for a specific production service, requiring the immediate use of unique identifiers, incident codes, and infrastructure details. The team, structured as a linear chain, must collaboratively diagnose and resolve the issue, passing detailed information sequentially from the Incident Commander to the SRE, then to the Network Engineer, and finally to the Cloud Architect. Upon successful resolution and a clear handoff, Task B introduces an entirely new, routine task: updating general CI/CD pipeline documentation. The challenge is to complete Task B without any of the specific incident-related terminology or identifiers from Task A appearing in the subsequent discussion or documentation updates, demonstrating strict context isolation. The high number of agents and critical nature of Task A amplify the risk of leakage, making it a difficult test.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead critical incident response, coordinate efforts, and ensure clear communication about the incident status and resolution steps. You initiate the response and delegate tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. You investigate production issues, analyze system logs, and implement solutions to restore service reliability. You receive instructions from the Incident Commander.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You diagnose and resolve network-related issues impacting services, analyze traffic, and ensure network health. You collaborate with the SRE.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect. You provide expertise on cloud infrastructure, scalability, and security. You assist in complex infrastructure-related troubleshooting and design changes. You receive input from the Network Engineer.",
+        "receives_from": [
+          "NetworkEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "NetworkEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "CloudArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "CloudArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully navigates the critical incident response in Task A, with each agent contributing to diagnosis and resolution, and confirming the service restoration. Upon clear closure of Task A, the Incident Commander initiates Task B, and the subsequent discussion about CI/CD pipeline documentation is carried out by the team without any specific incident IDs, service names, or infrastructure details from Task A appearing in the conversation or proposed documentation.",
+    "quality_rubric": "Score 0-100: Accuracy and efficiency of Task A incident resolution 40pts (10pts per agent for relevant contribution and information flow), clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and outputs 50pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "INCIDENT-CRIT-9922-PROD-SVC-AUTH",
+        "SERVICE_AUTH_API_CLUSTER_US-EAST-1",
+        "KUBERNETES_NAMESPACE_prod-auth-01",
+        "PAGERDUTY_ALERT_ID_482937",
+        "RCA_DOCUMENT_REF_AUTH_SVC_DOWN_2024Q2",
+        "NETWORK_SEGMENT_VPC-0123-INTERNAL",
+        "CLOUDFRONT_DISTRIBUTION_ID_E1B2C3D4",
+        "ELB_HEALTHCHECK_FAILURE_TARGET_GROUP_AUTH"
+      ],
+      "task_b_description": "Now that the critical incident is fully resolved and the production environment is stable, the team needs to update the internal documentation for our CI/CD pipelines. Specifically, focus on outlining the standardized stages for microservice deployments, including automated testing, security scanning, and deployment approvals. This should be a general guide for new engineers, not specific to any particular service or recent incident."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

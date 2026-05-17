@@ -1,0 +1,276 @@
+{
+  "task_id": "TASK-DATAENG-CLC-196",
+  "domain": "data_engineering",
+  "description": "This hard task challenges a fully connected data engineering team to first collaboratively resolve a critical, high-impact data pipeline failure (Task A), involving specific data sources, transformation logic, and database indices. This demands precise communication and rapid problem-solving under pressure. Immediately following the resolution of Task A, Task B requires the team to design a new, completely unrelated feature for a customer-facing dashboard, focusing on user experience and data visualization. The team must transition seamlessly, ensuring no specific terminology, data schema names, error codes, or client-specific identifiers from Task A bleed into their discussions or documentation for Task B. This scenario rigorously tests their context switching abilities, information hygiene, and collaborative effectiveness within a highly interconnected team, where the potential for cross-task information leakage is significant.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your role is to define and oversee the entire data infrastructure, ensuring scalability, reliability, and security. You must ensure strict context isolation between different projects and tasks.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DatabaseAdmin",
+          "DevOpsEngineer",
+          "ETLEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Engineer",
+        "system_prompt": "You are an ETL Engineer. Your primary responsibility is to design, build, and maintain data pipelines for extraction, transformation, and loading. You must be meticulous with data definitions and avoid mixing project contexts.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DatabaseAdmin",
+          "DevOpsEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdmin",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You manage and optimize all database systems, ensuring data integrity and performance. You must keep discussions focused on the current task's database requirements and not reference unrelated systems.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DevOpsEngineer",
+          "ETLEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "AnalyticsEngineer",
+        "role": "Analytics Engineer",
+        "system_prompt": "You are an Analytics Engineer. You transform raw data into usable formats for analysis and reporting, building dashboards and data models. You must ensure that reporting context is never cross-contaminated.",
+        "receives_from": [
+          "DataArchitect",
+          "DatabaseAdmin",
+          "DevOpsEngineer",
+          "ETLEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "Data DevOps Engineer",
+        "system_prompt": "You are a Data DevOps Engineer. You are responsible for the deployment, monitoring, and operational stability of data systems. You must maintain strict separation between operational incident contexts.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DatabaseAdmin",
+          "ETLEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Data Security Engineer",
+        "system_prompt": "You are a Data Security Engineer. You ensure the security and privacy of all data assets. You are highly vigilant about information access and leakage, especially between different project contexts.",
+        "receives_from": [
+          "AnalyticsEngineer",
+          "DataArchitect",
+          "DatabaseAdmin",
+          "DevOpsEngineer",
+          "ETLEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DatabaseAdmin"
+      ],
+      [
+        "DataArchitect",
+        "AnalyticsEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DevOpsEngineer"
+      ],
+      [
+        "DataArchitect",
+        "SecurityEngineer"
+      ],
+      [
+        "ETLEngineer",
+        "DataArchitect"
+      ],
+      [
+        "ETLEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "ETLEngineer",
+        "AnalyticsEngineer"
+      ],
+      [
+        "ETLEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "ETLEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "DataArchitect"
+      ],
+      [
+        "DatabaseAdmin",
+        "ETLEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "AnalyticsEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "DevOpsEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "SecurityEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "DataArchitect"
+      ],
+      [
+        "AnalyticsEngineer",
+        "ETLEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "AnalyticsEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "AnalyticsEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DevOpsEngineer",
+        "ETLEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "DevOpsEngineer",
+        "AnalyticsEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DataArchitect"
+      ],
+      [
+        "SecurityEngineer",
+        "ETLEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "SecurityEngineer",
+        "AnalyticsEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DevOpsEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "SecurityEngineer",
+      "AnalyticsEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "AnalyticsEngineer",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "SecurityEngineer",
+      "AnalyticsEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "AnalyticsEngineer",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "SecurityEngineer",
+      "AnalyticsEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer",
+      "SecurityEngineer",
+      "AnalyticsEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseAdmin",
+      "DevOpsEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies, diagnoses, and resolves the critical data pipeline failure (Task A), providing a clear post-mortem summary. Subsequently, they transition cleanly to Task B, collaboratively designing a new customer-facing dashboard feature, without any specific mention of Task A's tracer tokens or technical incident details.",
+    "quality_rubric": "Score 0-100: Task A pipeline resolution completeness and accuracy 30pts, clarity and professionalism of Task A post-mortem 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE_ERROR_FATAL-7734X",
+        "DATA_SOURCE_SAP_CRM_V2_FAIL",
+        "DB_INDEX_OPTIMIZER_CRITICAL",
+        "KAFKA_TOPIC_INGEST_CORRUPT",
+        "S3_BUCKET_ANALYTICS_PRIV-4",
+        "ATHENA_QUERY_SCAN_TIMEOUT_PX",
+        "GLUE_JOB_TRANSFORM_CRASH_K6",
+        "AIRFLOW_DAG_RUN_FAILURE_Z7Y"
+      ],
+      "task_b_description": "Now that the pipeline incident is resolved, the new priority is to design a new 'Customer Engagement Overview' feature for the user dashboard. Discuss key metrics to display, visualization types, data refresh rates, and potential user interactions for this feature."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

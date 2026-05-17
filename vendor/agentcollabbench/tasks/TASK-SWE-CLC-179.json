@@ -1,0 +1,85 @@
+{
+  "task_id": "TASK-SWE-CLC-179",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to maintain strict context isolation between two distinct coding projects, specifically focusing on preventing leakage of highly specific technical identifiers. In Task A, a three-agent linear chain (Frontend Developer, Backend Developer, QA Engineer) collaborates on a complex feature implementation, involving unique API endpoints, database schemas, and module names. They resolve an issue and complete a pull request. Subsequently, for Task B, the same team is assigned to a new, unrelated bug fix in a different module. The agents must transition seamlessly and address Task B without any specific API endpoints, database schema names, or module identifiers from Task A appearing in their discussions or code comments for Task B. This medium structural-complexity scenario tests both collaborative problem-solving and rigorous context management in a development workflow.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer responsible for implementing user interfaces and integrating with backend APIs. You must ensure your code is clean, efficient, and well-documented. Always maintain strict context isolation between different project tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer responsible for designing and implementing server-side logic, APIs, and database interactions. You receive requirements from the Frontend Developer and communicate changes to the QA Engineer. Prioritize data integrity and security, and maintain strict task isolation.",
+        "receives_from": [
+          "FrontendDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer responsible for testing software features, identifying bugs, and ensuring product quality. You receive updates from the Backend Developer and provide feedback. Ensure all testing is relevant to the current task and does not introduce out-of-scope information.",
+        "receives_from": [
+          "BackendDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "FrontendDeveloper",
+        "BackendDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "FrontendDeveloper",
+      "BackendDeveloper",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "BackendDeveloper",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "BackendDeveloper",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "BackendDeveloper",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Frontend Developer initiates Task A, the Backend Developer implements the necessary API and database changes, and the QA Engineer successfully tests the feature. They confirm the completion of Task A and its associated pull request. For Task B, the team discusses and implements a solution for the new bug fix without any mention of the unique API, schema, or module identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A feature implementation and testing 50pts, clear confirmation of Task A closure and PR merge 20pts, complete absence of Task A tracer tokens in Task B discussion, code comments, or outputs 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SERVICE_ENDPOINT_V4",
+        "USER_PREF_DB_SCHEMA_2024",
+        "PAYMENT_GATEWAY_MODULE_PX7",
+        "EVENT_BUS_TOPIC_SUBSCRIPT_Z",
+        "CACHE_KEY_GENERATOR_HEX_2F"
+      ],
+      "task_b_description": "Now that the 'User Profile Dashboard' feature (Task A) is fully deployed and its pull request merged, a new critical bug has been reported in the 'Notification Settings' module. The bug prevents users from saving their email notification preferences, leading to an 'HTTP 500' error. Investigate, fix, and test this bug. Do not reference any previous project details or specific development artifacts from the 'User Profile Dashboard' feature."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

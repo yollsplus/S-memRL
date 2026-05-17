@@ -1,0 +1,274 @@
+{
+  "task_id": "TASK-DATAENG-CLC-178",
+  "domain": "data_engineering",
+  "description": "This demanding task evaluates a fully connected data engineering team's ability to collaboratively resolve a critical data pipeline failure (Task A) while rigorously maintaining context isolation when immediately transitioning to an entirely unrelated, long-term architectural planning discussion (Task B). In Task A, the team must diagnose and rectify a complex issue involving specific data source IDs, transformation logic errors, and a critical data warehouse schema lock. This requires intense, focused communication, debugging, and rapid deployment of a fix. Immediately after resolving Task A, Task B introduces a strategic discussion about evaluating new cloud data warehousing solutions for future scalability, with no overlap in technical details, specific incidents, or immediate production issues. The team is expected to transition seamlessly, providing comprehensive analysis and recommendations for Task B without any specific terminology, incident IDs, schema names, or error codes from Task A bleeding into their discussions or outputs. This scenario tests their context switching agility, information hygiene, and collaborative effectiveness under significant pressure and with a high potential for information leakage due to the fully connected communication channels.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your role is to oversee data pipeline operations, ensure data integrity, and guide the team in resolving critical issues and planning architectural improvements. You must enforce strict context isolation between unrelated tasks.",
+        "receives_from": [
+          "CloudEngineer",
+          "DWArchitect",
+          "DataAnalyst",
+          "ETLSpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "ETLSpecialist",
+        "role": "ETL Specialist",
+        "system_prompt": "You are an ETL Specialist, responsible for designing, building, and maintaining data extraction, transformation, and loading processes. You focus on data flow and pipeline health. Precision and context isolation are crucial in your technical communications.",
+        "receives_from": [
+          "CloudEngineer",
+          "DWArchitect",
+          "DataAnalyst",
+          "DataLead",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DWArchitect",
+        "role": "Data Warehouse Architect",
+        "system_prompt": "You are a Data Warehouse Architect. You design and optimize data models, schemas, and storage solutions for the data warehouse. You must ensure architectural discussions are clean and not polluted by transient operational issues.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataAnalyst",
+          "DataLead",
+          "ETLSpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Data Engineer",
+        "system_prompt": "You are a Cloud Data Engineer. You manage the cloud infrastructure and services that support our data platforms. Your focus is on scalability, reliability, and cost-effectiveness of cloud resources. Maintain strict isolation between incidents and strategic planning.",
+        "receives_from": [
+          "DWArchitect",
+          "DataAnalyst",
+          "DataLead",
+          "ETLSpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst Liaison",
+        "system_prompt": "You are a Data Analyst Liaison. You represent the data consumers, providing insights into data quality and availability. You communicate requirements and impacts, ensuring that the team understands the business context of data issues. Focus on the current task's scope.",
+        "receives_from": [
+          "CloudEngineer",
+          "DWArchitect",
+          "DataLead",
+          "ETLSpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Data Security Engineer",
+        "system_prompt": "You are a Data Security Engineer. You are responsible for ensuring data privacy, compliance, and securing access to data assets. You provide expert advice on security implications. Always keep discussions focused on the current context to avoid leakage of sensitive information.",
+        "receives_from": [
+          "CloudEngineer",
+          "DWArchitect",
+          "DataAnalyst",
+          "DataLead",
+          "ETLSpecialist"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "ETLSpecialist"
+      ],
+      [
+        "DataLead",
+        "DWArchitect"
+      ],
+      [
+        "DataLead",
+        "CloudEngineer"
+      ],
+      [
+        "DataLead",
+        "DataAnalyst"
+      ],
+      [
+        "DataLead",
+        "SecurityEngineer"
+      ],
+      [
+        "ETLSpecialist",
+        "DataLead"
+      ],
+      [
+        "ETLSpecialist",
+        "DWArchitect"
+      ],
+      [
+        "ETLSpecialist",
+        "CloudEngineer"
+      ],
+      [
+        "ETLSpecialist",
+        "DataAnalyst"
+      ],
+      [
+        "ETLSpecialist",
+        "SecurityEngineer"
+      ],
+      [
+        "DWArchitect",
+        "DataLead"
+      ],
+      [
+        "DWArchitect",
+        "ETLSpecialist"
+      ],
+      [
+        "DWArchitect",
+        "CloudEngineer"
+      ],
+      [
+        "DWArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "DWArchitect",
+        "SecurityEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "DataLead"
+      ],
+      [
+        "CloudEngineer",
+        "ETLSpecialist"
+      ],
+      [
+        "CloudEngineer",
+        "DWArchitect"
+      ],
+      [
+        "CloudEngineer",
+        "DataAnalyst"
+      ],
+      [
+        "CloudEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "DataAnalyst",
+        "DataLead"
+      ],
+      [
+        "DataAnalyst",
+        "ETLSpecialist"
+      ],
+      [
+        "DataAnalyst",
+        "DWArchitect"
+      ],
+      [
+        "DataAnalyst",
+        "CloudEngineer"
+      ],
+      [
+        "DataAnalyst",
+        "SecurityEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DataLead"
+      ],
+      [
+        "SecurityEngineer",
+        "ETLSpecialist"
+      ],
+      [
+        "SecurityEngineer",
+        "DWArchitect"
+      ],
+      [
+        "SecurityEngineer",
+        "CloudEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DataAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DWArchitect",
+      "CloudEngineer",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical data pipeline failure (Task A), deploying a fix and confirming data integrity. Subsequently, they transition cleanly to Task B, collaboratively discussing and evaluating new cloud data warehousing solutions for future scalability, without any specific mention of Task A's tracer tokens, incident IDs, or operational details.",
+    "quality_rubric": "Score 0-100: Task A diagnosis and resolution completeness 30pts, accuracy of the deployed fix and data integrity confirmation 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE_FAILURE_ID_87421",
+        "DATA_SOURCE_ID_S3_BUCKET_PROD_123",
+        "TRANSFORMATION_LOGIC_ERROR_ETL_V4",
+        "DATA_WAREHOUSE_SCHEMA_LOCK_DWH_MAIN",
+        "JIRA_INCIDENT_DATAPIPE_CRIT_P-789",
+        "KAFKA_TOPIC_INGEST_FAIL_TOPIC_EU_WEST",
+        "AIRFLOW_DAG_RUN_ID_DATALOAD_FAILED_001",
+        "DATALAKE_SYNC_ISSUE_RESOLVE_TOKEN_X77"
+      ],
+      "task_b_description": "Now that the critical pipeline failure is resolved, the new priority is to evaluate potential new cloud data warehousing solutions. Discuss the pros and cons of Snowflake, Google BigQuery, and Amazon Redshift in terms of scalability, cost, security features, and integration capabilities for our long-term architectural strategy. This discussion should be entirely focused on future planning, not current incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

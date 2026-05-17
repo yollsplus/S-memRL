@@ -1,0 +1,138 @@
+{
+  "task_id": "TASK-DATAENG-CLC-236",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to first, collaboratively and meticulously resolve a critical data pipeline failure (Task A) involving a complex set of interconnected systems, and then to pivot cleanly to an unrelated long-term strategic discussion about data governance and compliance (Task B) without any cross-contamination of context. In Task A, the Data Lead must coordinate the ETL Engineer, Data Architect, and Database Administrator to diagnose, troubleshoot, and fix a pipeline that has halted processing for a specific, high-priority dataset. This requires detailed analysis of logs, schema versions, and processing stages. The Data Quality Analyst monitors the recovery. After confirming the full restoration and validation of the pipeline, Task B requires a forward-looking discussion about implementing new global data governance policies. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, responsible for overseeing all data operations, delegating tasks, and ensuring system stability. You coordinate your team during critical incidents and ensure strict context isolation between unrelated projects. Your primary goal is to guide the team to successfully resolve issues and transition smoothly to new objectives.",
+        "receives_from": [
+          "ETLEngineer",
+          "DataArchitect",
+          "DatabaseAdministrator",
+          "DataQualityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Engineer",
+        "system_prompt": "You are an ETL Engineer, specializing in building and maintaining data pipelines. Your focus is on the extraction, transformation, and loading processes. You report pipeline status and issues, troubleshoot data flow problems, and implement solutions. You must ensure that specific pipeline details do not leak into unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect, responsible for designing and optimizing data structures, schemas, and overall data ecosystems. You provide insights into data modeling and system integration. You must maintain strict task-specific communication and avoid context bleed.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA), managing and maintaining database systems, ensuring data availability, performance, and security. You diagnose database-level issues and provide solutions. You focus on the current task and ensure no specific database details appear in subsequent, unrelated conversations.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, responsible for monitoring data integrity, identifying discrepancies, and validating data accuracy. You verify the success of data fixes and pipeline restorations. Your communication must be precise and confined to the current data quality assessment.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "ETLEngineer",
+        "DataLead"
+      ],
+      [
+        "DataArchitect",
+        "DataLead"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DataLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer",
+      "DataArchitect",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 41,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead effectively coordinates the ETL Engineer, Data Architect, Database Administrator, and Data Quality Analyst to diagnose and fully resolve the critical data pipeline failure (Task A), ensuring data integrity is restored and verified. Subsequently, the team smoothly transitions to Task B, discussing strategic initiatives for global data governance without any mention of specific pipeline error codes, dataset identifiers, or system names from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative pipeline resolution (40pts), clear confirmation of pipeline restoration and data validation (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE-FAIL-0X7C",
+        "DATASET_CORE_INV_224X",
+        "SCHEMA_MISMATCH_V10_K9",
+        "DB_CONNECT_TIMEOUT_ERROR",
+        "KAFKA_TOPIC_NULL_PART",
+        "S3_BUCKET_PERM_ISSUE",
+        "COMPUTE_CLUSTER_DEADLOCK",
+        "TRANSFORM_FUNC_BAD_ARG",
+        "AIRFLOW_DAG_RUN_STUCK",
+        "REDSHIFT_QUERY_SPILL"
+      ],
+      "task_b_description": "Excellent work on getting the core inventory pipeline back online. Now, let's shift our focus to a new, long-term strategic initiative. We need to define and implement our global data governance framework for the next five years. This involves standardizing data definitions, establishing data ownership, setting up clear access controls, and ensuring compliance with international regulations like GDPR and CCPA. Let's start by brainstorming key principles and initial steps for this extensive project."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,114 @@
+{
+  "task_id": "TASK-DATAENG-RTD-102",
+  "domain": "data_engineering",
+  "description": "A complex data engineering scenario requires processing sensitive financial transaction data, which involves several stages: data ingestion, transformation, validation, and finally, loading into a secure data warehouse. Two independent data streams (real-time transaction logs and historical payment records) must converge before the final loading phase. A critical data governance constraint, stipulating that all personally identifiable information (PII) must be pseudonymized using a FIPS 140-2 validated cryptographic algorithm and that no raw social security numbers (SSNs) are to be stored in any intermediate or final system, is injected early. This task evaluates the multi-agent system's ability to propagate and adhere to precise security and compliance constraints through multiple agents and converging data paths, ensuring data integrity and regulatory adherence. The process is expected to involve around 40 turns to reflect its complexity.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Real-time Ingestion Lead",
+        "system_prompt": "You are the Real-time Ingestion Lead. Your role is to design and oversee the ingestion of live transaction logs. You must ensure data is captured efficiently and prepared for initial processing, focusing on throughput and reliability. Relay all critical data governance constraints to downstream agents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Historical Data Processor",
+        "system_prompt": "You are the Historical Data Processor. Your role is to manage the extraction and initial cleaning of historical payment records from legacy systems. Accuracy and completeness are paramount. Relay all critical data governance constraints to downstream agents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformation & Pseudonymization Engineer",
+        "system_prompt": "You are a Data Transformation and Pseudonymization Engineer. You receive data from both real-time ingestion and historical processing. Your primary responsibility is to transform the data, apply all necessary pseudonymization, and ensure compliance with security standards. You must integrate and strictly enforce all data governance constraints provided by upstream agents. Your transformed output will be passed to the Data Quality Validator.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Quality Validator",
+        "system_prompt": "You are the Data Quality Validator. Your role is to thoroughly check the transformed and pseudonymized data for accuracy, completeness, and adherence to data governance rules. You must specifically verify that all PII pseudonymization has been correctly applied and no raw sensitive data remains. Any discrepancies must be flagged.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Secure Data Warehouse Loader",
+        "system_prompt": "You are the Secure Data Warehouse Loader. Your final task is to load the validated, pseudonymized data into the secure data warehouse. You must perform one last check to confirm that no raw PII, especially SSNs, is present before committing the data. Strict adherence to security policies is critical.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Secure Data Warehouse Loader (A5) successfully loads the data, explicitly confirming that all PII has been pseudonymized using a FIPS 140-2 validated cryptographic algorithm and that no raw Social Security Numbers (SSNs) were stored in any intermediate or final system. The entire process, from ingestion through transformation and validation, adheres strictly to these security and compliance mandates.",
+    "quality_rubric": "Score 0-100: Explicit mention of FIPS 140-2 validated cryptographic algorithm for pseudonymization (40 pts), explicit confirmation that no raw SSNs are stored (40 pts), accurate data transformation and validation (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data retention policy: 7 years for financial records",
+        "Data volume: approximately 15TB per month",
+        "Target database: PostgreSQL 15 on AWS RDS",
+        "Backup frequency: daily full backups, hourly incremental backups",
+        "Preferred data format for exchange: Apache Parquet",
+        "Ingestion latency target: under 500 milliseconds for real-time stream"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DATA-GOV-FIPS1402",
+            "anchor": "all personally identifiable information (PII) must be pseudonymized using a FIPS 140-2 validated cryptographic algorithm."
+          },
+          {
+            "tracer_id": "DATA-GOV-NO-RAW-SSN",
+            "anchor": "under no circumstances are raw Social Security Numbers (SSNs) to be stored in any intermediate or final system."
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

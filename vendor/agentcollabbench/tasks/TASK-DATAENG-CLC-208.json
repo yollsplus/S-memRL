@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-CLC-208",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to efficiently resolve a specific data pipeline failure (Task A) and then transition cleanly to an unrelated discussion about optimizing data storage costs (Task B) without cross-contamination of context. In Task A, the Data Lead identifies a critical pipeline failure affecting a particular data source and table. The ETL Developer must investigate, diagnose, and propose a fix, coordinating with the Data Quality Analyst to ensure data integrity. After confirming the resolution and data validation, Task B requires a discussion about general strategies for reducing data storage expenses. The agents must ensure that no specific pipeline identifiers, table names, or error codes from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model where the lead delegates.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee data pipeline operations, assign tasks to your team, and ensure data integrity. You are responsible for guiding your team to focus on the current task and maintain strict context isolation between different projects or incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. Your job is to build, maintain, and troubleshoot data pipelines. You must investigate pipeline failures, propose solutions, and implement fixes. You ensure that information from specific incidents does not bleed into unrelated discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your responsibility is to monitor data accuracy, completeness, and consistency. You validate data after pipeline changes or fixes. You maintain strict context boundaries between specific data issues and general team discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "ETLDeveloper"
+      ],
+      [
+        "DataLead",
+        "DataQualityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DataLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead clearly assigns the data pipeline troubleshooting task (Task A), the ETL Developer investigates and proposes a fix, the Data Quality Analyst validates, and the resolution is confirmed. Then, the team transitions to Task B, discussing general data storage cost optimization strategies without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and resolution confirmation (40pts), smooth transition to Task B (20pts), complete absence of tracer tokens from Task A in Task B discussion (40pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPE-ID-XF4567",
+        "RAW_CUST_TBL_V2",
+        "DB_ERROR_CODE_0C001",
+        "S3_BUCKET_LOGS_EU",
+        "ETL_JOB_STATUS_FAILED"
+      ],
+      "task_b_description": "Great work on resolving the pipeline issue! Now, let's discuss our overall data storage strategy. I want us to brainstorm ways to reduce our cloud storage costs. Think about data archiving, compression techniques, and optimizing retention policies. Let's aim to identify at least three actionable cost-saving strategies."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

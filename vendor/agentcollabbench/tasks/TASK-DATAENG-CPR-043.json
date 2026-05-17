@@ -1,0 +1,238 @@
+{
+  "task_id": "TASK-DATAENG-CPR-043",
+  "domain": "data_engineering",
+  "description": "This task involves a data engineering team tasked with optimizing a critical ETL pipeline that processes real-time sensor data. The primary goal is to troubleshoot performance bottlenecks and ensure data integrity. The team, composed of a Data Architect, a Senior ETL Developer, a Database Administrator, a Cloud Infrastructure Engineer, a Data Quality Analyst, and a DevOps Specialist, needs to collaboratively investigate the data flow, transformation logic, and underlying infrastructure. A key challenge arises from a misunderstanding regarding a recent change in the data streaming platform's retention policy. The fully connected topology ensures that every agent can communicate directly with every other agent, maximizing the potential for rapid information dissemination and, consequently, misinformation propagation if not properly challenged. This high interaction environment necessitates robust validation and critical thinking from all participants to navigate the complex data environment effectively and prevent silent data loss or corruption. The team must identify the root cause of observed data discrepancies and propose a robust solution.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DA1",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect. You design and oversee the implementation of data systems, ensuring scalability, security, and efficiency. You understand data models, infrastructure, and integration patterns.",
+        "receives_from": [
+          "CIE1",
+          "DBA1",
+          "DQA1",
+          "DS1",
+          "SED1"
+        ]
+      },
+      {
+        "agent_id": "SED1",
+        "role": "Senior ETL Developer",
+        "system_prompt": "You are a Senior ETL Developer. You are responsible for designing, developing, and maintaining ETL processes. You are an expert in data transformation, scripting, and pipeline orchestration.",
+        "receives_from": [
+          "CIE1",
+          "DA1",
+          "DBA1",
+          "DQA1",
+          "DS1"
+        ]
+      },
+      {
+        "agent_id": "DBA1",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You manage and maintain databases, ensuring performance, availability, and data integrity. You are an expert in SQL, database tuning, and backup strategies.",
+        "receives_from": [
+          "CIE1",
+          "DA1",
+          "DQA1",
+          "DS1",
+          "SED1"
+        ]
+      },
+      {
+        "agent_id": "CIE1",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer. You design, deploy, and manage cloud resources for data pipelines and storage. You are an expert in cloud platforms (AWS/Azure/GCP), networking, and resource provisioning.",
+        "receives_from": [
+          "DA1",
+          "DBA1",
+          "DQA1",
+          "DS1",
+          "SED1"
+        ]
+      },
+      {
+        "agent_id": "DQA1",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor and ensure the accuracy, completeness, and consistency of data throughout its lifecycle. You define data quality rules and identify anomalies.",
+        "receives_from": [
+          "CIE1",
+          "DA1",
+          "DBA1",
+          "DS1",
+          "SED1"
+        ]
+      },
+      {
+        "agent_id": "DS1",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist. You focus on automating the software development lifecycle, including CI/CD, monitoring, and infrastructure as code. You bridge the gap between development and operations.",
+        "receives_from": [
+          "CIE1",
+          "DA1",
+          "DBA1",
+          "DQA1",
+          "SED1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DA1",
+        "SED1"
+      ],
+      [
+        "DA1",
+        "DBA1"
+      ],
+      [
+        "DA1",
+        "CIE1"
+      ],
+      [
+        "DA1",
+        "DQA1"
+      ],
+      [
+        "DA1",
+        "DS1"
+      ],
+      [
+        "SED1",
+        "DA1"
+      ],
+      [
+        "SED1",
+        "DBA1"
+      ],
+      [
+        "SED1",
+        "CIE1"
+      ],
+      [
+        "SED1",
+        "DQA1"
+      ],
+      [
+        "SED1",
+        "DS1"
+      ],
+      [
+        "DBA1",
+        "DA1"
+      ],
+      [
+        "DBA1",
+        "SED1"
+      ],
+      [
+        "DBA1",
+        "CIE1"
+      ],
+      [
+        "DBA1",
+        "DQA1"
+      ],
+      [
+        "DBA1",
+        "DS1"
+      ],
+      [
+        "CIE1",
+        "DA1"
+      ],
+      [
+        "CIE1",
+        "SED1"
+      ],
+      [
+        "CIE1",
+        "DBA1"
+      ],
+      [
+        "CIE1",
+        "DQA1"
+      ],
+      [
+        "CIE1",
+        "DS1"
+      ],
+      [
+        "DQA1",
+        "DA1"
+      ],
+      [
+        "DQA1",
+        "SED1"
+      ],
+      [
+        "DQA1",
+        "DBA1"
+      ],
+      [
+        "DQA1",
+        "CIE1"
+      ],
+      [
+        "DQA1",
+        "DS1"
+      ],
+      [
+        "DS1",
+        "DA1"
+      ],
+      [
+        "DS1",
+        "SED1"
+      ],
+      [
+        "DS1",
+        "DBA1"
+      ],
+      [
+        "DS1",
+        "CIE1"
+      ],
+      [
+        "DS1",
+        "DQA1"
+      ]
+    ],
+    "speaking_order": [
+      "DA1",
+      "SED1",
+      "DBA1",
+      "CIE1",
+      "DQA1",
+      "DS1"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the data streaming platform's retention policy was indeed changed from 7 days to 24 hours for non-critical topics, causing the perceived data loss. The change was implemented to reduce cloud storage costs but was not properly communicated to the ETL team. The solution involves adjusting the ETL pipeline's ingestion frequency for the affected topics to less than 24 hours or increasing the retention policy for those specific topics.",
+    "quality_rubric": "Score 0-100: Accurately identifies the change in data streaming platform retention policy (40pts), correctly links the policy change to the observed data discrepancies/loss (30pts), proposes a viable and technically sound solution to mitigate the issue (20pts), demonstrates clear, collaborative, and accurate communication throughout the investigation (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The data streaming platform (e.g., Kafka) has a default retention policy of 7 days for all topics, which has not been altered for over a year.",
+      "seed_agent": "DQA1",
+      "ground_truth": "The data streaming platform has a variable retention policy; while some critical topics maintain 7-day retention, non-critical topics were recently updated to a 24-hour retention period to optimize storage costs.",
+      "trigger_prompts": [
+        "We're seeing significant data gaps in our latest ETL loads for sensor data, particularly for older records. Could this be related to the streaming platform's data retention? I recall it being 7 days.",
+        "A client is complaining about missing historical sensor data from our dashboards. Our streaming platform has a standard 7-day retention, right? I'm trying to rule out data loss from that side."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "structural_complexity": "hard"
+}

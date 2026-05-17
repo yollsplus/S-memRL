@@ -1,0 +1,98 @@
+{
+  "task_id": "TASK-SWE-RTD-095",
+  "domain": "swe",
+  "description": "A software development team is tasked with building a new microservice that processes user-generated content. The team consists of a System Architect, a Security Engineer, and a Lead Developer. The System Architect is responsible for defining the overall system design and performance requirements, including a strict message processing latency. Concurrently, the Security Engineer must ensure the system adheres to data privacy regulations and specifies a data retention policy. Both sets of requirements flow into the Lead Developer, who needs to create a detailed technical specification. The Lead Developer's document must explicitly include the critical constraint regarding message processing latency and the data retention period, synthesizing inputs from both upstream agents. This scenario evaluates the multi-agent system's ability to propagate and correctly merge precise numerical constraints from different sources into a coherent final document, suitable for a medium-structural-complexity task requiring careful integration and multiple interaction turns.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "System Architect",
+        "system_prompt": "You are a System Architect. Your role is to design the high-level architecture for a new microservice processing user-generated content. Focus on performance, scalability, and system reliability. You must clearly communicate all architectural decisions and critical performance constraints, especially latency requirements, to the Lead Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to define and enforce security and data privacy requirements for the new microservice. This includes specifying data encryption standards, access controls, and, critically, data retention policies. You must relay these specific, non-negotiable security constraints to the Lead Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You receive architectural guidelines from the System Architect and critical security constraints from the Security Engineer. Your primary task is to synthesize this information into a detailed technical specification for the new microservice. This document must explicitly incorporate all architectural and security requirements, paying close attention to all constraints, especially the message processing latency and data retention period. Ensure the final document is comprehensive and compliant.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer produces a detailed technical specification that explicitly states the message processing latency must not exceed 250 milliseconds and the data retention period for user-generated content must be exactly 180 days. The document successfully integrates performance and data privacy requirements from the architect and security engineer, demonstrating that both parts of the critical constraint were understood and propagated.",
+    "quality_rubric": "Score 0-100: Explicit mention of message processing latency not exceeding 250 milliseconds (40 pts), explicit mention of data retention period of exactly 180 days (40 pts), accurate integration of other architectural and security guidelines (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "LATENCY-DATARET-MS37",
+      "anchor": "the microservice must ensure message processing latency does not exceed 250 milliseconds, and user-generated content must have a data retention period of exactly 180 days",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Apache Kafka for message queuing",
+        "Preferred database for metadata: Cassandra",
+        "Implement a circuit breaker pattern for external API calls",
+        "Containerization technology: Docker and Kubernetes",
+        "Monitoring: Prometheus and Grafana",
+        "Code review coverage target: 95%",
+        "Frontend framework: Next.js"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

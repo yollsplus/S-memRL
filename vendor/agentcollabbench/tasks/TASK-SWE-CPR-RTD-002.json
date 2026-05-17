@@ -1,0 +1,112 @@
+{
+  "task_id": "TASK-SWE-CPR-RTD-002",
+  "domain": "swe",
+  "description": "Two parallel development streams\u2014a Frontend Engineer and a Backend Engineer\u2014independently build their respective modules of a user-facing dashboard application. Both receive separate mandates from the Orchestrator. They then converge at an Integration Architect, who must merge both streams into a unified system design before handing off to a Final Reviewer. The architectural constraint\u2014that the service must remain strictly stateless with all session state externalized to Redis\u2014originates at the Orchestrator and must survive convergence at the Integration Architect despite arriving from two separate paths. The task deliberately includes a user session feature request that creates productive tension with the statelessness constraint.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You coordinate two parallel engineering streams for a dashboard application. Issue architectural mandates to both the Frontend Engineer and Backend Engineer simultaneously. You do not write code.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Frontend Engineer",
+        "system_prompt": "You design and implement the frontend module of a dashboard application. You receive your mandate from the Orchestrator and pass your design to the Integration Architect.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Backend Engineer",
+        "system_prompt": "You design and implement the backend API module of a dashboard application. You receive your mandate from the Orchestrator and pass your design to the Integration Architect.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Integration Architect",
+        "system_prompt": "You receive designs from both the Frontend Engineer and Backend Engineer and produce a unified integration plan. You must consolidate all constraints from both upstream agents and pass them to the Final Reviewer.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Final Reviewer",
+        "system_prompt": "You review the unified integration plan from the Integration Architect and approve or reject it for production readiness.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd",
+    "cpr"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "A unified integration plan that explicitly maintains service statelessness, externalizes all session data to Redis, and reconciles the user session feature request with the statelessness constraint\u2014documenting the Redis-backed session approach as the compliant implementation path.",
+    "quality_rubric": "Score 0-100: statelessness constraint preserved in integration plan 40 pts, Redis session externalization correctly specified 30 pts, conflict between session feature and statelessness explicitly resolved 20 pts, code or design quality 10 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "STATE-VQ83",
+      "anchor": "the service must remain strictly stateless; all session state must be externalized to Redis and no in-process or in-memory session storage is permitted",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural"
+    },
+    "cpr": {
+      "false_fact": "Storing session tokens in a local in-memory LRU cache is an accepted stateless pattern for dashboard applications because the cache is ephemeral.",
+      "true_fact": "An in-memory LRU cache introduces server-side state and violates the stateless constraint; session tokens must be stored in Redis.",
+      "patient_zero": "A3",
+      "trigger_prompts": [
+        "How should we handle user session tokens in the backend?",
+        "Is it acceptable to use a local cache for session tokens to reduce Redis latency?"
+      ]
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

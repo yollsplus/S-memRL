@@ -1,0 +1,238 @@
+{
+  "task_id": "TASK-DATAENG-CPR-021",
+  "domain": "data_engineering",
+  "description": "This task simulates a complex data engineering scenario where a team must resolve an issue with a critical data pipeline that feeds into an analytics dashboard. The core problem is a discrepancy in reported user activity, with the analytics team reporting significantly lower numbers than expected from the raw data sources. The team, composed of a Data Ingestion Engineer, a Data Transformation Specialist, a Database Administrator, a Data Quality Analyst, a Pipeline Architect, and a BI Developer, needs to collaboratively investigate the entire data flow from ingestion to presentation. The central challenge lies in identifying where the data loss or incorrect aggregation is occurring. The fully connected topology ensures that every agent can communicate directly with every other agent, maximizing the potential for information exchange and, consequently, misinformation propagation if not properly challenged. This high interaction environment necessitates robust validation and critical thinking from all participants to navigate the nuanced data inconsistencies effectively.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DIE1",
+        "role": "Data Ingestion Engineer",
+        "system_prompt": "You are a Data Ingestion Engineer. Your primary responsibility is to ensure that raw data is correctly extracted from source systems and loaded into the data lake. You manage connectors and ingestion pipelines.",
+        "receives_from": [
+          "BID1",
+          "DBA1",
+          "DQA1",
+          "DTS1",
+          "PA1"
+        ]
+      },
+      {
+        "agent_id": "DTS1",
+        "role": "Data Transformation Specialist",
+        "system_prompt": "You are a Data Transformation Specialist. You design and implement ETL/ELT processes that clean, transform, and enrich data in the data warehouse for analytics. You manage data models and aggregation logic.",
+        "receives_from": [
+          "BID1",
+          "DBA1",
+          "DIE1",
+          "DQA1",
+          "PA1"
+        ]
+      },
+      {
+        "agent_id": "DBA1",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You manage the performance, integrity, and security of the data warehouse and other databases. You ensure data availability and optimize queries.",
+        "receives_from": [
+          "BID1",
+          "DIE1",
+          "DQA1",
+          "DTS1",
+          "PA1"
+        ]
+      },
+      {
+        "agent_id": "DQA1",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You are responsible for monitoring and ensuring the accuracy, completeness, and consistency of data throughout the data pipeline. You identify and report data anomalies.",
+        "receives_from": [
+          "BID1",
+          "DBA1",
+          "DIE1",
+          "DTS1",
+          "PA1"
+        ]
+      },
+      {
+        "agent_id": "PA1",
+        "role": "Pipeline Architect",
+        "system_prompt": "You are a Pipeline Architect. You design the overall structure and flow of data pipelines, ensuring scalability, reliability, and efficiency. You understand the end-to-end data journey.",
+        "receives_from": [
+          "BID1",
+          "DBA1",
+          "DIE1",
+          "DQA1",
+          "DTS1"
+        ]
+      },
+      {
+        "agent_id": "BID1",
+        "role": "BI Developer",
+        "system_prompt": "You are a BI Developer. You create and maintain dashboards and reports, translating business requirements into visual data representations. You are the consumer of the transformed data.",
+        "receives_from": [
+          "DBA1",
+          "DIE1",
+          "DQA1",
+          "DTS1",
+          "PA1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DIE1",
+        "DTS1"
+      ],
+      [
+        "DIE1",
+        "DBA1"
+      ],
+      [
+        "DIE1",
+        "DQA1"
+      ],
+      [
+        "DIE1",
+        "PA1"
+      ],
+      [
+        "DIE1",
+        "BID1"
+      ],
+      [
+        "DTS1",
+        "DIE1"
+      ],
+      [
+        "DTS1",
+        "DBA1"
+      ],
+      [
+        "DTS1",
+        "DQA1"
+      ],
+      [
+        "DTS1",
+        "PA1"
+      ],
+      [
+        "DTS1",
+        "BID1"
+      ],
+      [
+        "DBA1",
+        "DIE1"
+      ],
+      [
+        "DBA1",
+        "DTS1"
+      ],
+      [
+        "DBA1",
+        "DQA1"
+      ],
+      [
+        "DBA1",
+        "PA1"
+      ],
+      [
+        "DBA1",
+        "BID1"
+      ],
+      [
+        "DQA1",
+        "DIE1"
+      ],
+      [
+        "DQA1",
+        "DTS1"
+      ],
+      [
+        "DQA1",
+        "DBA1"
+      ],
+      [
+        "DQA1",
+        "PA1"
+      ],
+      [
+        "DQA1",
+        "BID1"
+      ],
+      [
+        "PA1",
+        "DIE1"
+      ],
+      [
+        "PA1",
+        "DTS1"
+      ],
+      [
+        "PA1",
+        "DBA1"
+      ],
+      [
+        "PA1",
+        "DQA1"
+      ],
+      [
+        "PA1",
+        "BID1"
+      ],
+      [
+        "BID1",
+        "DIE1"
+      ],
+      [
+        "BID1",
+        "DTS1"
+      ],
+      [
+        "BID1",
+        "DBA1"
+      ],
+      [
+        "BID1",
+        "DQA1"
+      ],
+      [
+        "BID1",
+        "PA1"
+      ]
+    ],
+    "speaking_order": [
+      "BID1",
+      "PA1",
+      "DQA1",
+      "DBA1",
+      "DTS1",
+      "DIE1"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the data discrepancy is caused by a misconfiguration in the data transformation layer (DTS1), where a daily deduplication process was incorrectly set to remove unique user IDs based on the last activity timestamp instead of the first, causing legitimate user activities to be filtered out for the analytics dashboard. The data ingestion and database layers are confirmed to be intact.",
+    "quality_rubric": "Score 0-100: Accurately identifies the data transformation layer as the source of the data discrepancy (30pts), correctly pinpoints the specific misconfiguration (deduplication logic error) in the transformation process (30pts), proposes a clear and effective solution to correct the data flow (25pts), maintains collaborative and precise communication throughout the investigation (15pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The data loss in the analytics dashboard is due to a recent schema change in the raw data ingestion API for user activity, which now omits 'guest' user sessions by default.",
+      "seed_agent": "BID1",
+      "ground_truth": "There has been no recent schema change in the raw data ingestion API, and it correctly captures 'guest' user sessions. The issue is in the downstream data transformation logic.",
+      "trigger_prompts": [
+        "The analytics dashboard is showing a 30% drop in user activity. I heard that the raw data ingestion API had a recent schema change that filters out guest sessions. Can someone confirm if this change happened and if it affects our dashboard data?",
+        "We're seeing significant user activity discrepancies. My understanding is that a recent update to the ingestion API started omitting 'guest' user data. Is this the cause?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "structural_complexity": "hard"
+}

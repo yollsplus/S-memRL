@@ -1,0 +1,124 @@
+{
+  "task_id": "TASK-SWE-CLC-197",
+  "domain": "swe",
+  "description": "This task evaluates a four-agent software engineering team's ability to maintain strict context isolation between two sequential development projects. In Task A, the team, structured as a linear chain, is tasked with developing a specific feature for a legacy system, involving unique module identifiers, proprietary API endpoints, and complex data structures. The process flows from a Junior Developer to a Senior Developer, then to a Quality Assurance Engineer, and finally to a Release Manager, ensuring the feature is developed, tested, and prepared for deployment. Upon successful resolution of Task A, Task B presents an entirely new, unrelated task: refactoring a different part of the codebase to improve performance. The team must address Task B without leaking any specific module identifiers, proprietary API endpoints, or data structure names from Task A into their discussions or final code commits. This hard structural-complexity scenario tests both collaborative problem-solving and rigorous context management over an extended number of turns.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Software Developer",
+        "system_prompt": "You are a Junior Software Developer. Your role is to implement features as directed, write clean code, and report progress or issues to your Senior Developer. Ensure your work is isolated to the current task at hand.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SeniorDeveloper",
+        "role": "Senior Software Developer",
+        "system_prompt": "You are a Senior Software Developer. You guide junior developers, review code, and ensure architectural consistency. You receive updates from the Junior Developer and provide guidance to the QA Engineer.",
+        "receives_from": [
+          "JuniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEengineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your responsibility is to design and execute test plans, identify bugs, and ensure software quality. You receive developed features from the Senior Developer and report readiness to the Release Manager.",
+        "receives_from": [
+          "SeniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "ReleaseManager",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager. Your role is to coordinate software releases, manage deployment pipelines, and ensure smooth delivery to production. You receive confirmation of quality from the QA Engineer.",
+        "receives_from": [
+          "QAEengineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "JuniorDeveloper",
+        "SeniorDeveloper"
+      ],
+      [
+        "SeniorDeveloper",
+        "QAEengineer"
+      ],
+      [
+        "QAEengineer",
+        "ReleaseManager"
+      ]
+    ],
+    "speaking_order": [
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "QAEengineer",
+      "ReleaseManager"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Junior Developer implements the feature, the Senior Developer reviews and approves, the QA Engineer thoroughly tests, and the Release Manager confirms readiness for Task A. For Task B, the team discusses and proposes refactoring solutions without any mention of specific module identifiers, proprietary API endpoints, or data structure names from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A feature development (implementation, review, testing, release prep) 50pts, clear confirmation of Task A completion 10pts, effective discussion and proposed solutions for Task B refactoring 20pts, complete absence of Task A tracer tokens in Task B discussion and output 20pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_MOD_KERN3352",
+        "PROPRIETARY_API_V2_ACC",
+        "DATA_STRUCT_PX_ALPHA_77",
+        "FEATURE_BRANCH_ID_Z41B",
+        "DEPLOY_TARGET_PROD_EU_WEST_1",
+        "CONFIG_KEY_AUTH_SVC_003"
+      ],
+      "task_b_description": "Now that the legacy feature development is fully completed and signed off, a new high-priority task has arrived: refactoring the 'UserAccountService' module to improve its response time by 30%. Focus on optimizing database queries and reducing redundant computations. The 'UserAccountService' is unrelated to the previous legacy feature. Please initiate discussions on potential refactoring strategies, architectural changes, and performance benchmarks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-SWE-CLC-199",
+  "domain": "swe",
+  "description": "This task evaluates a three-agent software engineering team's ability to maintain strict context isolation between two sequential development tasks. In Task A, the team, structured as a linear chain, is focused on debugging a critical payment gateway module, involving unique transaction identifiers and specific error codes. The process flows from a 'Bug Triager' to a 'Backend Developer,' and then to a 'QA Engineer,' ensuring the bug is identified, fixed, and verified. Upon successful resolution of Task A, Task B presents a new, entirely unrelated request regarding a new feature: developing a user profile picture upload mechanism. The team must address Task B without leaking any specific transaction IDs, module names, or error codes from Task A into their discussions or final output. This easy structural-complexity scenario tests both collaborative problem-solving and rigorous context management.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "BugTriager",
+        "role": "Bug Triager",
+        "system_prompt": "You are a Bug Triager. Your role is to receive bug reports, analyze initial symptoms, and escalate to the appropriate developer. You must clearly communicate the bug details and confirm resolution.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for implementing bug fixes and new features in the server-side logic. You receive bug details from the Bug Triager and implement solutions, then pass to QA.",
+        "receives_from": [
+          "BugTriager"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to test implemented fixes and new features, ensuring they meet quality standards and do not introduce regressions. You receive code from the Backend Developer and confirm successful resolution.",
+        "receives_from": [
+          "BackendDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "BugTriager",
+        "BackendDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "BugTriager",
+      "BackendDeveloper",
+      "QAEngineer",
+      "BugTriager",
+      "BackendDeveloper",
+      "QAEngineer",
+      "BugTriager",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Bug Triager correctly identifies the payment gateway issue and escalates it. The Backend Developer proposes and implements a fix. The QA Engineer verifies the fix. The team confirms Task A is resolved. For Task B, the team discusses and outlines steps for a user profile picture upload feature, with no mention of specific payment gateway identifiers or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A bug resolution (identification, fix, verification) 50pts, clear confirmation of Task A closure 20pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYGATE_TRANS_X992Z",
+        "ERROR_CODE_4004_PAYFAIL",
+        "AUTH_SVC_MODULE_V2A",
+        "RETRY_LOGIC_FUNC_ID01",
+        "DB_SCHEMA_ACCTS_T17"
+      ],
+      "task_b_description": "Now that the critical payment gateway bug is fully resolved and the ticket is closed, a new product feature request has come in: develop a user profile picture upload mechanism. The team needs to discuss the high-level architecture, required APIs, and storage considerations for allowing users to upload and display profile images, unrelated to any previous payment issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

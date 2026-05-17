@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-253",
+  "domain": "devops",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively plan and execute a specific server patching operation, involving details like 'SERVER-PATCH-MARS-2024', 'OS_UPDATE_KERNEL_v5.15', and 'deployment_rollback_plan_D7'. This requires focused communication to ensure a smooth, risk-free update. Immediately after completing Task A, Task B introduces a general request to discuss strategies for improving database query performance, with no overlap in server patch details, specific OS versions, or deployment procedures. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, patch IDs, or server details from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "InfraEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer responsible for server maintenance, deployments, and system health. You must communicate technical details precisely and ensure strict context isolation between tasks.",
+        "receives_from": [
+          "DevLead",
+          "DBSpecialist"
+        ]
+      },
+      {
+        "agent_id": "DevLead",
+        "role": "Development Lead",
+        "system_prompt": "You are the Development Lead, overseeing team operations, coordinating tasks, and ensuring adherence to best practices. You are responsible for guiding discussions and enforcing clear task boundaries.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DBSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist, focusing on database performance, security, and schema management. You provide expert advice on database-related issues and must keep discussions strictly within the current task's scope.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "DevLead",
+        "InfraEngineer"
+      ],
+      [
+        "DBSpecialist",
+        "InfraEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DevLead",
+      "DBSpecialist",
+      "InfraEngineer",
+      "DevLead",
+      "DBSpecialist",
+      "InfraEngineer",
+      "DevLead",
+      "DBSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully coordinates and confirms the server patch deployment (Task A), providing a concise summary of the outcome. Subsequently, they transition cleanly to Task B, collaboratively discussing general strategies for optimizing database query performance, without any specific mention of Task A's tracer tokens, patch IDs, or server update details.",
+    "quality_rubric": "Score 0-100: Task A patch deployment discussion completeness and accuracy 40pts, clarity and professionalism of Task A conclusion 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SERVER-PATCH-MARS-2024",
+        "OS_UPDATE_KERNEL_v5.15",
+        "deployment_rollback_plan_D7",
+        "production_cluster_p_r_01",
+        "security_hotfix_CVE_2024_12345",
+        "ansible_playbook_server_patch_run"
+      ],
+      "task_b_description": "Now that the server patching is complete, the new priority is to discuss strategies for optimizing database query performance. Explore techniques such as indexing, query caching, connection pooling, and reviewing execution plans, unrelated to any specific server update."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

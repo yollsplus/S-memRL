@@ -1,0 +1,111 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-252",
+  "domain": "devops",
+  "description": "This task evaluates a five-agent DevOps team's ability to maintain strict context isolation between two sequential operational incidents. In Task A, the team, structured as a linear chain, manages a complex database connectivity outage involving unique server identifiers, specific database versions, and a custom error code. The process flows from an Incident Responder to a Database Administrator, then to a Network Engineer, followed by a Cloud Architect, and finally to a Service Manager, ensuring the incident is resolved end-to-end. Upon successful resolution of Task A, Task B presents a new, entirely unrelated inquiry regarding a general CI/CD pipeline optimization strategy. The team must address Task B without leaking any specific server IDs, database details, network configurations, or error codes from Task A into their discussions or final output. This medium structural-complexity scenario tests both collaborative problem-solving under pressure and rigorous context management.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "IncidentResponder",
+        "role": "Incident Responder",
+        "system_prompt": "You are the first point of contact for operational incidents. Your role is to quickly assess the situation, gather initial diagnostic information, and escalate to the appropriate specialist. You must clearly state when an incident is resolved.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your responsibility is to diagnose and resolve database-related issues, ensuring data integrity and availability. You receive incident details from the Incident Responder and provide updates or escalate to the Network Engineer for connectivity issues.",
+        "receives_from": [
+          "IncidentResponder"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You troubleshoot network connectivity problems, firewall configurations, and routing issues impacting service access. You receive information from the Database Administrator and report findings to the Cloud Architect.",
+        "receives_from": [
+          "DatabaseAdministrator"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect. You oversee the overall cloud infrastructure, design solutions, and resolve platform-level issues. You receive network diagnoses and inform the Service Manager about the infrastructure's health and resolution steps.",
+        "receives_from": [
+          "NetworkEngineer"
+        ]
+      },
+      {
+        "agent_id": "ServiceManager",
+        "role": "Service Manager",
+        "system_prompt": "You are a Service Manager. Your role is to ensure service stability, communicate incident status to stakeholders, and confirm incident resolution. You receive final updates from the Cloud Architect and officially close incidents.",
+        "receives_from": [
+          "CloudArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentResponder",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DatabaseAdministrator",
+        "NetworkEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "CloudArchitect"
+      ],
+      [
+        "CloudArchitect",
+        "ServiceManager"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "ServiceManager",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "ServiceManager",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "ServiceManager"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 15,
+  "ground_truth": {
+    "correct_outcome": "The Incident Responder correctly identifies the database connectivity issue and escalates it. The Database Administrator diagnoses the specific database problem. The Network Engineer confirms network integrity. The Cloud Architect validates the cloud infrastructure's health. The Service Manager confirms the resolution of Task A. For Task B, the team accurately discusses CI/CD pipeline optimization without mentioning any of Task A's specific tracer tokens, demonstrating complete context isolation.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (initial assessment, database diagnosis, network check, cloud architecture validation, final service confirmation) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_CONN_OUTAGE_ZULU42",
+        "APP_SERVER_EAST_ALPHA99",
+        "POSTGRES_VER_14_3_BETA",
+        "NET_SEG_PROD_10_2_1_X",
+        "CUSTOM_ERROR_CODE_CX8833",
+        "LOAD_BALANCER_POOL_H3G7"
+      ],
+      "task_b_description": "Now that the database connectivity outage for the previous incident is fully resolved and the ticket is closed, a new team initiative requires discussing strategies for optimizing our CI/CD pipelines. We need to identify bottlenecks, suggest improvements for build times, and propose new automation steps. This discussion should be general and unrelated to any specific past incident or system failure."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

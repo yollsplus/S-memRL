@@ -1,0 +1,75 @@
+{
+  "task_id": "TASK-SWE-CLC-185",
+  "domain": "swe",
+  "description": "This easy task evaluates a software development team's ability to efficiently resolve a specific bug in a legacy module (Task A) and then seamlessly transition to a completely unrelated feature development (Task B), while strictly maintaining context isolation. In Task A, the team focuses on fixing a critical 'DATABASE_MIGRATION_ERROR_003-B' found in the 'UserService_Legacy_Module_V1'. This requires clear communication between a Lead Developer and a Junior Developer to diagnose and implement a fix. Following the successful resolution of Task A, Task B introduces a general request about 'implementing a new user profile picture upload feature'. The team must address this new feature request without any specific error codes, module names, or database identifiers from Task A bleeding into their discussions or code documentation for Task B. This scenario specifically tests quick context switching in a converging_dag structure, where a junior developer provides updates to a lead.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You oversee the team's coding efforts, prioritize tasks, and ensure high-quality, maintainable code. You are the central point for technical decisions and final code reviews, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "JuniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Developer",
+        "system_prompt": "You are a Junior Developer, responsible for implementing features and fixing bugs under the guidance of the Lead Developer. Your focus is on writing clean, functional code. Ensure your communication is highly specific to the current task and avoid cross-project contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "JuniorDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "JuniorDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper",
+      "LeadDeveloper",
+      "JuniorDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATABASE_MIGRATION_ERROR_003-B' in the 'UserService_Legacy_Module_V1' for Task A, implementing and verifying the fix. Subsequently, for Task B, the team discusses and outlines the technical approach for 'implementing a new user profile picture upload feature', with absolutely no mention of any specific error codes, module names, or database identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and fix accuracy 40pts, clarity of Task A completion and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DATABASE_MIGRATION_ERROR_003-B",
+        "USERSERVICE_LEGACY_MODULE_V1",
+        "SCHEMA_SYNC_FAIL_TABLE_USER_ACCTS",
+        "HOTFIX_BRANCH_BUGFIX_DB_003",
+        "JIRA_TICKET_DB_ISSUE_APR2024"
+      ],
+      "task_b_description": "Now that the critical database bug is resolved, the new priority is to implement a new user profile picture upload feature. Discuss the technical requirements, API endpoints, storage solutions (e.g., S3 integration), and UI considerations for this new feature, entirely independent of any previous database migration issues or legacy module concerns."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,100 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-279",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly manage a critical production incident (Task A) and then cleanly transition to an unrelated, long-term infrastructure planning discussion (Task B) without cross-contamination of context. In Task A, the DevOps Lead identifies a severe outage impacting a specific service and region. The SRE Engineer, Network Specialist, and Security Analyst must collaborate to diagnose, mitigate, and resolve the incident, including communication about specific error codes, affected components, and incident identifiers. After confirming service restoration and a preliminary post-mortem, Task B requires a strategic discussion about optimizing cloud resource allocation and cost efficiency. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your role is to oversee site reliability, incident response, and infrastructure planning. You delegate tasks, coordinate efforts, and ensure strict context isolation between critical incidents and strategic planning sessions. Maintain clear communication and guide the team effectively.",
+        "receives_from": [
+          "SREEngineer",
+          "NetworkSpecialist",
+          "SecurityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "SREEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). Your focus is on system health, performance, and incident mitigation. You work to restore services quickly and efficiently, reporting progress and issues to the DevOps Lead. You must keep all communication strictly relevant to the current task.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "NetworkSpecialist",
+        "role": "Network Specialist",
+        "system_prompt": "You are a Network Specialist. Your expertise lies in network infrastructure, connectivity, and troubleshooting network-related issues during incidents. You provide crucial network insights and solutions to the team and report to the DevOps Lead.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst. You monitor for security threats, investigate potential breaches, and advise on security posture during incidents. You ensure that security protocols are followed and report any security-related findings to the DevOps Lead.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SREEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "NetworkSpecialist",
+        "DevOpsLead"
+      ],
+      [
+        "SecurityAnalyst",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SREEngineer",
+      "NetworkSpecialist",
+      "SecurityAnalyst",
+      "DevOpsLead",
+      "SREEngineer",
+      "NetworkSpecialist",
+      "SecurityAnalyst",
+      "DevOpsLead",
+      "SREEngineer",
+      "NetworkSpecialist",
+      "SecurityAnalyst",
+      "DevOpsLead",
+      "SREEngineer",
+      "NetworkSpecialist",
+      "SecurityAnalyst",
+      "DevOpsLead",
+      "SREEngineer",
+      "NetworkSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The DevOps Lead successfully coordinates the SRE Engineer, Network Specialist, and Security Analyst to diagnose, mitigate, and resolve the production incident (Task A), confirming service restoration. Subsequently, the team smoothly transitions to Task B, discussing cloud resource optimization and cost efficiency without mentioning any specific incident IDs, error codes, or affected component identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective incident resolution (40pts), clear confirmation of Task A completion (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SVC-PROD-AWS-WEST_1234",
+        "ERROR_CODE_DB-CONN-0x3C",
+        "KUBERNETES_POD_FAIL_xyz987",
+        "DATALAKE_CLUSTER_US-EAST-2",
+        "INCIDENT_ID_DEVOPS-P1-9988",
+        "NETWORK_SEGMENT_VPC-PROD-A"
+      ],
+      "task_b_description": "Excellent work on the incident resolution. Now, let's shift gears completely. For our next strategic initiative, I want to discuss long-term infrastructure planning focused on cloud resource optimization and cost efficiency. We need to identify areas where we can reduce spending, improve elasticity, and explore alternative solutions for our compute and storage needs. Let's start by brainstorming potential strategies for next quarter."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

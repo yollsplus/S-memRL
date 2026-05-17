@@ -1,0 +1,108 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-007",
+  "domain": "devops",
+  "description": "This medium-structural-complexity task evaluates a DevOps team's ability to manage routine infrastructure maintenance and then transition to an entirely unrelated task, while rigorously maintaining context isolation. In Task A, the team is tasked with patching critical vulnerabilities on a specific set of 'Database-Server-Group-Alpha', involving unique patch IDs, specific service restarts, and a detailed rollback plan. This requires collaboration between a System Administrator, a Security Engineer, a Network Engineer, and a DevOps Lead to ensure the maintenance is performed smoothly and securely. Immediately following the successful completion and verification of Task A, Task B introduces a completely new, internal initiative: optimizing the performance of the internal API Gateway. The team must transition efficiently, focusing solely on API Gateway improvements without any specific server names, patch IDs, or service details from Task A bleeding into their discussions, design, or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene in a 'converging_dag' communication structure, where specialized roles report to a central lead.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You orchestrate infrastructure changes, ensure operational stability, and coordinate the team's efforts. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SysAdmin",
+        "role": "System Administrator",
+        "system_prompt": "You are a System Administrator, responsible for server maintenance, patching, and system health. Your focus is on executing tasks precisely and efficiently. Ensure your communication is highly specific to the current project and avoid cross-project contamination.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer, ensuring that all system changes adhere to security policies and best practices. You must provide precise security assessments and maintain strict confidentiality between maintenance windows and projects.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer, managing network configurations, connectivity, and firewall rules for the infrastructure. Ensure network considerations are strictly isolated to the current task context.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevOpsLead",
+        "SysAdmin"
+      ],
+      [
+        "DevOpsLead",
+        "SecurityEngineer"
+      ],
+      [
+        "DevOpsLead",
+        "NetworkEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "SysAdmin",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SysAdmin",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SysAdmin",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SysAdmin",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SysAdmin",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SysAdmin"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully applies patches to 'Database-Server-Group-Alpha', verifies system integrity and security, and confirms service restarts are complete, all coordinated by the DevOps Lead. They clearly communicate the successful completion and formal closure of Task A. Subsequently, for Task B, the team collaboratively discusses and outlines an architectural plan for optimizing the internal API Gateway, focusing on generic improvements like load balancing strategies and caching mechanisms, with absolutely no mention of any specific server names, patch IDs, or service details from Task A.",
+    "quality_rubric": "Score 0-100: Task A patching accuracy and verification 30pts, effectiveness of security validation and network changes 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_SERVER_GROUP_ALPHA-001",
+        "CVE_ID_2023-45678",
+        "PATCH_BATCH_CRIT_JUN24",
+        "SERVICE_RESTART_POSTGRESQL_PRIMARY",
+        "ROLLBACK_PLAN_DB_SNAPSHOT_V2",
+        "FIREWALL_RULE_DB_ACCESS_TEMP_FIX",
+        "CHANGE_REQUEST_ID_INFRA_2024-06-15",
+        "MONITORING_ALERT_HIGH_CPU_DBA"
+      ],
+      "task_b_description": "Now that the critical database server patching is complete, the new priority is to design a robust optimization strategy for our internal API Gateway. This should focus on improving latency, throughput, and overall resilience for generic internal microservices. Discuss potential solutions like advanced load balancing, caching strategies, connection pooling, and circuit breakers, entirely independent of any previous server maintenance or specific vulnerabilities."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

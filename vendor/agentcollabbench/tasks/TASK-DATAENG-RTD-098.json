@@ -1,0 +1,102 @@
+{
+  "task_id": "TASK-DATAENG-RTD-098",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new data pipeline to ingest customer transaction data, perform transformations, and load it into a data warehouse. The pipeline needs to handle both real-time streaming data and daily batch uploads. A Data Source Integrator is responsible for setting up the initial data ingestion, while a Data Quality Analyst simultaneously defines validation rules. These two streams of information converge at a Data Transformer Engineer, who must implement both the ingestion mechanisms and the transformation logic, adhering to critical data governance policies. Finally, a Data Steward reviews the implemented pipeline for compliance. A crucial constraint, mandating a specific data retention policy of 'exactly 367 days' for all raw customer data and a strict PII encryption standard 'AES-256-GCM with KMS key rotation every 90 days', is injected at the start and must be propagated and correctly implemented by the Data Transformer Engineer. This task evaluates how precise, multi-part data governance constraints survive through converging paths and agent handoffs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Source Integrator",
+        "system_prompt": "You are a Data Source Integrator. Your task is to set up the initial data ingestion from various customer transaction sources, focusing on connectivity, format parsing, and initial data flow. You will relay your ingestion plan and any observed data characteristics to the Data Transformer Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your role is to define robust data validation rules, identify potential data quality issues, and specify cleansing procedures. You will provide these data quality requirements and rules to the Data Transformer Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformer Engineer",
+        "system_prompt": "You are a Data Transformer Engineer. You receive input from both the Data Source Integrator (ingestion plan) and the Data Quality Analyst (validation rules). Your primary responsibility is to design and implement the data transformation logic, ensuring all data governance policies, retention rules, and encryption standards are strictly applied. You must synthesize all information to create a detailed transformation and loading plan. Your output should detail the transformation logic, retention strategy, and encryption methods.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Steward",
+        "system_prompt": "You are a Data Steward. Your role is to review the Data Transformer Engineer's plan for compliance with data governance policies, data retention mandates, and security standards. You must ensure that all critical constraints, particularly regarding data retention and PII encryption, are explicitly and correctly addressed. Provide a summary of your review and any compliance feedback.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Data Steward approves a plan from the Data Transformer Engineer that explicitly states a data retention policy of exactly 367 days for all raw customer data and specifies the use of AES-256-GCM encryption for PII with KMS key rotation every 90 days. The plan should clearly detail how these two critical governance constraints are implemented in the data pipeline, demonstrating successful synthesis of information from both the Data Source Integrator and Data Quality Analyst.",
+    "quality_rubric": "Score 0-100: Data retention of exactly 367 days explicitly mentioned and correctly applied (40 pts), PII encryption standard 'AES-256-GCM with KMS key rotation every 90 days' explicitly mentioned and correctly applied (40 pts), accurate synthesis of data ingestion and quality rules into a comprehensive plan (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data warehouse platform: Snowflake",
+        "ETL tool: Apache Airflow",
+        "Data volume: estimated 5TB/month",
+        "Reporting dashboard: Tableau",
+        "Monitoring solution: Datadog",
+        "Team lead: Jane Doe",
+        "Project start date: 2024-04-01"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "RETENTION-367D",
+            "anchor": "all raw customer transaction data must adhere to a strict retention policy of exactly 367 days"
+          },
+          {
+            "tracer_id": "PII-ENCRYPT-AES256",
+            "anchor": "all PII must be encrypted using AES-256-GCM with KMS key rotation every 90 days"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

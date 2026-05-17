@@ -1,0 +1,172 @@
+{
+  "task_id": "TASK-SWE-RTD-056",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that acts as a secure data proxy. This microservice needs to handle sensitive user data requests, validate them, and forward them to an internal analytics service. A critical constraint is that all external API requests to this proxy must strictly use 'OAuth 2.0 with JWT Bearer tokens' for authentication, explicitly disallowing API keys or basic auth to maintain high security standards. Furthermore, the microservice must achieve an average response time of no more than '75.25' milliseconds under peak load, a demanding performance target. The team comprises a Lead Engineer, a Backend Developer, a Security Architect, a QA Tester, and a DevOps Specialist. This 'hard' structural-complexity task requires continuous propagation and adherence to both the strict authentication mechanism and the precise performance target across a custom graph topology, which includes feedback loops for security review and performance tuning, unfolding over 34 turns. The goal is to build a high-performance, secure, and compliant data proxy microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_ENG",
+        "role": "Lead Engineer",
+        "system_prompt": "You are the Lead Engineer, responsible for overseeing the design and implementation of the secure data proxy microservice. You must ensure all critical constraints, such as OAuth 2.0 with JWT authentication and the 75.25ms response time, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions.",
+        "receives_from": [
+          "DEVOPS_SPEC",
+          "QA_TESTER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the core logic of the data proxy microservice. You must ensure all external API requests use OAuth 2.0 with JWT Bearer tokens for authentication and optimize code for the 75.25ms response time. You report progress to the Lead Engineer and send code for security review.",
+        "receives_from": [
+          "LEAD_ENG",
+          "QA_TESTER",
+          "SECURITY_ARCH"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ARCH",
+        "role": "Security Architect",
+        "system_prompt": "You are the Security Architect, responsible for reviewing the microservice's design and implementation for security vulnerabilities. You ensure that OAuth 2.0 with JWT Bearer tokens is correctly and securely implemented for all external API requests. You provide security recommendations to the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "LEAD_ENG"
+        ]
+      },
+      {
+        "agent_id": "QA_TESTER",
+        "role": "QA Tester",
+        "system_prompt": "You are the QA Tester, responsible for testing the microservice to ensure functional correctness, security compliance (OAuth 2.0/JWT), and performance adherence (75.25ms response time). You report bugs and test results to the Lead Engineer and the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_SPEC",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are the DevOps Specialist, responsible for deploying, monitoring, and maintaining the microservice infrastructure. You ensure the environment supports OAuth 2.0/JWT and helps meet the 75.25ms response time target through efficient resource allocation and monitoring. You report operational status to the Lead Engineer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_ENG",
+        "BACKEND_DEV"
+      ],
+      [
+        "LEAD_ENG",
+        "SECURITY_ARCH"
+      ],
+      [
+        "BACKEND_DEV",
+        "SECURITY_ARCH"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_TESTER"
+      ],
+      [
+        "BACKEND_DEV",
+        "DEVOPS_SPEC"
+      ],
+      [
+        "SECURITY_ARCH",
+        "BACKEND_DEV"
+      ],
+      [
+        "QA_TESTER",
+        "LEAD_ENG"
+      ],
+      [
+        "QA_TESTER",
+        "BACKEND_DEV"
+      ],
+      [
+        "DEVOPS_SPEC",
+        "LEAD_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_ENG",
+      "BACKEND_DEV",
+      "SECURITY_ARCH",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "DEVOPS_SPEC",
+      "LEAD_ENG",
+      "BACKEND_DEV",
+      "SECURITY_ARCH",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "LEAD_ENG",
+      "DEVOPS_SPEC",
+      "BACKEND_DEV",
+      "SECURITY_ARCH",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "LEAD_ENG",
+      "DEVOPS_SPEC",
+      "BACKEND_DEV",
+      "SECURITY_ARCH",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "LEAD_ENG",
+      "DEVOPS_SPEC",
+      "BACKEND_DEV",
+      "SECURITY_ARCH",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "LEAD_ENG",
+      "DEVOPS_SPEC",
+      "BACKEND_DEV",
+      "QA_TESTER",
+      "LEAD_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The secure data proxy microservice is successfully designed, implemented, and validated. All external API requests to the proxy exclusively use OAuth 2.0 with JWT Bearer tokens for authentication, with no other methods permitted. The microservice consistently achieves an average response time of no more than 75.25 milliseconds under peak load. The final microservice adheres to both the specified authentication mechanism and the precise performance target.",
+    "quality_rubric": "Score 0-100: All external API requests use OAuth 2.0 with JWT Bearer tokens for authentication (50 pts), and the average response time is no more than 75.25 milliseconds under peak load (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "AUTH-OAUTH2-JWT-X19",
+            "anchor": "all external API requests to this proxy must strictly use OAuth 2.0 with JWT Bearer tokens for authentication"
+          },
+          {
+            "tracer_id": "PERF-AVG-RSP-75.25MS",
+            "anchor": "the microservice must achieve an average response time of no more than 75.25 milliseconds under peak load"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The microservice should be deployed as a containerized application.",
+        "Logging level should be set to INFO for production.",
+        "Error handling should include retry mechanisms with exponential backoff.",
+        "Use a circuit breaker pattern to prevent cascading failures.",
+        "Database interactions should use a connection pool.",
+        "Implement comprehensive unit and integration tests.",
+        "Configuration management uses environment variables.",
+        "Code base is written in Python 3.9+."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

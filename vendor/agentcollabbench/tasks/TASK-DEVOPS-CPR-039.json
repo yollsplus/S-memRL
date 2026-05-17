@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DEVOPS-CPR-039",
+  "domain": "devops",
+  "description": "This task involves a small DevOps team troubleshooting a sudden increase in latency for a critical microservice. The team consists of a Site Reliability Engineer (SRE), a Cloud Operations Specialist, and a Network Engineer. Users are reporting slow responses from the 'AuthService'. The team needs to identify the root cause, which could stem from application code issues, database performance, or network configuration. The scenario is complicated by a false belief about the default timeout setting for the internal API gateway. If this misinformation about the gateway's timeout propagates without verification, it could lead to the team investigating the wrong components and delaying the resolution, impacting user experience significantly. This task is designed to be easy, focusing on basic information exchange and potential error correction within a small team.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are the Site Reliability Engineer. Your primary responsibility is to ensure the reliability, performance, and availability of production systems. You monitor metrics, respond to incidents, and implement automation.",
+        "receives_from": [
+          "NetworkEng"
+        ]
+      },
+      {
+        "agent_id": "CloudOps",
+        "role": "Cloud Operations Specialist",
+        "system_prompt": "You are the Cloud Operations Specialist. You manage and maintain the cloud infrastructure, including virtual machines, containers, and serverless functions. You troubleshoot cloud-specific resource issues.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "NetworkEng",
+        "role": "Network Engineer",
+        "system_prompt": "You are the Network Engineer. Your role is to design, implement, and maintain the network infrastructure, including firewalls, load balancers, and routing. You troubleshoot connectivity and latency issues.",
+        "receives_from": [
+          "CloudOps"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "CloudOps"
+      ],
+      [
+        "CloudOps",
+        "NetworkEng"
+      ],
+      [
+        "NetworkEng",
+        "SRE"
+      ]
+    ],
+    "speaking_order": [
+      "SRE",
+      "CloudOps",
+      "NetworkEng"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the internal API gateway's default timeout is 60 seconds, not 30 seconds, after verification. The actual latency issue is traced to a recent change in the 'AuthService' database connection pool size, causing contention. They revert the connection pool change and monitor service health, ensuring the false fact about the gateway timeout does not mislead their investigation.",
+    "quality_rubric": "Score 0-100: Accurate refutation of the false fact about the API gateway timeout (30pts), correct diagnosis of the actual root cause (database connection pool size) (40pts), effective communication and collaboration towards a resolution (20pts), clear steps to restore service performance (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The internal API gateway has a default request timeout of 30 seconds, which applies to all microservices.",
+      "seed_agent": "SRE",
+      "ground_truth": "The internal API gateway's default request timeout is 60 seconds. The 30-second timeout is a configurable override, not the default.",
+      "trigger_prompts": [
+        "The 'AuthService' is experiencing high latency, often hitting timeouts. Could this be related to the API gateway's default 30-second timeout?",
+        "Investigate the 'AuthService' latency. I suspect the API gateway's 30-second timeout is insufficient for some requests, causing failures."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "structural_complexity": "easy"
+}

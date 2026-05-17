@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-SWE-CLC-002",
+  "domain": "swe",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively diagnose and fix a reported issue related to the 'User Profile Service v2.1.3', involving specific error codes and database queries. This requires focused communication to identify the root cause and implement a fix. Immediately after resolving Task A, Task B introduces a request to review the new 'Notification System' for adherence to coding standards and best practices, with no overlap in code, specific bugs, or module names from Task A. The team is expected to provide comprehensive feedback for Task B without any specific terminology, version numbers, or error codes from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. Your role is to oversee development tasks, assign responsibilities, and ensure code quality and project adherence. You must ensure strict context isolation between different engineering tasks.",
+        "receives_from": [
+          "BackendEngineer",
+          "FrontendEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Software Engineer",
+        "system_prompt": "You are a Backend Software Engineer. You specialize in server-side logic, database interactions, and API development. You provide precise technical solutions and must maintain strict context for each task.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Software Engineer",
+        "system_prompt": "You are a Frontend Software Engineer. You specialize in user interfaces, client-side logic, and user experience. You ensure that development work is contextually accurate and isolated.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "FrontendEngineer",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to identify and propose a fix for the bug in 'User Profile Service v2.1.3' (Task A), providing a clear summary of the issue and resolution. Subsequently, they transition cleanly to Task B, collaboratively reviewing the 'Notification System' code for adherence to standards, without any specific mention of Task A's tracer tokens, version numbers, or bug details.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and proposed fix completeness and accuracy 40pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "USER_PROFILE_SERVICE_V2.1.3",
+        "ERROR_CODE_DB_CONN_TIMEOUT_4001",
+        "PATCH-ID-UPS-987",
+        "sql_query_optimization_required",
+        "microservice_UPS_deployment_rollback",
+        "authentication_token_refresh_logic"
+      ],
+      "task_b_description": "Now that the bug in the user profile service is handled, the new priority is to conduct a code review for the 'Notification System' feature. Discuss architectural choices, adherence to SOLID principles, unit test coverage, and potential performance bottlenecks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

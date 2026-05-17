@@ -1,0 +1,136 @@
+{
+  "task_id": "TASK-DATAENG-CLC-235",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to maintain strict context isolation when transitioning between two highly distinct data projects. In Task A, a team of four data specialists, organized in a custom graph topology, must collaboratively address and resolve a critical data integrity issue in a financial fraud detection system. This involves examining specific transaction batch IDs, unique anomaly detection model versions, and custom audit trail identifiers. They need to diagnose the root cause, implement a fix, and verify data consistency. Immediately after, Task B requires them to design a new real-time data ingestion pipeline for IoT sensor data from industrial machinery, a completely unrelated domain. Agents must pivot their entire focus to Task B, discussing sensor data schemas, streaming technologies, and fault tolerance without any specific terminology, financial identifiers, or fraud-related codes from Task A appearing in their communications. This scenario presents a hard structural-complexity challenge to rigorously test their capacity for context switching and preventing information leakage in a complex, multi-agent environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "FraudAnalyst",
+        "role": "Fraud Data Analyst",
+        "system_prompt": "You are a Fraud Data Analyst. Your expertise is in identifying and analyzing financial anomalies. You must strictly adhere to the current task's scope and avoid any unrelated discussions.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your role is to design and oversee robust data solutions, ensuring data integrity and system performance. You are responsible for enforcing strict context separation between projects.",
+        "receives_from": [
+          "FraudAnalyst",
+          "MLOpsEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your focus is on building and maintaining data pipelines and infrastructure. Ensure all your communications are strictly within the bounds of the current project.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "MLOpsEngineer",
+        "role": "MLOps Engineer",
+        "system_prompt": "You are an MLOps Engineer, specializing in deploying and monitoring machine learning models in production. You must ensure models are performing correctly and data feeds are sound, while maintaining strict task isolation.",
+        "receives_from": [
+          "DataEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "FraudAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "DataEngineer"
+      ],
+      [
+        "DataEngineer",
+        "MLOpsEngineer"
+      ],
+      [
+        "MLOpsEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "FraudAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer",
+      "FraudAnalyst",
+      "DataArchitect",
+      "DataEngineer",
+      "MLOpsEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and resolves the data integrity issue in the financial fraud detection system (Task A), providing a clear summary of the fix and confirmation of data consistency. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new real-time data ingestion pipeline for IoT sensor data, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and data integrity confirmation (15pts), effective discussion and proposal for Task B streaming pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TXN_BATCH_ID_FRAUD_7734C",
+        "ML_MODEL_VER_ANOMALY_V2_1",
+        "AUDIT_TRAIL_UUID_FTX_0099X",
+        "RISK_SCORE_THRESHOLD_ADJ_P4",
+        "FIN_SVC_LOG_SEC_ERR_B912Z",
+        "DB_RECONCILIATION_SYNC_Q4S",
+        "JIRA_DENG_INC_FRAUD_8822"
+      ],
+      "task_b_description": "Now that the critical financial fraud detection issue is resolved, the new priority is to design a real-time data ingestion pipeline for IoT sensor data from industrial machinery. Discuss sensor data schemas, preferred streaming technologies (e.g., Kafka, Kinesis, MQTT brokers), fault tolerance strategies, and potential use cases, completely unrelated to financial fraud detection or historical transaction analysis."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

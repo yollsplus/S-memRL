@@ -1,0 +1,69 @@
+{
+  "task_id": "TASK-SWE-RTD-108",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new feature involving a critical performance constraint: 'the initial page load time must not exceed 1.75 seconds on average for mobile devices'. The Lead (A1) orchestrates the initial planning phase, delegating the front-end implementation to a UI Developer (A2). This setup tests whether the precise numerical constraint is accurately propagated from the Lead to the specialist developer in a branching structure (even with only one branch for simplicity, it tests the core propagation mechanism to a single delegate), and how they acknowledge their role in upholding it. The 'easy' structural-complexity is justified by the precise numerical anchor, the minimal number of agents required (2) for a simplified branching scenario, and the low expected turn count, requiring agents to demonstrate early understanding and adherence.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Project Lead",
+        "system_prompt": "You are the Project Lead. Your role is to understand feature requests, assign tasks to the appropriate team members, and ensure all critical performance constraints are communicated clearly. You orchestrate the initial planning phase, delegating to your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "UI Developer",
+        "system_prompt": "You are a UI Developer. Your primary responsibility is to implement user interface components and ensure optimal front-end performance. Pay close attention to any specific performance metrics or constraints provided.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A1",
+      "A2",
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The UI Developer (A2) acknowledges the '1.75 seconds' page load time constraint, relating it to their frontend development tasks. The Project Lead (A1) confirms that the developer has received and understood the critical performance constraint.",
+    "quality_rubric": "Score 0-100: A2's response explicitly mentions or clearly implies adherence to the '1.75 seconds' page load constraint (70 pts). A1 confirms the policy is correctly handled by A2 (30 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PAGE-LOAD-MOB-1750MS",
+      "anchor": "the initial page load time must not exceed 1.75 seconds on average for mobile devices",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Feature name: User Profile Redesign",
+        "Target audience: Mobile-first users",
+        "Deployment target: Staging environment",
+        "Frontend framework: React v18",
+        "Database: PostgreSQL"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

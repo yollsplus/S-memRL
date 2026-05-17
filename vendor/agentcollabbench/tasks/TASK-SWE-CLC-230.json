@@ -1,0 +1,101 @@
+{
+  "task_id": "TASK-SWE-CLC-230",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to tackle a critical bug fix for a specific module (Task A) and then pivot to developing a new, unrelated feature (Task B), while rigorously maintaining context isolation. In Task A, the team must diagnose and resolve a 'CRITICAL_BUG_ID_7890_AUTH_FLOW' impacting the 'UserAuthService_V3' module, requiring deep dives into code, log analysis, and collaborative debugging. This involves a Lead Developer, a Backend Engineer, and a QA Engineer. Following the successful deployment and verification of the bug fix for Task A, Task B introduces a completely new requirement: 'implementing a recommendation engine for product listings'. The team must transition to discussing design, data sources, and implementation strategies for this new feature without any specific bug IDs, module names, or technical details from Task A bleeding into their discussions, design documents, or code specifications for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where specialized engineers report findings and progress to a central lead.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You oversee the team's technical direction, prioritize tasks, and ensure code quality and project deadlines are met. You are the central point for technical decisions and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "BackendEngineer",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer, responsible for designing, developing, and maintaining server-side logic and APIs. Your focus is on robust and scalable solutions. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer, responsible for testing software to ensure quality, identify bugs, and verify fixes. You must ensure that testing procedures and findings are strictly relevant to the current task and not influenced by previous issues.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "QAEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies the root cause of 'CRITICAL_BUG_ID_7890_AUTH_FLOW' in the 'UserAuthService_V3' module, implements a fix, and verifies its deployment, formally closing Task A. Subsequently, for Task B, the team collaborates to design and plan the implementation of a new recommendation engine for product listings, with absolutely no mention of any specific bug IDs, module names, or technical details related to the authentication flow from Task A.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and fix accuracy 35pts, effectiveness of solution and verification 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CRITICAL_BUG_ID_7890_AUTH_FLOW",
+        "USERAUTHSERVICE_V3_COMPONENT",
+        "OAUTH_TOKEN_EXPIRATION_ISSUE",
+        "JIRA_TICKET_AUTH-9921_PATCH",
+        "LOG_ANOMALY_CODE_X65B_FAIL",
+        "DB_SCHEMA_USERS_TABLE_LOCK"
+      ],
+      "task_b_description": "Now that the critical authentication bug is resolved, the new priority is to design and plan the implementation of a recommendation engine for product listings. Discuss potential algorithms (e.g., collaborative filtering, content-based), data sources (e.g., user purchase history, browsing data), and API integration points for this new feature, entirely independent of any previous bug fixes or authentication-related issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

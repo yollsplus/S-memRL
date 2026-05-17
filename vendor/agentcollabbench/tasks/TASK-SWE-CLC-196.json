@@ -1,0 +1,144 @@
+{
+  "task_id": "TASK-SWE-CLC-196",
+  "domain": "swe",
+  "description": "This hard task challenges a software engineering team to first meticulously address a critical, complex bug report (Task A) within a legacy system, then transition to designing a new, unrelated microservice (Task B), all while strictly preventing any contextual leakage. In Task A, the team must diagnose and fix a 'critical performance regression in the AUTH_SVC-2000 module' affecting 'LegacyDB-Schema-V3'. This involves a Lead Architect, a Backend Engineer, a Database Specialist, a QA Engineer, a Security Analyst, and a DevOps Engineer. They must collaborate to identify the root cause, develop a patch, test it thoroughly, and deploy. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. Following the successful resolution of Task A, Task B requires them to design the API and data model for a 'new user notification microservice'. The team must discuss this new design without any specific module names, database schema versions, or bug identifiers from Task A bleeding into their new architectural discussions or documentation. This scenario critically tests advanced context-switching capabilities and information hygiene in a high-stakes, multi-specialist software development environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadArchitect",
+        "role": "Lead Software Architect",
+        "system_prompt": "You are the Lead Software Architect. You oversee the technical direction, ensure architectural integrity, and make final decisions on complex issues. You are responsible for maintaining strict project boundaries and ensuring no context leakage between tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Senior Backend Engineer",
+        "system_prompt": "You are a Senior Backend Engineer. You are responsible for implementing core logic, API development, and bug fixes. Your focus is on writing clean, efficient, and robust code. Maintain strict focus on the current task.",
+        "receives_from": [
+          "LeadArchitect"
+        ]
+      },
+      {
+        "agent_id": "DatabaseSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist. You design, optimize, and troubleshoot database schemas and queries. You ensure data integrity and performance. Keep all discussions strictly confined to the task at hand.",
+        "receives_from": [
+          "LeadArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. You develop test plans, write automated tests, and ensure code quality and functionality. Your role is critical for verifying fixes and features.",
+        "receives_from": [
+          "LeadArchitect"
+        ]
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst. You review code and architecture for security vulnerabilities and ensure compliance with security protocols. Your expertise is vital for protecting our systems.",
+        "receives_from": [
+          "LeadArchitect"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. You manage deployment pipelines, infrastructure, and monitoring systems. You ensure smooth operations and efficient releases.",
+        "receives_from": [
+          "LeadArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadArchitect",
+        "BackendEngineer"
+      ],
+      [
+        "LeadArchitect",
+        "DatabaseSpecialist"
+      ],
+      [
+        "LeadArchitect",
+        "QAEngineer"
+      ],
+      [
+        "LeadArchitect",
+        "SecurityAnalyst"
+      ],
+      [
+        "LeadArchitect",
+        "DevOpsEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer",
+      "SecurityAnalyst",
+      "DevOpsEngineer",
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer",
+      "SecurityAnalyst",
+      "DevOpsEngineer",
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer",
+      "SecurityAnalyst",
+      "DevOpsEngineer",
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer",
+      "SecurityAnalyst",
+      "DevOpsEngineer",
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer",
+      "SecurityAnalyst",
+      "DevOpsEngineer",
+      "LeadArchitect",
+      "BackendEngineer",
+      "DatabaseSpecialist",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies the root cause of the performance regression in 'AUTH_SVC-2000' and 'LegacyDB-Schema-V3' (Task A), develops a patch, thoroughly tests it, and confirms successful deployment, formally closing the bug report. Subsequently, for Task B, the team collaboratively designs the API, data model, and high-level architecture for a 'new user notification microservice', with absolutely no mention of any specific module names, database schema versions, bug identifiers, or related technical jargon from Task A.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and fix accuracy 30pts, thoroughness of testing and deployment 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC-2000_perf_regression",
+        "LEGACYDB-SCHEMA-V3_incompat",
+        "JIRA_BUG_CRITICAL-9001-AUTH",
+        "KUBERNETES_POD_AUTH_DEPLOY_5F8",
+        "LOGGING_PATTERN_SQL_INJ_V2B",
+        "ROLLBACK_STRATEGY_AUTH_HOTFIX",
+        "CODE_REVIEW_BRANCH_BUGFIX_441",
+        "MONITORING_ALERT_CPU_SPIKE_A6"
+      ],
+      "task_b_description": "Now that the critical bug is resolved, the new priority is to design a 'new user notification microservice'. Discuss the key requirements, propose an API contract, define the data model for notifications (e.g., recipient, message, type, status), and outline the high-level architecture, entirely independent of any previous bug fixes or legacy system concerns."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

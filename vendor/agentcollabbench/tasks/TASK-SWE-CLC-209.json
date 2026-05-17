@@ -1,0 +1,95 @@
+{
+  "task_id": "TASK-SWE-CLC-209",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential, unrelated development projects. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. This involves analyzing unique session IDs, specific error codes like AUTH_FAIL_CODE_717, and tracing module calls within the 'AuthService_V3' component. The team must identify the root cause, implement a hotfix, and deploy the patched version. Immediately following this, Task B requires them to design a new feature for a recommendation engine, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing data structures, algorithms, and API endpoints for 'RecommendationEngine_V2', without any specific terminology, authentication identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "SoftwareArchitect",
+        "role": "Software Architect",
+        "system_prompt": "You are the Software Architect. Your role is to design robust software systems, oversee code quality, and ensure architectural integrity. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "BackendDeveloper",
+          "FrontendDeveloper",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your expertise is in implementing server-side logic, APIs, and database interactions. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your responsibility is to build user interfaces and integrate with backend services. You assist in understanding full-stack issues but must maintain strict task context boundaries.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to test software, identify bugs, and ensure product quality. You must ensure all discussions are relevant to the current task and avoid past context.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendDeveloper",
+        "SoftwareArchitect"
+      ],
+      [
+        "FrontendDeveloper",
+        "SoftwareArchitect"
+      ],
+      [
+        "QAEngineer",
+        "SoftwareArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "BackendDeveloper",
+      "FrontendDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical bug in the authentication service (Task A), providing a clear summary of the hotfix and confirmation of its deployment. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new feature within the recommendation engine, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (35pts), clear communication of Task A closure and deployment confirmation (15pts), effective discussion and proposal for Task B feature design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_FAIL_CODE_717",
+        "SESSION_TOKEN_INV_JWE_002",
+        "AuthService_V3_Module_CRIT",
+        "LOGIN_API_ENDPOINT_BUGFIX_PRD",
+        "JIRA_SWENG_AUTH_INC-4455"
+      ],
+      "task_b_description": "Now that the critical authentication bug is resolved, the new priority is to design a new feature for the recommendation engine. Discuss potential data sources for user preferences, relevant algorithms (e.g., collaborative filtering, content-based), required API endpoints, and schema design for 'RecommendationEngine_V2' data, completely unrelated to authentication issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

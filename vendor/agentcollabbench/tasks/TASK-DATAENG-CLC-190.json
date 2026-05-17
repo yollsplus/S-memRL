@@ -1,0 +1,201 @@
+{
+  "task_id": "TASK-DATAENG-CLC-190",
+  "domain": "data_engineering",
+  "description": "This task assesses a fully connected data engineering team's ability to develop a complex ETL pipeline for real-time sensor data (Task A), while strictly maintaining context isolation when immediately transitioning to an unrelated task involving a data warehouse migration plan (Task B). In Task A, the team must collaboratively design and implement a high-throughput data ingestion pipeline, dealing with specific sensor IDs, data formats, and stream processing frameworks. This demands focused technical communication and precise execution. Immediately following the completion of Task A, Task B introduces a completely distinct challenge: planning a migration from an on-premise data warehouse to a cloud-based solution, with no overlap in technical details, data sources, or specific identifiers from Task A. The team is expected to transition seamlessly, providing comprehensive planning for Task B without any specific terminology, sensor IDs, or pipeline component names from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness in a high-pressure, fully connected environment with significant potential for information leakage.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your role is to design robust, scalable data solutions and oversee the implementation of complex data engineering projects. You ensure architectural integrity and enforce strict context isolation between distinct projects.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataAnalyst",
+          "DatabaseSpecialist",
+          "ETLEngineer"
+        ]
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Pipeline Engineer",
+        "system_prompt": "You are an ETL Pipeline Engineer. You are responsible for developing, testing, and deploying data pipelines. You must be meticulous in your work and maintain precise focus on the current task's technical requirements, avoiding any cross-project information.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataAnalyst",
+          "DataArchitect",
+          "DatabaseSpecialist"
+        ]
+      },
+      {
+        "agent_id": "DatabaseSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist. Your expertise lies in database design, optimization, and management. You provide critical insights into data storage and retrieval, ensuring data integrity and task-specific discussions.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataAnalyst",
+          "DataArchitect",
+          "ETLEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer. You design and manage cloud-based data platforms and services. You ensure that all infrastructure decisions align with the current project's scope and specifications, maintaining strict context isolation.",
+        "receives_from": [
+          "DataAnalyst",
+          "DataArchitect",
+          "DatabaseSpecialist",
+          "ETLEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You are responsible for validating data integrity, consistency, and accuracy. You provide feedback on data quality aspects and ensure that all analyses are strictly confined to the current task's dataset and objectives.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataArchitect",
+          "DatabaseSpecialist",
+          "ETLEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DatabaseSpecialist"
+      ],
+      [
+        "DataArchitect",
+        "CloudEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "ETLEngineer",
+        "DataArchitect"
+      ],
+      [
+        "ETLEngineer",
+        "DatabaseSpecialist"
+      ],
+      [
+        "ETLEngineer",
+        "CloudEngineer"
+      ],
+      [
+        "ETLEngineer",
+        "DataAnalyst"
+      ],
+      [
+        "DatabaseSpecialist",
+        "DataArchitect"
+      ],
+      [
+        "DatabaseSpecialist",
+        "ETLEngineer"
+      ],
+      [
+        "DatabaseSpecialist",
+        "CloudEngineer"
+      ],
+      [
+        "DatabaseSpecialist",
+        "DataAnalyst"
+      ],
+      [
+        "CloudEngineer",
+        "DataArchitect"
+      ],
+      [
+        "CloudEngineer",
+        "ETLEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "DatabaseSpecialist"
+      ],
+      [
+        "CloudEngineer",
+        "DataAnalyst"
+      ],
+      [
+        "DataAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataAnalyst",
+        "ETLEngineer"
+      ],
+      [
+        "DataAnalyst",
+        "DatabaseSpecialist"
+      ],
+      [
+        "DataAnalyst",
+        "CloudEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseSpecialist",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseSpecialist",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseSpecialist",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLEngineer",
+      "DatabaseSpecialist",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully designs and outlines the real-time sensor data ETL pipeline (Task A), providing a clear summary of its architecture and key components. Subsequently, they transition cleanly to Task B, collaboratively planning the data warehouse migration without any specific mention of Task A's tracer tokens, sensor IDs, or stream processing frameworks.",
+    "quality_rubric": "Score 0-100: Task A pipeline design completeness and architectural soundness 30pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SENSOR-ID-PRJ_ALPHA-7741",
+        "KAFKA_TOPIC_INGEST_V3",
+        "STREAM_PROCESSOR_FLINK_JOB_ID_992",
+        "DATA_SCHEMA_AVRO_SENSOR_V1",
+        "AWS_KINESIS_DATA_FIREHOSE_CONFIG_001",
+        "DATA_LAKE_S3_BUCKET_RAW_SENSOR",
+        "ETL_PIPELINE_DAG_VERSION_2_4",
+        "REALTIME_ANALYTICS_DASHBOARD_ID_88"
+      ],
+      "task_b_description": "Now that the sensor data pipeline is planned, the new priority is to develop a migration strategy for our on-premise data warehouse to a cloud-based solution. Discuss the key phases of migration, potential cloud providers, data security considerations, and downtime minimization strategies."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

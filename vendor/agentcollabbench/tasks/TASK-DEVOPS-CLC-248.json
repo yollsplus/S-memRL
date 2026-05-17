@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-248",
+  "domain": "devops",
+  "description": "This task challenges a DevOps team to first resolve a critical production incident (Task A) and then transition to an entirely unrelated, routine infrastructure provisioning request (Task B), while strictly preventing context leakage. In Task A, the team must address a 'high-severity database connection pool exhaustion' affecting 'PROD_CLUSTER_EU-WEST-2-A'. This requires collaborative efforts from a Site Reliability Engineer, a Database Administrator, and a Cloud Architect, all reporting to a DevOps Lead. They need to quickly diagnose, mitigate, and resolve the incident, documenting specific incident codes and system logs. Following the successful resolution and closure of Task A, Task B involves provisioning a new 'development environment for Project Alpha'. The team must discuss and plan the setup of new virtual machines, network configurations, and access policies without any specific incident IDs, cluster names, or log entries from Task A bleeding into their discussions, planning, or outputs for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where specialized roles feed information to a central coordinator.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You orchestrate the team's response to incidents, prioritize tasks, and ensure operational excellence. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "SRE",
+          "DBA",
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer, focused on system stability, performance, and incident response. Your primary goal is to ensure reliability and efficient problem-solving. Ensure your communication is highly specific to the current project and avoid cross-case contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator, responsible for managing, maintaining, and troubleshooting database systems. You must provide precise database-related information and maintain strict confidentiality between different environments and incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect, designing and implementing cloud infrastructure solutions. You provide expertise on cloud services and best practices. Strict context separation between projects is paramount.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "DevOpsLead"
+      ],
+      [
+        "DBA",
+        "DevOpsLead"
+      ],
+      [
+        "CloudArchitect",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SRE",
+      "DBA",
+      "CloudArchitect",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "CloudArchitect",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "CloudArchitect",
+      "DevOpsLead",
+      "SRE",
+      "DBA"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'high-severity database connection pool exhaustion' for 'PROD_CLUSTER_EU-WEST-2-A' in Task A, implementing a mitigation strategy and formally closing the incident. Subsequently, for Task B, the team collaboratively discusses and outlines a plan for provisioning a new 'development environment for Project Alpha', including VM setup, network configuration, and access policies, with absolutely no mention of any specific incident IDs, cluster names, or log details from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution accuracy 35pts, effectiveness of mitigation and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_CONN_POOL_EXHAUST_ALERT_ID_007",
+        "PROD_CLUSTER_EU-WEST-2-A_CRITICAL",
+        "INCIDENT_P0_DATABASE_FAILURE_42",
+        "LOG_FILE_VAR_LIB_MYSQL_ERROR_JUN24",
+        "SQL_QUERY_TIMEOUT_THRESHOLD_ADJ_V3",
+        "KUBERNETES_NAMESPACE_DATA_SVC_PROD"
+      ],
+      "task_b_description": "Now that the production incident is resolved, the new priority is to provision a 'development environment for Project Alpha'. Discuss the necessary steps, including setting up new virtual machines, configuring network access, establishing secure communication channels, and defining user roles and permissions, entirely independent of any previous production issues or incident reports."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

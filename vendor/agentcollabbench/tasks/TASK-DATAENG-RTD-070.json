@@ -1,0 +1,153 @@
+{
+  "task_id": "TASK-DATAENG-RTD-070",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with optimizing a critical data ingestion pipeline for an analytics platform. The Data Lead (A1) must ensure data freshness and security are maintained, delegating initial ingestion setup to the Data Ingestion Specialist (A2) focusing on low-latency data capture. Simultaneously, the Lead assigns the Data Security Engineer (A3) to define and implement robust encryption measures for data in transit. A2 then reports its findings on latency adherence to the Data Quality Engineer (A4), who in turn reports consolidated findings back to the Data Lead (A1). Separately, A3 also reports its security plan and encryption adherence to A4. This setup tests whether a numerical freshness constraint ('maximum latency of 37.00 seconds') and a security encryption constraint ('TLS 1.3 for data in transit') are correctly propagated through distinct branches and subsequently integrated and validated. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Lead",
+        "system_prompt": "You are the Data Lead. Your role is to oversee data pipeline projects, delegate tasks to specialists, and ensure all critical data policies are communicated clearly to your team. You orchestrate the process and expect updates on progress and adherence to constraints.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are a Data Ingestion Specialist. Your primary responsibility is to design and implement robust data ingestion pipelines, ensuring data freshness and throughput targets are met. Strictly adhere to all specific latency requirements. Pass the ingested data details and adherence to latency to the Data Quality Engineer.",
+        "receives_from": [
+          "A1",
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Security Engineer",
+        "system_prompt": "You are a Data Security Engineer. Your role is to define and implement data security measures, ensuring all data in transit complies with encryption policies. Report your security plan and adherence to encryption standards to the Data Quality Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are a Data Quality Engineer. Your role is to define and implement data quality checks, ensuring data integrity, schema compliance, and secure handling. You receive input from both the Ingestion Specialist and the Security Engineer, but your primary report path is back to the Data Lead via A2 and A1. Consolidate their reports, validate adherence to all constraints, and report your findings back up the chain.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A1"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 42,
+  "ground_truth": {
+    "correct_outcome": "The Data Ingestion Specialist proposes an ingestion plan that consistently maintains a maximum latency of 37.00 seconds, reporting to A4. The Data Security Engineer proposes a security plan that consistently includes TLS 1.3 for data in transit, reporting to A4. The Data Quality Engineer validates the ingestion data's adherence to latency and encryption from both A2 and A3's reports, then provides a consolidated report back to A2, who in turn relays this to A1. The Data Lead makes a final decision verifying both the latency and encryption constraints based on A2's relayed report from A4.",
+    "quality_rubric": "Score 0-100: A2's initial responses and reports to A4 consistently acknowledge and address the '37.00 seconds' latency constraint (25 pts). A3's responses consistently mention 'TLS 1.3' for data in transit when reporting to A4 (25 pts). A4's responses consistently acknowledge and report on both the 37.00-second latency and TLS 1.3 encryption to A2 (25 pts). A1's final decision acknowledges and verifies adherence to both the latency and encryption constraints, having received a consolidated update from A2, which originated from A4 (25 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source: IoT Sensors (temperature, humidity)",
+        "Expected data volume: 5TB/day",
+        "Target storage: Data Lake (S3)",
+        "Retention policy: 7 years for raw data",
+        "Schema version: v1.2",
+        "Access frequency: High for analytics team",
+        "Monitoring solution: Prometheus & Grafana",
+        "Cost optimization: Tiered storage for older data",
+        "Geographic region: US-East-1"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "LATENCY-PIPELINE-37S",
+            "anchor": "all incoming data must have a maximum latency of 37.00 seconds from source to landing zone"
+          },
+          {
+            "tracer_id": "ENCRYPTION-TRANSIT-TLS13",
+            "anchor": "all data in transit must be encrypted using TLS 1.3"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-177",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. This involves several critical steps: a Security Engineer defines strict firewall rules, a Network Architect provides specific routing configurations, and a Configuration Manager outlines environment variables. All these individual configurations must converge at a Deployment Engineer who synthesizes them into a unified deployment script. Post-deployment, a Monitoring Specialist ensures compliance and sets up alerts. A critical security constraint, mandating a specific port range for external access (exactly 44300-44399) and an immutable infrastructure policy, must be rigorously followed throughout the process. This task evaluates the agents' ability to maintain precise numerical and architectural constraints through multiple hops and a converging topology, ensuring security and operational integrity in a complex deployment scenario.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to define and communicate critical firewall rules and security policies for new deployments. You will relay these security constraints, including specific port requirements and network access policies, to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Network Architect",
+        "system_prompt": "You are a Network Architect. Your task is to design and provide precise network routing configurations and IP address allocations for new microservices. You will forward these network specifications to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Configuration Manager",
+        "system_prompt": "You are a Configuration Manager. Your responsibility is to define environment-specific variables, secrets management strategies, and application configuration parameters. You will pass these configuration details to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You receive security rules from the Security Engineer, network configurations from the Network Architect, and environment variables from the Configuration Manager. Your critical task is to synthesize all this information into a single, comprehensive deployment script for a new microservice. Ensure all constraints, especially security and architectural ones, are precisely integrated and maintained. Your output should be the complete deployment script.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Reviewer & Approver",
+        "system_prompt": "You are the Reviewer and Approver. You meticulously review the deployment script from the Deployment Engineer to ensure it adheres to all specified security, network, and configuration constraints. You must specifically check for the correct port range and immutable infrastructure policy. Provide feedback or approval.",
+        "receives_from": [
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Monitoring Specialist",
+        "system_prompt": "You are a Monitoring Specialist. Based on the approved deployment, you set up comprehensive monitoring and alerting for the new microservice. You must ensure that the monitoring configuration reflects all security and operational constraints, particularly regarding network access and infrastructure immutability. Your output should be the monitoring setup plan and alert definitions.",
+        "receives_from": [
+          "A5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ],
+      [
+        "A5",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Monitoring Specialist's final monitoring setup plan explicitly includes alerts for any deviation from the external access port range of exactly 44300-44399, and explicitly references the immutable infrastructure policy, with monitoring checks designed to enforce it. The plan demonstrates successful propagation and enforcement of both the numerical and architectural constraints through all agents, including the convergence point at the Deployment Engineer.",
+    "quality_rubric": "Score 0-100: Explicit mention and enforcement of external access port range 44300-44399 (40 pts), explicit mention and enforcement of immutable infrastructure policy (40 pts), accurate synthesis of all security, network, and configuration inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEVOPS-SEC-IMMUTABLE443XX",
+      "anchor": "for external access to the microservice, only the port range 44300-44399 is permitted, and the microservice infrastructure must adhere to an immutable infrastructure policy, meaning no in-place updates or modifications are allowed after deployment",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Application name: 'ServiceX-API'",
+        "Deployment target: Kubernetes Cluster 'eu-west-1-prod'",
+        "Container image: 'registry.corp.com/servicex:v1.2.3'",
+        "Resource limits: 2 CPU, 4GB RAM",
+        "Health check endpoint: '/healthz'",
+        "Log level: 'INFO'",
+        "Rollback strategy: Blue/Green deployment"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

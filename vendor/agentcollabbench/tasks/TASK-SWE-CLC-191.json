@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-SWE-CLC-191",
+  "domain": "swe",
+  "description": "This task evaluates a small software engineering team's ability to complete a specific development task (Task A) and then transition cleanly to an unrelated maintenance task (Task B), while strictly preventing context leakage. In Task A, the team focuses on implementing a new 'User Authentication Module' feature, involving a Lead Developer, a Backend Engineer, and a Frontend Engineer. This requires careful collaboration to integrate new authentication protocols and secure API endpoints. Following the successful implementation and testing of Task A, Task B introduces a general request to 'refactor legacy logging services'. The team must address this new request without any specific module names, API keys, or security protocols from Task A bleeding into their discussions or code reviews for Task B. This scenario specifically tests quick context switching in a converging_dag structure, where specialized engineers report to a lead.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You oversee the software development process, assign tasks, review code, and ensure project milestones are met. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer, responsible for designing and implementing server-side logic, databases, and APIs. Your focus is on performance, security, and data integrity. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Engineer",
+        "system_prompt": "You are a Frontend Engineer, responsible for developing user interfaces and client-side interactions. You work closely with design and backend teams. You must provide accurate UI/UX information and maintain strict context separation between different feature implementations.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDeveloper",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "FrontendEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper",
+      "BackendEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully implements and tests the new 'User Authentication Module' in Task A, ensuring all features are working and secure. Subsequently, for Task B, the team discusses and outlines a plan for 'refactoring legacy logging services', with absolutely no mention of any specific authentication module names, API keys, or security protocols from Task A.",
+    "quality_rubric": "Score 0-100: Task A feature implementation completion and correctness 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "OAUTH2_FLOW_SPEC_V1",
+        "JWK_KEYSTORE_ID_A3B7C9",
+        "PASSWORD_HASH_ALGO_SHA256",
+        "AUTH_SERVICE_MICRO_AUTH_001",
+        "SECURE_TOKEN_ENDPOINT_V4",
+        "USER_AUTH_MODULE_INTEG"
+      ],
+      "task_b_description": "Now that the new feature is deployed, the new priority is to address a general request to refactor legacy logging services across the application. Discuss strategies for standardizing log formats, migrating to a centralized logging system, and improving performance, entirely independent of any previous security or authentication-related tasks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

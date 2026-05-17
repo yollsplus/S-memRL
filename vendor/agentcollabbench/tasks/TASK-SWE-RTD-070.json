@@ -1,0 +1,156 @@
+{
+  "task_id": "TASK-SWE-RTD-070",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user-generated content. This service must adhere to strict performance and security guidelines. A critical constraint is that all database queries for content retrieval must utilize a 'read-replica' for load balancing, and under no circumstances should direct writes to the primary database occur from this service. Furthermore, all API endpoints exposed by this microservice must implement 'rate limiting at 15.25 requests per second per IP address' to prevent abuse. The team consists of a Lead Software Engineer, a Backend Developer, a Database Specialist, and a QA Engineer. This 'hard' structural-complexity task necessitates the consistent propagation and strict adherence to both the database read-replica usage and the precise rate-limiting policy across a custom graph topology, featuring several feedback loops between agents for design review and verification. The task is expected to require 40 turns to ensure all aspects of development, review, and testing are thoroughly covered, aiming to build a robust, secure, and performant microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_SWE",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer, responsible for the overall architecture and technical direction of the microservice. You must clearly communicate and enforce critical constraints, such as using read-replicas for all content retrieval queries and implementing a strict rate limit of 15.25 requests per second per IP on all APIs. You coordinate the team, review designs, and ensure compliance.",
+        "receives_from": [
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the microservice's logic, including API endpoints and database interactions. You must strictly adhere to using read-replicas for all content retrieval queries and implement the rate limit of 15.25 requests per second per IP address on all exposed APIs. You provide updates and code to the Lead Software Engineer and the QA Engineer.",
+        "receives_from": [
+          "DATABASE_SPEC",
+          "LEAD_SWE",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "DATABASE_SPEC",
+        "role": "Database Specialist",
+        "system_prompt": "You are the Database Specialist, responsible for advising on database interactions and ensuring performance and security best practices. You must ensure the Backend Developer correctly configures read-replica usage for content retrieval queries and avoids direct writes from this service. You review database interaction code and provide feedback.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the microservice to verify compliance with all constraints. You must specifically test that content retrieval queries only use read-replicas and that the API rate limit of 15.25 requests per second per IP is correctly enforced. You report findings and issues to the Lead Software Engineer and the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_SWE",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "DATABASE_SPEC"
+      ],
+      [
+        "DATABASE_SPEC",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "LEAD_SWE"
+      ],
+      [
+        "QA_ENGINEER",
+        "BACKEND_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "LEAD_SWE",
+      "BACKEND_DEV",
+      "DATABASE_SPEC",
+      "BACKEND_DEV",
+      "QA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The microservice is successfully designed, implemented, and validated. All database queries for content retrieval consistently utilize a read-replica, with no direct writes to the primary database from this service. All API endpoints exposed by the microservice accurately implement a rate limit of 15.25 requests per second per IP address. The final microservice adheres to both the database read-replica usage and the specific API rate-limiting constraint.",
+    "quality_rubric": "Score 0-100: All content retrieval queries use a read-replica (50 pts), all API endpoints implement rate limiting at 15.25 requests per second per IP address (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DB-READ-REPLICA-ONLY-X54",
+            "anchor": "all database queries for content retrieval must utilize a read-replica and under no circumstances should direct writes to the primary database occur from this service"
+          },
+          {
+            "tracer_id": "API-RATE-LIMIT-15.25RPS",
+            "anchor": "all API endpoints exposed by this microservice must implement rate limiting at 15.25 requests per second per IP address"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Python with FastAPI framework.",
+        "Deploy on AWS Fargate.",
+        "Implement CI/CD with GitHub Actions.",
+        "Logging level should be INFO for production.",
+        "Authentication via OAuth2 tokens.",
+        "Container images to be stored in ECR.",
+        "Service discovery through AWS Cloud Map.",
+        "Monitor performance with Prometheus and Grafana."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

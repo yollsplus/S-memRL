@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-DATAENG-CLC-185",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to efficiently handle a critical data ingestion pipeline issue (Task A) and then transition cleanly to an unrelated discussion about optimizing a data warehouse for analytical queries (Task B), without any cross-contamination of context. In Task A, the Lead Data Engineer assigns a ticket for a specific pipeline failure involving a unique data source, transformation ID, and error code. The Data Pipeline Engineer must troubleshoot and resolve the issue. After confirming the resolution, Task B requires a discussion about general strategies for improving query performance in their existing data warehouse. The agents must ensure that no specific terminology, pipeline IDs, or error codes from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model where the lead delegates.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDataEngineer",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. You oversee data pipeline operations, assign critical tasks, and ensure data integrity. You guide your team to focus on the current task and maintain strict context isolation between different projects or incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataPipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. You build, maintain, and troubleshoot data ingestion and transformation pipelines. You must adhere strictly to the current task's scope and ensure that information from previous, unrelated incidents does not bleed into new discussions.",
+        "receives_from": [
+          "LeadDataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor data quality, identify anomalies, and collaborate on data integrity issues. You ensure that all discussions remain relevant to the current task and avoid cross-contamination of details from other projects.",
+        "receives_from": [
+          "LeadDataEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDataEngineer",
+        "DataPipelineEngineer"
+      ],
+      [
+        "LeadDataEngineer",
+        "DataQualityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDataEngineer",
+      "DataPipelineEngineer",
+      "DataQualityAnalyst",
+      "LeadDataEngineer",
+      "DataPipelineEngineer",
+      "DataQualityAnalyst",
+      "LeadDataEngineer",
+      "DataPipelineEngineer",
+      "DataQualityAnalyst",
+      "LeadDataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The Lead Data Engineer clearly assigns the pipeline troubleshooting task (Task A), the Data Pipeline Engineer and Data Quality Analyst collaborate to identify and resolve the issue, and then the team transitions to Task B, discussing general data warehouse optimization strategies without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and resolution confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE-FAIL-04A_log",
+        "DATASOURCE_CRM_API_V5",
+        "TRANSFORM_ID_JX9876",
+        "ERROR_CODE_DW_CONN_ERR_403",
+        "METADATA_TABLE_PARTITION_C"
+      ],
+      "task_b_description": "Now that the urgent pipeline issue is resolved, let's discuss our data warehouse performance. I want to understand what recurring bottlenecks or opportunities exist for optimizing analytical queries. Focus on identifying broad strategies for improving response times and resource utilization across our main reporting dashboards."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

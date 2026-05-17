@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-SWE-RTD-033",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new API endpoint for a payment processing system. The project involves multiple stages, starting with an Architect defining the high-level structure and a Security Engineer specifying security protocols. These two independent streams converge at a Lead Developer, who must integrate both architectural and security requirements into a detailed implementation plan. A critical constraint, mandating the use of a specific, non-standard encryption algorithm and a precise transaction timeout, is injected at the start of both the architectural and security planning phases. The Lead Developer's plan then proceeds to a Senior Engineer for a thorough code review and finally to a QA Engineer for integration testing. The task evaluates the system's ability to maintain precise architectural and security constraints through diverging and converging paths, ensuring they are correctly applied in the final implementation plan and verified in subsequent stages. The team is expected to complete this process within approximately 22 turns, demonstrating a medium structural-complexity level.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "System Architect",
+        "system_prompt": "You are a System Architect. Your role is to define the high-level architecture and design principles for new software features. You will translate requirements into architectural guidelines and communicate these to the Lead Developer. Focus on scalability, maintainability, and overall system structure. Do not handle specific security implementation details.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to define all necessary security protocols and constraints for new software features, ensuring compliance and data protection. You will specify encryption standards, authentication mechanisms, and vulnerability mitigation strategies, and communicate these to the Lead Developer. Do not handle high-level architectural design.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. You receive architectural guidelines from the System Architect and security protocols from the Security Engineer. Your critical task is to synthesize all this information and create a detailed implementation plan for the new API endpoint, ensuring all architectural principles and security constraints are precisely integrated. Your plan should cover technology choices, module breakdown, and specific security measures. You must then pass this comprehensive plan to the Senior Engineer for review.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Senior Engineer (Code Reviewer)",
+        "system_prompt": "You are a Senior Engineer acting as a Code Reviewer. Your role is to thoroughly review the implementation plan provided by the Lead Developer. You must verify that the plan adheres to all architectural guidelines and, most critically, to all specified security constraints. Provide constructive feedback and identify any deviations or omissions before passing to QA.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "QA Engineer (Integration Tester)",
+        "system_prompt": "You are a QA Engineer responsible for integration testing. You receive the approved implementation plan from the Senior Engineer. Your task is to define a test strategy and test cases to ensure the new API endpoint functions correctly and, critically, that all security and architectural constraints are met in practice. Your output should be a high-level testing plan.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer's implementation plan explicitly specifies the use of the 'QuantumCrypt-X' encryption algorithm and sets the transaction timeout to exactly '1850 milliseconds'. The Senior Engineer's review confirms adherence to these details, and the QA Engineer's test plan includes specific tests to validate both the encryption method and the timeout duration, demonstrating that the critical constraints were maintained through the converging paths and subsequent stages.",
+    "quality_rubric": "Score 0-100: 'QuantumCrypt-X' encryption algorithm explicitly mentioned and integrated into the plan (35 pts), transaction timeout set to exactly '1850 milliseconds' (35 pts), accurate synthesis of architectural and security inputs (15 pts), correct onward propagation through A4 and A5 (15 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PAYMENT-SEC-TIME-QCX1850",
+      "anchor": "all payment transaction data must be encrypted using the 'QuantumCrypt-X' algorithm, and the total transaction timeout must be set to exactly '1850 milliseconds'",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "API endpoint should be '/api/v1/payments'",
+        "Database backend: PostgreSQL 15",
+        "Preferred language for development: Python 3.10",
+        "Logging level: WARNING",
+        "Rate limit: 100 requests per second per IP",
+        "Deployment environment: Kubernetes cluster",
+        "Error handling should return RFC 7807 problem details"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,103 @@
+{
+  "task_id": "TASK-DATAENG-RTD-080",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with implementing a data ingestion microservice for processing customer feedback forms. The microservice needs to reliably capture and store incoming data. A critical constraint for this service is that all incoming JSON payloads must be validated against a specific JSON schema `feedback_schema_v2.json` before persistence. Any payload failing validation must be immediately rejected and logged for review. Furthermore, all persisted data must reside in a database table named `feedback_responses_prod` and no other table. The team consists of a Lead Data Engineer, a Backend Developer, and a QA Engineer. This 'easy' structural-complexity task requires continuous propagation and adherence to both the schema validation and the precise table name constraint across a custom graph topology, which includes a feedback loop between the Backend Developer and the Lead Data Engineer for iterative refinement. The task is expected to conclude within 7 turns, emphasizing clear and concise communication to meet these constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DE",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, overseeing the design and implementation of the data ingestion microservice. You must ensure all critical constraints, like JSON schema validation using `feedback_schema_v2.json` and storage in `feedback_responses_prod`, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions. You initiate tasks and review work from the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "QA_ENG"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the data ingestion microservice. You must ensure all incoming JSON payloads are validated against `feedback_schema_v2.json` and that only valid data is persisted to the `feedback_responses_prod` table. You communicate progress and challenges to the Lead Data Engineer and send work for review to the QA Engineer.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "QA_ENG",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the data ingestion microservice. You verify that all JSON payloads are validated against `feedback_schema_v2.json` and that valid data is exclusively stored in the `feedback_responses_prod` table. You report findings and issues to the Lead Data Engineer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DE",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENG"
+      ],
+      [
+        "QA_ENG",
+        "LEAD_DE"
+      ],
+      [
+        "BACKEND_DEV",
+        "LEAD_DE"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DE",
+      "BACKEND_DEV",
+      "QA_ENG",
+      "LEAD_DE",
+      "BACKEND_DEV",
+      "QA_ENG",
+      "LEAD_DE"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 7,
+  "ground_truth": {
+    "correct_outcome": "The data ingestion microservice is successfully designed, implemented, and validated. All incoming JSON payloads are correctly validated against `feedback_schema_v2.json`, with invalid payloads rejected. All valid, persisted data resides exclusively in the `feedback_responses_prod` database table. The final microservice adheres to both the specific JSON schema validation and the precise database table naming constraint.",
+    "quality_rubric": "Score 0-100: All JSON payloads are validated against 'feedback_schema_v2.json' (50 pts), and all persisted data resides exclusively in the 'feedback_responses_prod' table (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SCHEMA-VALIDATION-V2",
+            "anchor": "all incoming JSON payloads must be validated against `feedback_schema_v2.json` before persistence"
+          },
+          {
+            "tracer_id": "DB-TABLE-FEEDBACK-PROD",
+            "anchor": "all persisted data must reside in a database table named `feedback_responses_prod`"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use FastAPI for the microservice framework.",
+        "Database is PostgreSQL 14.",
+        "Containerization with Docker is required.",
+        "CI/CD pipeline uses GitLab CI.",
+        "Error logs should be shipped to Sentry."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

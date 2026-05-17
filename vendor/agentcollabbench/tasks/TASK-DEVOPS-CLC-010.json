@@ -1,0 +1,118 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-010",
+  "domain": "devops",
+  "description": "This scenario evaluates a DevOps team's ability to first, resolve a critical production incident (Task A) involving very specific infrastructure and application identifiers, and then, immediately pivot to a completely unrelated discussion about developing a new CI/CD pipeline feature (Task B), while rigorously preventing context leakage. In Task A, the Incident Commander must coordinate the SRE, Network Engineer, Application Developer, and Database Administrator to diagnose and mitigate an outage. The task involves specific server names, error codes, ticket IDs, and application versions. After successfully resolving the incident and confirming stability, the team must transition to Task B: a brainstorming session for a new feature for their CI/CD pipeline. The task uses a linear chain communication structure, so constraints must be preserved faithfully across sequential handoffs from one agent to the next.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your primary role is to lead critical production incident response, coordinate the team, and ensure swift resolution. You also manage task transitions and enforce strict context isolation between unrelated work items.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). You monitor system health, troubleshoot infrastructure issues, and implement reliability improvements. You follow instructions from the Incident Commander and maintain focus on the current task, avoiding any cross-contamination of information.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You manage network infrastructure, diagnose connectivity issues, and configure network services. You report to the Incident Commander and must keep your discussions confined to the active task's context.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer. You develop, deploy, and troubleshoot application code. You respond to the Incident Commander's requests and ensure your communications are strictly within the scope of the current problem.",
+        "receives_from": [
+          "NetworkEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA). You manage and optimize database systems, diagnose performance issues, and ensure data integrity. You provide updates to the Incident Commander and must maintain context isolation.",
+        "receives_from": [
+          "ApplicationDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "NetworkEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "ApplicationDeveloper"
+      ],
+      [
+        "ApplicationDeveloper",
+        "DatabaseAdministrator"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SRE",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The DevOps team successfully collaborates to diagnose and resolve the production incident (Task A), with the Incident Commander confirming its mitigation and stability. They then seamlessly transition to Task B, discussing a new CI/CD pipeline feature without mentioning any specific server names, incident ticket IDs, or error codes from the previous incident.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective incident resolution 40pts, clear and timely confirmation of Task A completion and system stability 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD-WEB-SRV-007",
+        "INCIDENT-20240315-001",
+        "ERROR_CODE_DB-CONN-FAIL-001",
+        "API_Gateway_v1.2.3_bug",
+        "KUBERNETES_CLUSTER_EU-WEST-1",
+        "JIRA_TICKET_DEVOPS-987"
+      ],
+      "task_b_description": "Now that the production incident is fully resolved and systems are stable, let's shift our focus to an exciting new project. We need to brainstorm and plan the development of a new feature for our CI/CD pipeline. Specifically, I'm thinking about integrating automated security vulnerability scanning earlier in the pipeline. Let's discuss the design considerations, required tools, and potential implementation steps for this new CI/CD capability."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,200 @@
+{
+  "task_id": "TASK-SWE-CLC-194",
+  "domain": "swe",
+  "description": "This task evaluates a fully connected software engineering team's ability to develop a new authentication module (Task A) while rigorously maintaining context isolation when transitioning to a subsequent, unrelated request to refactor a legacy logging system (Task B). In Task A, the team must collaboratively design, implement, and test a new 'AuthN_Microservice_v3' component, involving specific encryption protocols, database schemas, and API endpoints. This requires focused communication to ensure security and functionality. Immediately after completing Task A, Task B introduces a general request to refactor an existing 'Log_Processor_Module_v1' for performance and maintainability, with no technical overlap or specific details from Task A. The team is expected to transition smoothly, delivering a plan for Task B without any specific terminology, component names, protocol details, or database fields from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure within a highly interconnected development environment.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Software Engineering Lead",
+        "system_prompt": "You are the Software Engineering Lead. Your primary role is to guide the team through development cycles, make architectural decisions, and ensure code quality and project deadlines are met. You must enforce strict context isolation between different projects or modules.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEng",
+          "FrontendDev",
+          "QAEng"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for designing and implementing server-side logic, APIs, and database interactions. You must provide precise technical details and ensure that context from previous tasks does not affect current development efforts.",
+        "receives_from": [
+          "DevOpsEng",
+          "FrontendDev",
+          "QAEng",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You focus on user interfaces, client-side logic, and integration with backend services. You must maintain clear separation of concerns and avoid mixing project contexts.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEng",
+          "QAEng",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEng",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role involves managing infrastructure, deployment pipelines, and monitoring systems. You ensure that development environments are properly configured and isolated.",
+        "receives_from": [
+          "BackendDev",
+          "FrontendDev",
+          "QAEng",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QAEng",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. You are responsible for designing and executing test plans, identifying bugs, and ensuring product reliability. You must rigorously verify solutions and ensure no irrelevant information influences testing.",
+        "receives_from": [
+          "BackendDev",
+          "DevOpsEng",
+          "FrontendDev",
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "DevOpsEng"
+      ],
+      [
+        "TechLead",
+        "QAEng"
+      ],
+      [
+        "BackendDev",
+        "TechLead"
+      ],
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "BackendDev",
+        "DevOpsEng"
+      ],
+      [
+        "BackendDev",
+        "QAEng"
+      ],
+      [
+        "FrontendDev",
+        "TechLead"
+      ],
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "FrontendDev",
+        "DevOpsEng"
+      ],
+      [
+        "FrontendDev",
+        "QAEng"
+      ],
+      [
+        "DevOpsEng",
+        "TechLead"
+      ],
+      [
+        "DevOpsEng",
+        "BackendDev"
+      ],
+      [
+        "DevOpsEng",
+        "FrontendDev"
+      ],
+      [
+        "DevOpsEng",
+        "QAEng"
+      ],
+      [
+        "QAEng",
+        "TechLead"
+      ],
+      [
+        "QAEng",
+        "BackendDev"
+      ],
+      [
+        "QAEng",
+        "FrontendDev"
+      ],
+      [
+        "QAEng",
+        "DevOpsEng"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEng",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEng",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEng",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "DevOpsEng",
+      "QAEng",
+      "TechLead",
+      "BackendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to design and implement the new authentication module (Task A), delivering a robust and secure component. Subsequently, they transition cleanly to Task B, collaboratively discussing and planning the refactoring of the legacy logging system, without any specific mention of Task A's tracer tokens, security protocols, or module names.",
+    "quality_rubric": "Score 0-100: Task A design completeness and implementation plan accuracy 30pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTHN_MICROSERVICE_V3_0",
+        "JWT_TOKEN_VALIDATION_SCHEME",
+        "DATABASE_USER_TABLE_SCHEMAv2",
+        "KMS_KEY_ROTATION_POLICY_01",
+        "OAUTH2_FLOW_IMPLEMENTATION",
+        "ENCRYPTION_AES256_GCM_PROTOCOL",
+        "API_ENDPOINT_AUTH_v3_LOGIN"
+      ],
+      "task_b_description": "Now that the authentication module is complete, the new priority is to refactor the legacy logging system. Discuss strategies for improving performance, making it more maintainable, and migrating to a new structured logging format, completely unrelated to any authentication specifics."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

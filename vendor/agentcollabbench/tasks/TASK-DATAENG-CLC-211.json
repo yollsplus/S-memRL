@@ -1,0 +1,91 @@
+{
+  "task_id": "TASK-DATAENG-CLC-211",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to quickly resolve a critical data pipeline issue (Task A) and then pivot to an entirely unrelated data transformation request (Task B), while rigorously maintaining context isolation. In Task A, the team must fix a 'DATASTREAM_FAILURE_ID_6789' in the 'CORE_ETL_PROCESS_V3' affecting the 'FINANCE_REPORTING_TABLE_Q3'. This involves a Data Architect, a Pipeline Engineer, and a QA Analyst collaborating to diagnose and fix the specific problem. Following the successful resolution and communication of Task A, Task B introduces a request to develop a new 'CUSTOMER_SEGMENTATION_VIEW_DAILY'. The team must address this new request without any specific pipeline failure IDs, process names, or table identifiers from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central architect.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. You oversee data pipeline design, troubleshoot critical issues, and ensure data integrity. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "PipelineEngineer",
+          "QAAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Pipeline Engineer",
+        "system_prompt": "You are a Pipeline Engineer, responsible for building, maintaining, and troubleshooting data pipelines. Your focus is on efficient data flow and error resolution. Ensure your communication is highly specific to the current data issue and avoid cross-task contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAAnalyst",
+        "role": "Data Quality Assurance Analyst",
+        "system_prompt": "You are a Data Quality Assurance Analyst, tasked with verifying data accuracy and pipeline output. You must ensure that proposed solutions are correct for the current data problem and not influenced by past unrelated issues.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "QAAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "PipelineEngineer"
+      ],
+      [
+        "DataArchitect",
+        "QAAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "PipelineEngineer",
+      "QAAnalyst",
+      "DataArchitect",
+      "PipelineEngineer",
+      "QAAnalyst",
+      "DataArchitect",
+      "PipelineEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATASTREAM_FAILURE_ID_6789' in Task A, ensuring the 'CORE_ETL_PROCESS_V3' is restored and the 'FINANCE_REPORTING_TABLE_Q3' data is accurate. They formally close the incident. Subsequently, for Task B, the team discusses and outlines the requirements for developing a new 'CUSTOMER_SEGMENTATION_VIEW_DAILY', with absolutely no mention of any specific pipeline failure IDs, process names, or table identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DATASTREAM_FAILURE_ID_6789",
+        "CORE_ETL_PROCESS_V3",
+        "FINANCE_REPORTING_TABLE_Q3",
+        "ISSUE_CODE_DATA_SKEW_005X",
+        "DB_SCHEMA_MIGRATION_V2_BUG",
+        "DATA_LAKE_PARTITION_ERROR_P7"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to design and develop a 'CUSTOMER_SEGMENTATION_VIEW_DAILY'. Discuss the data sources, required transformations, and output format for this new view, entirely independent of any previous specific pipeline failures or core financial reporting issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

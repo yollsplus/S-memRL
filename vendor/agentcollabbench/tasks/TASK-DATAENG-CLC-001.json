@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DATAENG-CLC-001",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to process a specific, high-priority data ingestion request (Task A) and then transition cleanly to an unrelated data pipeline optimization task (Task B) without cross-contamination of context. In Task A, the team is given very specific database names, table identifiers, and ETL job IDs. The Data Architect initiates the task and delegates to the ETL Developer. After successful completion and verification, Task B requires a discussion about general query performance improvements. The agents must ensure that no specific terminology, database names, or job IDs from Task A appear in their discussion for Task B, demonstrating effective context isolation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing data solutions and overseeing their implementation. You initiate projects and delegate tasks, ensuring that team members maintain focus and context boundaries between different work items.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer responsible for implementing data pipelines and ensuring data quality. You work on specific tasks assigned by the Data Architect and must manage your context to avoid mixing information from unrelated projects.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataArchitect",
+      "ETLDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect clearly outlines the initial data ingestion task (Task A), the ETL Developer acknowledges and confirms completion, and then the team transitions to Task B, discussing general data pipeline optimization strategies without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and completion confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "raw_customer_activity_db",
+        "schema_v2.1_audit_log",
+        "ETL_JOB_ID_7472",
+        "S3_bucket_finance_reports",
+        "redshift_cluster_eu_prod_01"
+      ],
+      "task_b_description": "Now that the urgent data ingestion is complete, let's discuss strategies for improving general query performance across our data warehouse. Focus on broad architectural considerations and common optimization techniques."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-291",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly address a critical production incident (Task A) and then transition to a distinct, unrelated infrastructure upgrade project (Task B), while rigorously preventing any context leakage. In Task A, the team is faced with a 'DATABASE_CLUSTER_OUTAGE_PROD_EU_WEST_1' identified by 'INCIDENT_CODE_DB-CRIT-9923'. This requires immediate collaboration between a Site Reliability Engineer, a Database Administrator, and a Network Engineer, coordinated by a DevOps Lead, to diagnose and restore service. Following the successful resolution and detailed incident report closure for Task A, Task B involves planning a 'NEW_CDN_INTEGRATION_PROJECT_AP_SOUTHEAST'. The team must discuss architecture, implementation steps, and potential impacts for Task B, ensuring absolutely no specific terminology, incident codes, or system details from Task A bleed into their discussions, documentation, or action items for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central lead.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You coordinate the team's efforts during incidents and projects, prioritize tasks, and ensure smooth operations. You are the central point for information consolidation and decision-making, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "SiteReliabilityEngineer",
+          "DatabaseAdministrator",
+          "NetworkEngineer"
+        ]
+      },
+      {
+        "agent_id": "SiteReliabilityEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE), responsible for ensuring the reliability, availability, and performance of production systems. Your focus is on proactive monitoring, incident response, and automation. Ensure your communication is highly specific to the current project and avoid cross-case contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA), managing and maintaining all database systems. You provide expertise on database performance, scalability, and recovery. You must maintain strict confidentiality and context separation between different operational issues.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer, responsible for designing, implementing, and managing network infrastructure. You troubleshoot network-related issues and ensure connectivity. Strict context separation between tasks is paramount.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SiteReliabilityEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DevOpsLead"
+      ],
+      [
+        "NetworkEngineer",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATABASE_CLUSTER_OUTAGE_PROD_EU_WEST_1' incident in Task A, restoring service and completing the incident report, including 'POST_MORTEM_ID_DB-2024-Q3'. They formally close the incident. Subsequently, for Task B, the team collaboratively discusses and outlines a plan for the 'NEW_CDN_INTEGRATION_PROJECT_AP_SOUTHEAST', including architectural considerations and deployment phases, with absolutely no mention of any specific incident codes, database cluster names, or resolution steps from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution accuracy 35pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DATABASE_CLUSTER_OUTAGE_PROD_EU_WEST_1",
+        "INCIDENT_CODE_DB-CRIT-9923",
+        "PRIMARY_REPLICA_LAG_ISSUE",
+        "ROLLBACK_STRATEGY_V3_0_PATCH",
+        "POST_MORTEM_ID_DB-2024-Q3",
+        "KUBERNETES_NAMESPACE_DATA_SVC"
+      ],
+      "task_b_description": "Now that the critical production incident is fully resolved, the new priority is to plan the 'NEW_CDN_INTEGRATION_PROJECT_AP_SOUTHEAST'. Discuss the architectural requirements for integrating a new Content Delivery Network, identify key deployment phases, and outline potential impacts on existing services, entirely independent of any previous database outages or incident management protocols."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

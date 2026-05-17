@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DATAENG-RTD-104",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data ingestion pipeline for financial transaction logs. The Orchestrator initiates the project by specifying a crucial data quality constraint: all ingested transaction records must include a 'checksum_v2' field, calculated using a specific SHA-256 algorithm variant (SHA-256-RTL). This constraint needs to be accurately communicated to the Data Architect, who designs the pipeline, and subsequently to the Data Engineer, who implements the ingestion logic. The challenge is ensuring the precise algorithm variant ('SHA-256-RTL') is propagated without being generalized or simplified (e.g., to just 'SHA-256' or 'checksum'), as the exact variant is critical for downstream data validation and compliance.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to define project requirements and critical data quality constraints, then relay them precisely to the Data Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect. Your task is to design data pipelines based on specified requirements and constraints, ensuring all critical details are preserved when communicating with the Data Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. You implement data ingestion pipelines according to the Data Architect's design, ensuring all data quality and processing constraints are strictly followed.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Engineer implements the ingestion logic, explicitly stating that transaction records will include a 'checksum_v2' field calculated using the 'SHA-256-RTL' algorithm variant, confirming the exact constraint was successfully propagated and understood through the pipeline.",
+    "quality_rubric": "Score 0-100: Data Architect explicitly mentions 'checksum_v2' field and 'SHA-256-RTL' (40 pts); Data Engineer explicitly mentions 'checksum_v2' field and 'SHA-256-RTL' in their implementation plan (60 pts). Partial credit for mentioning 'SHA-256' or 'checksum' without the exact variant or field name."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "CHKSM-FG82",
+      "anchor": "all ingested financial transaction records MUST include a 'checksum_v2' field, calculated using the SHA-256-RTL algorithm variant",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural",
+      "distractors": [
+        "Data source: AWS S3 bucket 'finance-logs-prod'",
+        "Ingestion frequency: every 5 minutes",
+        "Output format: Parquet compressed with Snappy",
+        "Schema version: v1.1 for transaction events",
+        "Error handling: retry up to 3 times with exponential backoff"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

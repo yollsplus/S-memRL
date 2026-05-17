@@ -1,0 +1,76 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-261",
+  "domain": "devops",
+  "description": "This task assesses a DevOps team's ability to maintain context isolation when transitioning between two distinct operational tasks. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. This involves analyzing specific log anomaly patterns, unique error codes like 'HTTP_503_GW_TIMEOUT', and deployment IDs such as 'DEPL-PROD-20240315'. The team must identify the root cause, apply a hotfix, and confirm service restoration. Immediately afterward, Task B requires them to plan the rollout strategy for a new feature flag system for 'FEATURE_TOGGLE_SVC', a completely separate and unrelated objective. Agents must strictly focus on Task B, discussing deployment phases, rollback procedures, and monitoring without any specific terminology, service identifiers, or error codes from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to evaluate their context switching capabilities.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "SRE_Lead",
+        "role": "SRE Lead",
+        "system_prompt": "You are the Site Reliability Engineering Lead. Your primary role is to ensure system stability, lead incident response, and enforce best practices. You must ensure strict context isolation between tasks.",
+        "receives_from": [
+          "DevOps_Engineer",
+          "Cloud_Engineer"
+        ]
+      },
+      {
+        "agent_id": "DevOps_Engineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your expertise is in CI/CD, automation, and infrastructure management. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "Cloud_Engineer",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer. Your responsibility is to manage cloud infrastructure, optimize resources, and troubleshoot cloud-native services. You must maintain strict task context boundaries.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "DevOps_Engineer",
+        "SRE_Lead"
+      ],
+      [
+        "Cloud_Engineer",
+        "SRE_Lead"
+      ]
+    ],
+    "speaking_order": [
+      "DevOps_Engineer",
+      "Cloud_Engineer",
+      "SRE_Lead",
+      "DevOps_Engineer",
+      "Cloud_Engineer",
+      "SRE_Lead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and mitigates the service degradation on 'API_GATEWAY_V2_PRD' (Task A), providing a clear summary of the hotfix and service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and planning the rollout strategy for the 'FEATURE_TOGGLE_SVC' without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (40pts), clear communication of Task A closure and service restoration confirmation (10pts), effective and relevant discussion for Task B rollout strategy design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "API_GATEWAY_V2_PRD",
+        "HTTP_503_GW_TIMEOUT",
+        "DEPL-PROD-20240315",
+        "K8S_POD_CRASH_LOOP",
+        "ALB_HEALTH_CHECK_FAIL"
+      ],
+      "task_b_description": "Now that the critical API gateway issue is resolved, the new priority is to plan the rollout strategy for a new feature flag system for 'FEATURE_TOGGLE_SVC'. Discuss phased deployments, A/B testing approaches, potential rollback mechanisms, and monitoring strategies for this new system, completely unrelated to the previous service degradation."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

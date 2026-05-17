@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-SWE-RTD-103",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new microservice that processes user financial transactions. The service needs to integrate with both an existing legacy authentication system and a new, highly-secure payment gateway. A System Architect first designs the overall component structure, considering both systems. Separately, a Security Engineer specifies critical encryption and audit logging requirements. A Performance Engineer simultaneously provides strict latency and throughput targets, including a specific non-functional requirement for message queuing. All this information converges at the Lead Developer, who must synthesize these diverse constraints into a detailed technical specification. Following this, a Code Reviewer must verify adherence to security and performance, and finally, a Deployment Engineer must configure the deployment pipeline. The core challenge is ensuring that a highly specific, multi-part security and performance constraint, injected early, survives the converging information streams and is fully reflected in the final deployment configuration. This task requires careful propagation through five agents and approximately 40 turns, suitable for a hard structural-complexity level.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "System Architect",
+        "system_prompt": "You are a System Architect responsible for designing the high-level components and data flow for new microservices. You consider integration points with existing systems and new platforms. Your output should be a conceptual design that addresses the core requirements and potential integration challenges.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer specialized in microservice security. Your role is to define strict security protocols, encryption standards, and audit logging requirements for sensitive financial applications. You must provide precise, actionable security constraints.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Performance Engineer",
+        "system_prompt": "You are a Performance Engineer. Your job is to establish non-functional requirements regarding latency, throughput, and resource utilization for microservices, especially those handling high volumes. You must specify exact performance targets and recommend architectural patterns for meeting them, including message queuing requirements.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. You receive high-level architectural designs, detailed security constraints, and specific performance targets. Your crucial task is to synthesize all this information into a comprehensive technical specification, outlining implementation details, technology choices, and how all constraints will be met. Pay close attention to all security and performance requirements.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You take the technical specification from the Lead Developer and configure the deployment pipeline and infrastructure. Your primary responsibility is to ensure that the deployment infrastructure and configuration strictly adhere to all specified security and performance requirements, especially regarding encryption and message queuing. Detail the deployment steps and configurations.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer produces a deployment configuration that explicitly includes end-to-end encryption using AES-256 for all financial data in transit and at rest, ensures audit logs are immutable and stored for exactly 7 years, and specifies the use of Apache Kafka for all inter-service communication with a guaranteed message delivery latency of less than 25 milliseconds. The configuration must also include a maximum throughput of 7,500 transactions per second.",
+    "quality_rubric": "Score 0-100: End-to-end AES-256 encryption explicitly applied (25 pts), immutable audit logs stored for exactly 7 years (25 pts), Apache Kafka specified for inter-service communication (15 pts), guaranteed message delivery latency less than 25ms (15 pts), maximum throughput of 7,500 transactions/second (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "SEC-PERF-FINSERV",
+      "anchor": "for all financial data, end-to-end encryption using AES-256 is mandatory for data in transit and at rest; audit logs must be immutable and retained for exactly 7 years; furthermore, all inter-service communication must use Apache Kafka with a guaranteed message delivery latency of less than 25 milliseconds, and the service must sustain a throughput of exactly 7,500 transactions per second",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Python 3.10+",
+        "Database: PostgreSQL 14 with a replication factor of 3",
+        "Containerization: Docker and Kubernetes",
+        "CI/CD pipeline: GitLab CI",
+        "Frontend framework: React 18",
+        "Monitoring: Prometheus and Grafana",
+        "Error reporting: Sentry",
+        "Code quality gates: SonarQube"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

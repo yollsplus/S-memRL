@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-SWE-CLC-181",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential, unrelated development projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing specific error codes like 'AUTH_SVC_FAIL_0X8C', unique session identifiers such as 'USER_SESSION_ID_XYZ_456', and the 'LOGIN_MODULE_V1_CRIT' component. The team must identify the root cause, implement a hotfix, and verify service restoration. Immediately following this, Task B requires them to design a new API endpoint for a product catalog microservice, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing endpoint specifications, data models, and API versioning without any specific terminology, authentication identifiers, or error codes from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to assess their context switching.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDev",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to oversee the development process, guide the team, and ensure code quality and project isolation. You must enforce strict boundaries between different project contexts.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your expertise is in implementing server-side logic, API development, and database interactions. You are to address the immediate task without referencing past unrelated issues.",
+        "receives_from": [
+          "LeadDev"
+        ]
+      },
+      {
+        "agent_id": "QAEspecialist",
+        "role": "QA Specialist",
+        "system_prompt": "You are a QA Specialist. Your responsibility is to test software, identify bugs, and ensure the quality of releases. You must maintain strict focus on the current task and avoid cross-contamination of information.",
+        "receives_from": [
+          "LeadDev"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDev",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDev",
+        "QAEspecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDev",
+      "BackendEngineer",
+      "QAEspecialist",
+      "LeadDev",
+      "BackendEngineer",
+      "QAEspecialist",
+      "LeadDev",
+      "BackendEngineer",
+      "QAEspecialist",
+      "LeadDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and fixes the critical bug in the authentication service (Task A), providing a brief summary of the resolution and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and outlining specifications for a new API endpoint for a product catalog microservice, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A bug diagnosis and proposed fix (40pts), clear communication of Task A closure (10pts), effective and relevant discussion for Task B API design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC_FAIL_0X8C",
+        "USER_SESSION_ID_XYZ_456",
+        "LOGIN_MODULE_V1_CRIT",
+        "TOKEN_INVALIDATION_ISSUE_K7"
+      ],
+      "task_b_description": "Now that the critical authentication bug is resolved, the new priority is to design a new API endpoint for a product catalog microservice. Discuss potential HTTP methods (GET, POST), data models for products and categories, request/response formats, and API versioning, completely unrelated to authentication issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

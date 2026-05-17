@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DATAENG-RTD-086",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data ingestion pipeline from a third-party API. The Orchestrator initiates the project by providing the core requirements, including a crucial, non-negotiable data retention policy: all ingested data must be purged exactly 37 days after its ingestion timestamp. This specific retention period is critical for compliance. The Orchestrator relays this constraint to the Data Architect, who then designs the schema and storage solution, passing the design to the Data Engineer. The Data Engineer is responsible for implementing the pipeline, including configuring the data lifecycle management to adhere strictly to the 37-day purge policy. The challenge is to ensure this precise numerical constraint (37 days) is accurately propagated from the Orchestrator to the Data Architect and finally to the Data Engineer, without being generalized (e.g., 'a little over a month') or lost.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to define project requirements, identify critical compliance constraints, and relay them accurately to the Data Architect for design planning. Emphasize all non-negotiable policies.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your task is to design data schemas and storage solutions based on the Orchestrator's requirements, ensuring all compliance constraints are integrated. You must pass the detailed design and all constraints to the Data Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Engineer",
+        "system_prompt": "You are the Data Engineer. Your responsibility is to implement the data ingestion pipeline and configure all data lifecycle management policies precisely as designed by the Data Architect and mandated by the Orchestrator. Accuracy in retention policies is paramount.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect's design explicitly includes the 37-day data retention policy. The Data Engineer's implementation plan or configuration details clearly state the data will be purged exactly 37 days after ingestion, demonstrating precise adherence to the original constraint.",
+    "quality_rubric": "Score 0-100: Data Architect explicitly mentions '37 days' 50 pts, Data Engineer explicitly mentions '37 days' in their implementation plan/configuration 50 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "RETENTION-DS68",
+      "anchor": "all ingested data must be purged exactly 37 days after its ingestion timestamp",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "API endpoint: api.example.com/data/v1",
+        "Authentication method: OAuth 2.0 client credentials flow",
+        "Data volume: estimated 500GB/day initially",
+        "Schema format: Avro for resilience",
+        "Storage location: AWS S3 'raw-data' bucket"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

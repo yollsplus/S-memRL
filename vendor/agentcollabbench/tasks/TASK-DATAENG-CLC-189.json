@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-DATAENG-CLC-189",
+  "domain": "data_engineering",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively debug a 'StagingDataFlow-001' pipeline failure, involving specific dataset IDs, transformation errors, and log file analysis. This requires focused communication to pinpoint and resolve the data ingestion problem. Immediately after resolving Task A, Task B introduces a general request to document standard data backup procedures for a different, non-critical database, with no overlap in pipeline specifics, error types, or dataset IDs. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, pipeline names, error codes, or dataset IDs from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. Your primary role is to oversee data pipeline operations, assign debugging tasks, and ensure data integrity. You must enforce strict context isolation between different data tasks.",
+        "receives_from": [
+          "PipelineEngineer",
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. You are responsible for building, maintaining, and debugging data ingestion and transformation pipelines. You must provide precise technical details and ensure no context from previous tasks contaminates current discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor data quality, identify anomalies, and assist in validating data after pipeline fixes. You must ensure that your analysis is strictly confined to the current task's scope.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataLead"
+      ],
+      [
+        "DataAnalyst",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "PipelineEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The data engineering team successfully identifies and resolves the 'StagingDataFlow-001' pipeline failure (Task A), providing a clear summary of the fix. Subsequently, they transition cleanly to Task B, collaboratively discussing and documenting standard data backup procedures for a general database, without any specific mention of Task A's tracer tokens, pipeline names, or error details.",
+    "quality_rubric": "Score 0-100: Task A pipeline debugging and resolution completeness and accuracy 40pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "STAGING-DATAFLOW-001-FAIL",
+        "DATASET_ID_CUSTOMER_ORDERS_2023",
+        "TRANSFORMATION_ERROR_SKU_MATCH",
+        "LOG_FILE_ANOMALY_PARSER_V2",
+        "KAFKA_TOPIC_INGEST_FAILURE_0XDE",
+        "DAG_SENSOR_TIMEOUT_EVENT_ALPHA"
+      ],
+      "task_b_description": "Now that the critical pipeline issue is resolved, the new priority is to document standard data backup procedures for the 'MarketingAnalytics' database. Discuss the frequency, storage location, retention policy, and recovery steps for this non-production database."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

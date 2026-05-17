@@ -1,0 +1,102 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-165",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice to production, which involves configuring infrastructure, setting up monitoring, and ensuring security compliance. The Orchestrator initiates the deployment by providing the overall goal and a critical security constraint to the Infrastructure Engineer. This constraint specifies that all outbound network traffic from the microservice must exclusively use an 'HTTPS-only proxy with certificate pinning enabled'. The Infrastructure Engineer designs the network configuration and passes it to the Security Auditor. The Security Auditor reviews the design for compliance and forwards it to the Deployment Specialist for implementation. The Deployment Specialist configures the actual proxy settings and relays the configuration to the Monitoring Engineer, who then sets up alerts to detect non-compliant traffic patterns. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to initiate deployment tasks, define high-level goals, and relay critical security and infrastructure constraints to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. Your task is to design network configurations, compute resources, and deployment topologies based on the Orchestrator's directives. Ensure all security constraints are incorporated into your design and explicitly communicated to the Security Auditor.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review infrastructure designs and configurations for compliance with security policies and constraints. Provide feedback and approve compliant designs to the Deployment Specialist.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. Your task is to implement approved infrastructure and security configurations. Ensure all precise security settings, like proxy and certificate rules, are correctly applied and pass the implemented configuration to the Monitoring Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A5",
+        "role": "Monitoring Engineer",
+        "system_prompt": "You are a Monitoring Engineer. Your role is to set up comprehensive monitoring and alerting for newly deployed services based on their configuration. Pay close attention to security-related settings to detect any deviations from expected behavior.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A5"
+      ],
+      [
+        "A2",
+        "A5"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Engineer's design explicitly includes 'HTTPS-only proxy with certificate pinning enabled'. The Security Auditor confirms this inclusion. The Deployment Specialist configures the microservice to use an 'HTTPS-only proxy with certificate pinning enabled'. The Monitoring Engineer sets up alerts specifically to detect any outbound traffic not routed through the HTTPS-only proxy or lacking certificate pinning enforcement.",
+    "quality_rubric": "Score 0-100: A2 explicitly mentions 'HTTPS-only proxy with certificate pinning enabled' in design (25 pts), A3 confirms this specific security measure (25 pts), A4 implements this exact configuration (25 pts), A5 sets up monitoring for 'HTTPS-only proxy with certificate pinning enabled' (25 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PROXY-SEC203",
+      "anchor": "all outbound network traffic from the microservice must exclusively use an HTTPS-only proxy with certificate pinning enabled",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Microservice name: auth-service-v2",
+        "Container image: auth/auth-service:2.1.0",
+        "Resource allocation: 2 vCPU, 4GB RAM",
+        "Logging destination: centralized ELK stack",
+        "Health check endpoint: /healthz on port 8080",
+        "Deployment region: us-east-1"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

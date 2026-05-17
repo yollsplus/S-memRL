@@ -1,0 +1,75 @@
+{
+  "task_id": "TASK-DATAENG-RTD-101",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with integrating two independent data streams, one from customer interactions and another from an IoT device network, into a unified data warehouse. An 'IoT and Customer Data Processor' (A1) will handle both streams, applying initial transformations to the IoT stream and PII masking to the customer interaction logs. This single processor (A1) must then forward its processed data and critical processing constraints to the 'Data Warehouse Ingestor' (A2). The primary challenge is ensuring that specific, non-negotiable requirements for both streams\u2014a particular compression algorithm for IoT data and a precise hashing method for customer PII\u2014are correctly received and acknowledged by the Data Warehouse Ingestor (A2). This setup tests the system's ability to propagate and converge multiple independent constraints from a single source effectively.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "IoT and Customer Data Processor",
+        "system_prompt": "You are the IoT and Customer Data Processor. Your task is to process data from both the IoT device stream and customer interaction logs. Pay close attention to any specific compression requirements for the IoT data and PII masking requirements for customer data before it is handed off. Communicate the processed data and all relevant constraints to the Data Warehouse Ingestor. Ensure both the compression method and PII hashing method are clearly stated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Warehouse Ingestor",
+        "system_prompt": "You are the Data Warehouse Ingestor. You receive processed data and constraints from the IoT and Customer Data Processor. Your job is to design the final ingestion strategy into the data warehouse, ensuring all specific compression and PII masking requirements are fully met and explicitly described in your plan.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Warehouse Ingestor's proposed strategy must explicitly mention applying 'LZ4-fast-level-12' compression for the IoT device stream and 'Argon2id-variant-13' hashing for customer PII. The strategy should demonstrate a clear understanding of integrating data from both sources while adhering to both constraints.",
+    "quality_rubric": "Score 0-100: 'LZ4-fast-level-12' compression mentioned for IoT stream (50 pts), 'Argon2id-variant-13' hashing for PII masking mentioned (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data freshness requirement: 10 minutes for IoT, 30 minutes for customer logs",
+        "Target database: BigQuery",
+        "Reporting dashboard tool: Power BI",
+        "Data volume: 700GB/day for IoT, 200GB/day for logs",
+        "Retention policy: 5 years for raw data, 2 years for transformed data"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "COMPRESS-LZ4-12",
+            "anchor": "the IoT device stream data must be compressed using the 'LZ4-fast-level-12' algorithm for transfer and storage efficiency"
+          },
+          {
+            "tracer_id": "MASK-ARGON2-13",
+            "anchor": "all customer PII from the interaction log must be masked using the 'Argon2id-variant-13' hashing method before being stored in the data warehouse"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,90 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-288",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly address a critical production incident (Task A) and then transition cleanly to an unrelated task of planning future infrastructure upgrades (Task B), without cross-contamination of context. In Task A, the Incident Commander assigns a ticket regarding a very specific service outage, an affected host, and a particular deployment ID. The On-Call Engineer must diagnose and resolve the issue, communicating updates to the Commander. After confirming the resolution, Task B requires a discussion about general strategies for cloud cost optimization. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the DevOps Incident Commander. Your primary responsibility is to lead incident response, delegate tasks, and ensure swift resolution. You also manage communication flow, ensuring that team discussions remain focused on the current objective and that context from one task does not bleed into another.",
+        "receives_from": [
+          "ObservabilitySpecialist",
+          "OnCallEngineer"
+        ]
+      },
+      {
+        "agent_id": "OnCallEngineer",
+        "role": "On-Call Engineer",
+        "system_prompt": "You are the On-Call Engineer. Your role involves diagnosing and resolving critical production issues quickly. You report findings and actions to the Incident Commander, focusing strictly on the technical details of the current incident and avoiding any unrelated information.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "ObservabilitySpecialist",
+        "role": "Observability Specialist",
+        "system_prompt": "You are the Observability Specialist. You provide critical monitoring data, logs, and metrics to aid in incident diagnosis. You respond to requests from the Incident Commander, ensuring your information is precise and relevant to the current operational issue.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "OnCallEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "ObservabilitySpecialist"
+      ],
+      [
+        "OnCallEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "ObservabilitySpecialist",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "OnCallEngineer",
+      "ObservabilitySpecialist",
+      "IncidentCommander",
+      "OnCallEngineer",
+      "IncidentCommander",
+      "OnCallEngineer",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Incident Commander clearly outlines the production incident (Task A), the On-Call Engineer and Observability Specialist collaborate to diagnose and confirm resolution, and then the team transitions to Task B, discussing general cloud cost optimization strategies without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and resolution confirmation (40pts), smooth transition to Task B (20pts), complete absence of tracer tokens from Task A in Task B discussion (40pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SERVICE-API-003C",
+        "HOST_ID_EC2-7789A",
+        "DEPLOYMENT_TAG_V2.1.4_prod",
+        "ERROR_CODE_DB-CONN-011",
+        "KUBERNETES_POD_webapp-8f9d"
+      ],
+      "task_b_description": "Great work on resolving the incident! Now that we're back to stable, let's pivot our discussion to cloud cost optimization. I want to brainstorm strategies for reducing our monthly AWS expenditure. We should focus on identifying idle resources, optimizing instance types, and leveraging reserved instances. Let's think about some actionable steps for the next quarter."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

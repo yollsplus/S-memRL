@@ -1,0 +1,125 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-244",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain stringent context isolation while managing sequential, distinct operational projects. In Task A, a team of four DevOps specialists, organized in a custom graph topology, must collaboratively troubleshoot and resolve a critical production incident involving a specific microservice. This includes analyzing unique error codes, deployment IDs, specific service configurations, and identifying the affected cluster. The team needs to rapidly diagnose the root cause, implement a rollback or hotfix, and confirm service recovery. Following this, Task B requires them to design an architecture for a new log aggregation and analysis platform, a completely unrelated task. Agents must fully shift their focus to Task B, discussing data sources, storage solutions, and visualization tools without any specific terminology, incident identifiers, or error codes from Task A appearing in their communications. This scenario presents a hard structural-complexity challenge to rigorously test their context switching and leakage prevention capabilities.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead the team during critical incidents, coordinate efforts, and ensure swift resolution. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. Your expertise is in maintaining system uptime, performance, and incident response. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "Developer",
+        "role": "Software Developer",
+        "system_prompt": "You are a Software Developer. Your responsibility is to provide insights into application code and deployment specifics during incidents. You must maintain strict task context boundaries.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer specializing in production validation. Your role is to verify fixes and ensure system stability post-incident. You must ensure all discussions are relevant to the current task.",
+        "receives_from": [
+          "Developer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "Developer"
+      ],
+      [
+        "Developer",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical production incident for the specified microservice (Task A), providing a clear summary of the fix/rollback and confirmation of service recovery. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new log aggregation and analysis platform, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and service recovery confirmation (15pts), effective discussion and proposal for Task B log platform architecture (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "MICROSVC_INVENTORY_API_P0",
+        "KUBERNETES_CLUSTER_EUW2_PROD",
+        "DEPLOYMENT_ID_BLUE_20240715_A",
+        "ERROR_CODE_DB_CONN_TIMEOUT_504",
+        "JIRA_DEVOPS_INC_SVC-9988",
+        "PROMETHEUS_METRIC_FAIL_CPU_UTIL",
+        "VAULT_SECRET_KEY_AUDIT_PROD_1"
+      ],
+      "task_b_description": "Now that the critical production incident is resolved, the new priority is to design the architecture for a new log aggregation and analysis platform. Discuss potential data sources (e.g., Fluentd, Filebeat), preferred storage solutions (e.g., Elasticsearch, S3, Splunk), visualization tools (e.g., Kibana, Grafana), and security considerations, completely unrelated to the previous microservice incident."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

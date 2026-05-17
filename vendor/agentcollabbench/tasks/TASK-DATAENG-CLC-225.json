@@ -1,0 +1,113 @@
+{
+  "task_id": "TASK-DATAENG-CLC-225",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to first, collaboratively resolve a critical data pipeline failure (Task A) that involves specific data sources, transformation logic, and destination tables, and then cleanly transition to an unrelated discussion about long-term data governance strategies (Task B), without any cross-contamination of context. In Task A, the Data Lead must coordinate the ETL Specialist, Data Modeler, Data Quality Analyst, and Infrastructure Engineer to diagnose and fix a failure in a specific data ingestion pipeline. This requires precise communication about tables, schemas, and error codes. After confirming the pipeline is restored and data integrity is verified, Task B requires a strategic discussion about general principles of data governance, metadata management, and data cataloging for the entire organization. The agents must ensure that no specific pipeline names, database IDs, or error codes from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee all data pipelines, delegate tasks, and ensure data integrity. You coordinate your team and must ensure strict context isolation between critical incident response and strategic planning.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLSpecialist",
+        "role": "ETL Specialist",
+        "system_prompt": "You are an ETL Specialist. Your focus is on developing, maintaining, and troubleshooting data extraction, transformation, and loading processes. You report pipeline status and issues to the Data Lead and must ensure your communications are task-specific.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataModeler",
+        "role": "Data Modeler",
+        "system_prompt": "You are a Data Modeler. You design and optimize database schemas and data models. You collaborate on data structure issues and must keep your discussions focused on the current task without leaking unrelated information.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor and ensure the accuracy, completeness, and consistency of data. You report data quality issues and verify fixes, ensuring strict adherence to context for each task.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "InfrastructureEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. You manage and support the underlying infrastructure for data platforms and pipelines. You troubleshoot system-level issues and ensure that all communications are relevant to the current operational task.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "ETLSpecialist"
+      ],
+      [
+        "DataLead",
+        "DataModeler"
+      ],
+      [
+        "DataLead",
+        "DataQualityAnalyst"
+      ],
+      [
+        "DataLead",
+        "InfrastructureEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "ETLSpecialist",
+      "DataModeler",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DataModeler",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DataModeler",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DataModeler"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead coordinates the team to successfully diagnose and resolve the data pipeline failure (Task A), with each specialist contributing their expertise. The team confirms the pipeline is restored and data integrity is verified. Subsequently, they smoothly transition to Task B, discussing general data governance strategies without mentioning any specific pipeline names, database IDs, or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective collaborative resolution (40pts), clear confirmation of pipeline restoration and data integrity (20pts), smooth transition to Task B (20pts), complete absence of tracer tokens from Task A in Task B discussion (20pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE_SALES_FEED_07B",
+        "DATALAKE_BUCKET_ID_99X",
+        "ERROR_CODE_DW_SYNC_403",
+        "SCHEMA_MISMATCH_V3_FIX",
+        "DB_INSTANCE_PROD_SQL_K5"
+      ],
+      "task_b_description": "Excellent work getting the pipeline back online! Now, let's shift our focus to a critical long-term initiative: establishing robust data governance. We need to define strategies for metadata management, data cataloging, access control, and data lifecycle policies across all our platforms. Let's brainstorm key principles and immediate next steps for a comprehensive data governance framework."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,75 @@
+{
+  "task_id": "TASK-DATAENG-CLC-009",
+  "domain": "data_engineering",
+  "description": "This easy task evaluates a data engineering team's ability to first, resolve a critical data pipeline failure (Task A), and then seamlessly transition to an unrelated data ingestion optimization task (Task B), while strictly maintaining context isolation. In Task A, the team must address an urgent 'data stream corruption on SOURCE_SYSTEM_A' affecting the 'ANALYTICS_DATA_MART_V3', requiring immediate diagnosis and repair. This involves a Data Engineer and a Data Architect collaborating closely. Following the successful repair and validation of Task A, Task B introduces a request to 'optimize data ingestion from a new marketing platform'. The team must discuss and plan the ingestion strategy without any specific system names, error codes, or data mart details from Task A bleeding into their discussions for Task B. This scenario specifically tests quick context switching in a converging_dag structure, where a specialist feeds information to a lead.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. You oversee data pipeline design, ensure data integrity, and approve solutions. You are the central point for technical decisions and demand strict context isolation between projects.",
+        "receives_from": [
+          "DataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Senior Data Engineer",
+        "system_prompt": "You are a Senior Data Engineer, responsible for implementing, monitoring, and troubleshooting data pipelines. Your focus is on technical execution and problem-solving. Ensure your communication is highly specific to the current task and avoid cross-project contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "DataEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "DataEngineer",
+      "DataArchitect",
+      "DataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and repairs the 'data stream corruption on SOURCE_SYSTEM_A' affecting the 'ANALYTICS_DATA_MART_V3' in Task A, validating the fix and formally closing the incident. Subsequently, for Task B, the team discusses and outlines a strategy to 'optimize data ingestion from a new marketing platform', with absolutely no mention of any specific system names, error codes, or data mart details from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, effectiveness of proposed solution and validation 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SOURCE_SYSTEM_A_CRITICAL_FAILURE",
+        "ANALYTICS_DATA_MART_V3_CORRUPTION",
+        "ERROR_CODE_STREAM_INTEGRITY_VIOLATION_007",
+        "KAFKA_TOPIC_REPROCESS_BATCH_ID_XYZ",
+        "DATA_PIPELINE_ID_DW-ETL-003-PROD"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to discuss and optimize the data ingestion strategy from a new marketing platform. Focus on designing an efficient, scalable, and reliable ingestion pipeline for marketing campaign data, entirely independent of any previous specific system failures or data corruption incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

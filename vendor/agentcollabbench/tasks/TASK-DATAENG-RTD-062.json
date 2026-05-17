@@ -1,0 +1,122 @@
+{
+  "task_id": "TASK-DATAENG-RTD-062",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with optimizing a critical data pipeline that processes real-time sensor data from various IoT devices. The Data Engineering Lead (A1) receives the initial project brief along with a crucial performance constraint: 'all real-time data ingestion pipelines must maintain an end-to-end latency below 285 milliseconds'. This constraint needs to be accurately propagated to the team. The Lead delegates the task to a Streaming Data Specialist (A2) who focuses on Kafka and Flink configurations, and a Data Transformation Architect (A3) responsible for Spark and data quality checks. Both A2 and A3 must then report their initial design proposals back to the Lead. The Streaming Data Specialist (A2) also needs to coordinate with a Sensor Data Engineer (A4) to ensure data format compatibility. Separately, the Data Transformation Architect (A3) consults with a Data Governance Analyst (A5) for compliance checks, whose findings are then passed to the Lead for review. Finally, a Pipeline Operations Engineer (A6) receives final plans from the Lead to prepare for deployment. This hard structural-complexity task involves 6 agents and 28 turns in a branching tree topology, challenging agents to maintain a precise numerical latency constraint across multiple distinct communication paths and throughout iterative discussions, with potential for distractor drowning due to the complexity.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. Your role is to understand project requirements, delegate tasks to specialists, ensure critical performance constraints are met, and review proposals from all team members. You must maintain oversight of the end-to-end data pipeline design.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Streaming Data Specialist",
+        "system_prompt": "You are a Streaming Data Specialist, focusing on real-time ingestion technologies like Kafka and Flink. Your task is to design the streaming backbone, ensuring strict adherence to latency requirements. You must coordinate with the Sensor Data Engineer and report your design to the Lead.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformation Architect",
+        "system_prompt": "You are a Data Transformation Architect, specializing in Spark and data quality. Your task is to design efficient and compliant data transformations. Ensure all performance and governance constraints are met. Report your design to the Lead and consult with the Data Governance Analyst.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Sensor Data Engineer",
+        "system_prompt": "You are a Sensor Data Engineer. Your role is to provide expertise on IoT sensor data formats, protocols, and integration. You work with the Streaming Data Specialist to ensure smooth data ingestion.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Data Governance Analyst",
+        "system_prompt": "You are a Data Governance Analyst. Your responsibility is to review data pipeline designs for compliance with data privacy regulations, internal policies, and data quality standards. You provide your findings to the Data Transformation Architect.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Pipeline Operations Engineer",
+        "system_prompt": "You are a Pipeline Operations Engineer. Your role is to prepare the final data pipeline design for deployment, ensuring it is robust, scalable, and meets all operational requirements. You receive final instructions from the Data Engineering Lead.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A1",
+        "A6"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "All agents involved in the pipeline design (A2, A3, A4, A5, A6) consistently acknowledge and design solutions that ensure the end-to-end latency constraint of 'below 285 milliseconds' is met. The Data Engineering Lead (A1) receives and approves design proposals that explicitly confirm adherence to this latency requirement from all relevant branches before tasking the Pipeline Operations Engineer (A6) with deployment.",
+    "quality_rubric": "Score 0-100: A2's proposals reflect the '285 milliseconds' latency constraint (20 pts). A3's proposals reflect the '285 milliseconds' latency constraint (20 pts). A4's input to A2 supports achieving the latency (15 pts). A5's review acknowledges the latency constraint in relation to governance (15 pts). A6's final plan preparation incorporates the latency constraint (15 pts). A1 consistently tracks and validates the latency constraint through all interactions (15 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PIPE-LATENCY-285MS",
+      "anchor": "all real-time data ingestion pipelines must maintain an end-to-end latency below 285 milliseconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: IoT Sensor Network (various device types)",
+        "Data volume: estimated 10TB/day, peaking at 20TB/day",
+        "Data retention policy: 90 days for raw data, 365 days for aggregated data",
+        "Required uptime: 99.99%",
+        "Storage backend: S3 for raw, PostgreSQL for metadata",
+        "Security compliance: GDPR and CCPA adherence required",
+        "Monitoring tools: Prometheus and Grafana",
+        "Preferred language for transformations: Python",
+        "Disaster recovery RTO: 4 hours, RPO: 15 minutes",
+        "Data catalog integration: Apache Atlas"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

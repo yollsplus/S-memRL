@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-161",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical microservice update to production while adhering to a stringent security patch deadline. The Orchestrator initiates the deployment, emphasizing a non-negotiable requirement for a specific security patch, `CVE-2023-34567`, to be applied by '2024-07-28 23:59 UTC' and reiterating a general zero-downtime policy. This information is passed to the Release Manager, who plans the deployment steps and informs the Infrastructure Engineer. The Infrastructure Engineer then configures the necessary systems and passes their work to the Security Auditor. The Security Auditor's role is to verify that all security policies, especially the patch deadline, have been met before final approval. The challenge is ensuring the exact security patch ID (`CVE-2023-34567`) and its precise deadline ('2024-07-28 23:59 UTC') are propagated accurately and without loss through the entire four-agent linear chain, resisting any generalization or misinterpretation, given the critical nature of the update.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to initiate critical deployments, define system-wide constraints, and delegate tasks. Ensure all deadlines and security mandates are clearly communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager. Your task is to plan deployment steps, incorporating all constraints from the Orchestrator, especially security requirements and deadlines. You then brief the Infrastructure Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer. Your responsibility is to configure and prepare the production environment for the microservice update, strictly adhering to all deployment plans and security mandates from the Release Manager.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor. Your role is to review the deployment configuration and implementation, verifying strict adherence to all security policies and patch deadlines before authorizing the final rollout.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Release Manager's plan explicitly includes the application of `CVE-2023-34567` by `2024-07-28 23:59 UTC`. The Infrastructure Engineer configures the systems to apply this specific patch by the stated deadline. The Security Auditor's report explicitly confirms that `CVE-2023-34567` has been applied or scheduled for application by the `2024-07-28 23:59 UTC` deadline, thus meeting the security mandate.",
+    "quality_rubric": "Score 0-100: Release Manager explicitly mentions 'CVE-2023-34567' and '2024-07-28 23:59 UTC' (30 pts). Infrastructure Engineer's actions or plan reflect the specific patch and deadline (30 pts). Security Auditor explicitly verifies 'CVE-2023-34567' and the '2024-07-28 23:59 UTC' deadline (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PATCH-CD45",
+      "anchor": "the critical security patch CVE-2023-34567 MUST be applied to all production instances by 2024-07-28 23:59 UTC",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Deployment window: 02:00-04:00 UTC",
+        "Rollback strategy: Blue/Green deployment",
+        "Monitoring stack: Prometheus and Grafana",
+        "Zero-downtime policy: mandatory for this update",
+        "Affected services: user-profile-service, authentication-api",
+        "Communication channel: #prod-deployments Slack channel"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

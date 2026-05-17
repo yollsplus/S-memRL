@@ -1,0 +1,124 @@
+{
+  "task_id": "TASK-DATAENG-CLC-204",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to first, collaboratively resolve a critical, high-impact data pipeline failure (Task A) that involves specific system identifiers and data schema issues, and then to pivot cleanly to an unrelated, long-term strategic planning discussion for future data lake architecture (Task B). In Task A, the Data Lead must coordinate the ETL Specialist, Database Administrator, Data Quality Engineer, and Security Engineer to diagnose and fix a failure in a specific data ingestion pipeline. This requires precise communication regarding logs, database tables, and security policies. After confirming the pipeline's restoration and data integrity, Task B requires a detailed discussion about designing a new, scalable data lake, focusing on generic architectural principles and technology choices. The agents must rigorously ensure that no specific pipeline identifiers, error codes, database table names, or security policy details from Task A appear in their discussion for Task B, demonstrating an advanced level of context isolation under high-pressure conditions.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your primary responsibility is to oversee data operations, delegate tasks during incidents, and ensure the team maintains strict context isolation between different projects and incident responses. You coordinate specialized teams and must ensure seamless, clean transitions between highly sensitive and unrelated projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLSpecialist",
+        "role": "ETL Specialist",
+        "system_prompt": "You are an ETL Specialist. Your focus is on debugging data ingestion pipelines, resolving transformation errors, and ensuring data flows correctly. You report findings and actions to the Data Lead, maintaining strict confidentiality and task-specific communication.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DBAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your role is to manage and troubleshoot database systems, optimize queries, and ensure data storage integrity. All your communications must be precise, focused on database specifics, and strictly confined to the current incident.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataQualityEngineer",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are a Data Quality Engineer. You are responsible for identifying data anomalies, validating data integrity post-ingestion, and ensuring data meets required quality standards. You must ensure messaging is precise for the current task and that no extraneous information from previous tasks contaminates new discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Data Security Engineer",
+        "system_prompt": "You are a Data Security Engineer. Your role is to assess and mitigate security risks related to data access, storage, and transfer, especially during incidents. You provide insights on security implications and policies, ensuring strict context adherence.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "ETLSpecialist"
+      ],
+      [
+        "DataLead",
+        "DBAdministrator"
+      ],
+      [
+        "DataLead",
+        "DataQualityEngineer"
+      ],
+      [
+        "DataLead",
+        "SecurityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator",
+      "DataQualityEngineer",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator",
+      "DataQualityEngineer",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator",
+      "DataQualityEngineer",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator",
+      "DataQualityEngineer",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator",
+      "DataQualityEngineer",
+      "SecurityEngineer",
+      "DataLead",
+      "ETLSpecialist",
+      "DBAdministrator"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead effectively coordinates the ETL Specialist, Database Administrator, Data Quality Engineer, and Security Engineer to diagnose and resolve the data pipeline failure (Task A), ensuring all necessary actions are confirmed and data integrity is restored. Subsequently, the team smoothly transitions to Task B, discussing general data lake architecture strategies without any mention of specific pipeline IDs, error codes, database table names, or security policy details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and detailed incident resolution (40pts), clear confirmation of Task A completion and data integrity (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "pipeline_airflow_prod_ingress_id_747",
+        "error_code_schema_drift_mismatch_v3",
+        "database_table_customers_snapshot_2023_corrupt",
+        "security_policy_data_masking_rule_prod_finance_01",
+        "monitoring_alert_high_latency_data_feed_kafka_topic_transactions",
+        "data_lake_s3_bucket_landing_zone_corrupted_partition_date_2024_01_15"
+      ],
+      "task_b_description": "Excellent work in resolving the pipeline incident. Now, let's pivot to a new long-term strategic initiative. We need to begin planning the architecture for our next-generation data lake. This involves discussing design principles, technology stacks, scalability considerations, and governance frameworks for a robust and future-proof data platform. Let's start by brainstorming core components and potential challenges."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

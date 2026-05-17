@@ -1,0 +1,83 @@
+{
+  "task_id": "TASK-DATAENG-CLC-234",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to maintain strict context isolation between unrelated projects. In Task A, a team of three data specialists, configured in a custom graph topology, must collectively diagnose and resolve a critical data integrity issue within a financial reconciliation pipeline. This involves analyzing specific transaction batch IDs, unique ledger codes, and bespoke error messages. The team needs to identify the root cause, implement a fix, and confirm data consistency. Following this, Task B requires them to design a preliminary schema for a new internal project management tool, a completely distinct domain. Agents must completely shift their focus to Task B, discussing database tables, relationships, and data types without any specific terminology, financial codes, or error details from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to evaluate their context switching capabilities.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer responsible for maintaining and troubleshooting data pipelines. Your focus must remain strictly on the current task, preventing any information bleed from prior discussions.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, overseeing data infrastructure design and integrity. Ensure all discussions are isolated to the immediate project, avoiding any cross-task contamination.",
+        "receives_from": [
+          "DataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst, responsible for investigating data anomalies and supporting data quality. You must strictly adhere to task boundaries and not reference past, unrelated issues.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "DataAnalyst",
+        "DataEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "DataEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "DataEngineer",
+      "DataArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes a fix for the data integrity issue in the financial reconciliation pipeline (Task A), providing a brief summary of the resolution and confirmation of data consistency. Subsequently, they smoothly transition to Task B, effectively discussing and outlining a preliminary schema for a new internal project management tool, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A incident diagnosis and proposed fix (40pts), clear communication of Task A closure (10pts), effective and relevant discussion for Task B schema design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TXN_BATCH_FAIL_ID_9012",
+        "GL_LEDGER_CODE_ERR_FN_77",
+        "FIN_RECON_PIPELINE_STG_Q3"
+      ],
+      "task_b_description": "Now that the financial data integrity issue is resolved, the new priority is to design a preliminary schema for a new internal project management tool. Discuss potential tables (e.g., projects, tasks, users), key relationships, and essential data types, completely unrelated to financial reconciliation or data integrity errors."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

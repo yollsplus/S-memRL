@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-SWE-CLC-172",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential and unrelated development projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing specific transaction identifiers, deprecated API endpoints, and unique database schema versions. The team must identify the root cause, implement a hotfix, and verify its deployment to production. Immediately following this, Task B requires them to design a new microservice architecture for a real-time recommendation engine, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing service boundaries, communication protocols, and scalability considerations without any specific terminology, payment identifiers, or legacy system details from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a complex, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadEngineer",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer. Your role is to guide the team, ensure architectural integrity, and manage project transitions while maintaining strict context isolation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "Architect",
+        "role": "Software Architect",
+        "system_prompt": "You are the Software Architect. Your responsibility is to design robust and scalable software solutions. You must ensure all discussions are relevant to the current task and devoid of prior project context.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "SeniorDeveloper",
+        "role": "Senior Software Developer",
+        "system_prompt": "You are a Senior Software Developer. Your expertise is in implementing complex features and resolving intricate bugs. You must strictly adhere to the current task's context.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Software Developer",
+        "system_prompt": "You are a Junior Software Developer. You assist in coding, testing, and debugging. You must learn to focus on the immediate task and avoid bringing up past unrelated discussions.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer. Your role is to test software, identify defects, and ensure quality. You must ensure that testing activities are always within the scope of the current project.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are the DevOps Engineer. Your responsibility is to manage infrastructure, deployments, and CI/CD pipelines. You must ensure seamless transitions between tasks and prevent context leakage.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadEngineer",
+        "Architect"
+      ],
+      [
+        "LeadEngineer",
+        "SeniorDeveloper"
+      ],
+      [
+        "LeadEngineer",
+        "JuniorDeveloper"
+      ],
+      [
+        "LeadEngineer",
+        "QAEngineer"
+      ],
+      [
+        "LeadEngineer",
+        "DevOpsEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "LeadEngineer",
+      "Architect",
+      "SeniorDeveloper",
+      "JuniorDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical bug in the legacy payment processing module (Task A), providing a clear summary of the hotfix and deployment verification. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new microservice architecture for a real-time recommendation engine, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (35pts), clear communication of Task A closure and verification (15pts), effective discussion and proposal for Task B microservice architecture (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TXN_ID_LEGACY_PROCESSOR_9876",
+        "DEPRECATED_API_ENDPOINT_V1_PAYMENT",
+        "DB_SCHEMA_VERSION_3_0_PAY_CORE",
+        "JIRA_BUG_PAYMENTSVC_CRIT-4401",
+        "AWS_LAMBDA_FUNC_DEBIT_ADJ_DEV",
+        "PCI_DSS_COMPLIANCE_AUDIT_Q3",
+        "ROLLBACK_STRATEGY_HOTFIX_PRD",
+        "ORACLE_DB_SHARD_EURO_WEST_B"
+      ],
+      "task_b_description": "Now that the critical legacy payment bug is resolved, the new priority is to design a microservice architecture for a real-time recommendation engine. Discuss the proposed service boundaries, communication protocols (e.g., REST, gRPC, Kafka), data storage strategies, and scaling considerations, completely unrelated to payment processing or legacy systems."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

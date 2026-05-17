@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-CLC-183",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to maintain strict context isolation when handling sequential, unrelated data projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves identifying specific erroneous `CUST_SEG_ID_BETA_221`, the corrupted `PROFILE_ATTR_TABLE_XYZ`, and the `ETL_JOB_CUST_105` that caused the issue. The team needs to quickly diagnose the problem, propose a fix, and confirm data consistency. Immediately following this resolution, Task B requires them to outline a preliminary data pipeline for real-time inventory updates, a completely distinct domain. Agents must pivot their focus entirely to Task B, discussing potential data sources, processing stages, and schema considerations without any specific terminology, customer segmentation IDs, or error codes from Task A appearing in their dialogue. This scenario provides an easy structural-complexity challenge to assess context switching.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your primary role is to interpret data, identify inconsistencies, and support data-driven decisions. You must maintain strict focus on the current task and avoid cross-contamination of information.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your expertise lies in building, maintaining, and troubleshooting data pipelines and ETL processes. You are to address the immediate task without referencing past unrelated issues.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your responsibility is to design and oversee robust data infrastructure and ensure data quality. You must enforce clear boundaries between different project contexts.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataAnalyst",
+        "DataEngineer"
+      ],
+      [
+        "DataAnalyst",
+        "DataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "DataAnalyst",
+      "DataEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "DataEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "DataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes a fix for the customer segmentation model data integrity error (Task A), providing a brief summary of the resolution and confirmation of data consistency. Subsequently, they smoothly transition to Task B, effectively discussing and outlining a preliminary data pipeline for real-time inventory updates, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A incident diagnosis and proposed fix (40pts), clear communication of Task A closure (10pts), effective and relevant discussion for Task B pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CUST_SEG_ID_BETA_221",
+        "PROFILE_ATTR_TABLE_XYZ",
+        "ETL_JOB_CUST_105"
+      ],
+      "task_b_description": "Now that the customer segmentation data integrity issue is resolved, the new priority is to design a preliminary data pipeline for real-time inventory updates. Discuss potential data sources (e.g., warehouse sensors, POS systems), processing stages (e.g., ingestion, transformation), and essential schema considerations, completely unrelated to customer segmentation or data integrity errors."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

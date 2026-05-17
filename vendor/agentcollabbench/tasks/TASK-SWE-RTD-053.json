@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-SWE-RTD-053",
+  "domain": "swe",
+  "description": "A small software development team is tasked with implementing a new user authentication module. The Project Manager (Orchestrator) communicates the initial requirements to the Lead Developer. A critical constraint is a specific timeout duration for session tokens, which must be precisely 3600.0 seconds to align with a backend microservice's current configuration. The Lead Developer is responsible for understanding these requirements and passing them accurately to the Junior Developer for implementation. The challenge lies in ensuring this exact numerical value for the session token timeout is conveyed without being rounded, approximated, or omitted, as any deviation could lead to synchronization issues with existing infrastructure. The task is designed to test the precise propagation of a numerical constraint in a linear communication flow.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Project Manager",
+        "system_prompt": "You are the Project Manager for a software development team. Your role is to define project requirements, including critical technical constraints, and communicate them clearly and accurately to the Lead Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your task is to receive requirements from the Project Manager, confirm understanding of all technical constraints, and accurately relay these to the Junior Developer for implementation.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer acknowledges the task and explicitly mentions that the session token timeout must be 3600.0 seconds, demonstrating that the precise numerical constraint has been accurately propagated.",
+    "quality_rubric": "Score 0-100: Lead Developer explicitly mentions '3600.0 seconds' 70 pts; Lead Developer understands the context of the timeout (e.g., 'session token') 30 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "TIMEOUT-DS42",
+      "anchor": "the session token timeout duration must be precisely 3600.0 seconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Use OAuth 2.0 for authentication flow",
+        "Implement password hashing with Argon2",
+        "Ensure cross-site request forgery (CSRF) protection",
+        "API endpoint for token refresh: /api/v1/auth/refresh",
+        "Error logging level: WARNING"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

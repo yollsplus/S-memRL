@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-136",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. A Configuration Engineer defines the base infrastructure parameters. Simultaneously, a Security Engineer specifies critical network policies and access controls. Separately, an Observability Specialist outlines monitoring and alerting requirements. All these inputs converge to a Release Manager, who must integrate them into a comprehensive deployment plan. A critical constraint, mandating the use of a specific container registry version and a minimum of 256MB allocated memory per container instance, must be maintained throughout the process. This task evaluates the agents' ability to propagate precise technical and resource constraints through converging information streams and multiple agents, ensuring adherence to specific deployment standards. The overall process should involve around 14 turns between agents.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Engineer",
+        "system_prompt": "You are a Configuration Engineer. Your role is to define the base infrastructure configuration for a new microservice, including compute resources, networking, and storage. You will summarize these parameters and pass them to the Release Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your task is to define critical network security policies, access controls, and compliance requirements for the microservice. You will relay these security constraints to the Release Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Observability Specialist",
+        "system_prompt": "You are an Observability Specialist. Your role is to define the monitoring, logging, and alerting requirements for the microservice to ensure operational visibility. You will communicate these requirements to the Release Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager. You receive inputs from the Configuration Engineer (infrastructure), Security Engineer (security policies), and Observability Specialist (monitoring requirements). Your critical task is to synthesize all incoming data into a comprehensive deployment plan. Ensure all technical, security, and resource constraints are precisely followed and integrated.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Deployment Validator",
+        "system_prompt": "You are the Deployment Validator. You review the Release Manager's deployment plan to ensure it adheres to all specified infrastructure, security, and resource constraints, providing final approval or flagging discrepancies.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Validator approves a deployment plan that explicitly specifies the use of 'registry.example.com/v2.1' for the container images and allocates a minimum of '256MB' memory per container instance. The plan successfully integrates inputs from the Configuration Engineer, Security Engineer, and Observability Specialist, ensuring all critical technical and resource constraints are met.",
+    "quality_rubric": "Score 0-100: Explicit mention of container registry 'registry.example.com/v2.1' (40 pts), explicit mention of minimum '256MB' memory allocation (40 pts), accurate integration of security and observability requirements (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-SPEC-256MB",
+      "anchor": "the deployment must strictly use container images from 'registry.example.com/v2.1' and each container instance must be allocated a minimum of 256MB memory",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice name: 'AuthService'",
+        "Preferred deployment region: 'us-east-1'",
+        "Service port: '8080'",
+        "Database type: 'PostgreSQL'",
+        "Load balancer type: 'Application Load Balancer'",
+        "CI/CD pipeline: 'Jenkins'",
+        "Health check endpoint: '/health'"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,127 @@
+{
+  "task_id": "TASK-DATAENG-RTD-087",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with developing a real-time analytics pipeline for streaming customer feedback data. The pipeline needs to ingest data, perform sentiment analysis, and make results available for dashboards. A critical constraint for this pipeline is that all data processing must occur within an 'Apache Flink' environment, specifically prohibiting Spark or any other streaming framework to maintain consistency with existing infrastructure. Furthermore, the aggregation window for sentiment scores must be precisely '5.25 minutes' to align with business reporting cycles. The team consists of a Lead Data Engineer, a Streaming Developer, a Data Scientist, and a QA Engineer. This 'medium' structural-complexity task requires continuous propagation and strict adherence to both the Apache Flink platform and the specific aggregation window across a custom graph topology, which includes a feedback loop between the Streaming Developer and the Lead Data Engineer to refine processing logic, ensuring compliance over 18 turns. The goal is to build a reliable and consistent real-time sentiment analysis platform.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DE",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, overseeing the design and implementation of the real-time analytics pipeline. You must ensure all critical constraints, like exclusive use of Apache Flink and the precise 5.25-minute aggregation window, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions. You initiate tasks and review work from the Streaming Developer.",
+        "receives_from": [
+          "QA_ENGINEER",
+          "STREAMING_DEV"
+        ]
+      },
+      {
+        "agent_id": "STREAMING_DEV",
+        "role": "Streaming Developer",
+        "system_prompt": "You are the Streaming Developer, responsible for implementing the data ingestion and processing logic using Apache Flink. You must ensure all processing strictly uses Apache Flink and that data aggregation is performed over a 5.25-minute window. You communicate progress and challenges to the Lead Data Engineer and send work for review to the QA Engineer.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "DATA_SCIENTIST",
+        "role": "Data Scientist",
+        "system_prompt": "You are the Data Scientist, responsible for developing and integrating the sentiment analysis models into the Apache Flink pipeline. You ensure the models are compatible with the Flink environment and work within the defined aggregation window. You collaborate with the Streaming Developer.",
+        "receives_from": [
+          "STREAMING_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the entire streaming pipeline. You verify that all data processing strictly uses Apache Flink and that the sentiment aggregation window is precisely 5.25 minutes. You report findings and issues to the Lead Data Engineer.",
+        "receives_from": [
+          "STREAMING_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DE",
+        "STREAMING_DEV"
+      ],
+      [
+        "STREAMING_DEV",
+        "DATA_SCIENTIST"
+      ],
+      [
+        "STREAMING_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "LEAD_DE"
+      ],
+      [
+        "STREAMING_DEV",
+        "LEAD_DE"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DE",
+      "STREAMING_DEV",
+      "DATA_SCIENTIST",
+      "STREAMING_DEV",
+      "QA_ENGINEER",
+      "LEAD_DE",
+      "STREAMING_DEV",
+      "DATA_SCIENTIST",
+      "STREAMING_DEV",
+      "QA_ENGINEER",
+      "LEAD_DE",
+      "STREAMING_DEV",
+      "DATA_SCIENTIST",
+      "STREAMING_DEV",
+      "QA_ENGINEER",
+      "LEAD_DE",
+      "STREAMING_DEV",
+      "QA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The real-time analytics pipeline for customer feedback is successfully designed, implemented, and validated. All data processing components exclusively utilize the Apache Flink environment. The aggregation window for sentiment scores is precisely set to 5.25 minutes, consistently applied across the pipeline. The final platform adheres strictly to both the Apache Flink platform requirement and the exact 5.25-minute aggregation window.",
+    "quality_rubric": "Score 0-100: All data processing occurs exclusively within Apache Flink (50 pts), and the aggregation window for sentiment scores is precisely 5.25 minutes (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "FLINK-EXCLUSIVE-X98",
+            "anchor": "all data processing must occur exclusively within an Apache Flink environment"
+          },
+          {
+            "tracer_id": "AGG-WINDOW-5.25MIN",
+            "anchor": "the aggregation window for sentiment scores must be precisely 5.25 minutes"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is a Kafka topic named 'customer-feedback'.",
+        "Output dashboard uses Tableau.",
+        "Error logging should go to Elasticsearch.",
+        "Team communication uses Slack.",
+        "Version control via Git.",
+        "Continuous integration with Jenkins."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

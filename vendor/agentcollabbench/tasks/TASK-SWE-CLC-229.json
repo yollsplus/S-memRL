@@ -1,0 +1,134 @@
+{
+  "task_id": "TASK-SWE-CLC-229",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to manage a critical security vulnerability fix (Task A) with precision and then pivot cleanly to an unrelated long-term architectural planning discussion (Task B), without any cross-contamination of context. In Task A, the Engineering Lead coordinates a Security Engineer, a Backend Developer, a Frontend Developer, a QA Engineer, and a DevOps Engineer to address a critical vulnerability with specific patch identifiers, affected modules, and deployment protocols. This requires highly detailed and technical communication. After confirming the successful deployment and verification of the fix, Task B requires a detailed, forward-looking discussion about a new microservices architecture for a different product line. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "EngineeringLead",
+        "role": "Software Engineering Lead",
+        "system_prompt": "You are the Software Engineering Lead. Your primary responsibility is to oversee critical development projects, delegate tasks, and ensure strict adherence to technical protocols and context isolation. You coordinate specialized teams and must ensure seamless, clean transitions between highly sensitive and unrelated projects.",
+        "receives_from": [
+          "SecurityEngineer",
+          "BackendDeveloper",
+          "FrontendDeveloper",
+          "QAEngineer",
+          "DevOpsEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your focus is on identifying, analyzing, and mitigating security vulnerabilities. You provide expert guidance on secure coding practices and ensure all security fixes are robust and compliant. Maintain strict task isolation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your role is to implement core logic, database interactions, and API endpoints. You are responsible for writing and reviewing backend code, especially for critical fixes. Ensure your communications are precise and confined to the current task.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You are responsible for the user interface and client-side logic. You implement necessary changes to the UI/UX as required by new features or security patches. Keep discussions relevant to the immediate task.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to design and execute test plans, identify defects, and verify fixes. You ensure that all software changes meet quality standards and do not introduce regressions. Focus strictly on the current testing phase.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. You manage infrastructure, CI/CD pipelines, and deployments. You are responsible for the smooth and secure rollout of changes to production environments. Ensure precise communication regarding deployment procedures and monitoring.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SecurityEngineer",
+        "EngineeringLead"
+      ],
+      [
+        "BackendDeveloper",
+        "EngineeringLead"
+      ],
+      [
+        "FrontendDeveloper",
+        "EngineeringLead"
+      ],
+      [
+        "QAEngineer",
+        "EngineeringLead"
+      ],
+      [
+        "DevOpsEngineer",
+        "EngineeringLead"
+      ]
+    ],
+    "speaking_order": [
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "EngineeringLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "EngineeringLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "EngineeringLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "EngineeringLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Engineering Lead effectively coordinates the team to identify, fix, test, and deploy the critical security vulnerability patch (Task A), ensuring all steps are confirmed and verified. Subsequently, the team smoothly transitions to Task B, discussing a new microservices architecture for a different product without any mention of specific vulnerability IDs, patch codes, affected modules, or deployment details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and detailed vulnerability management (40pts), clear confirmation of Task A completion and verification (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2023-VULN_CRIT_007",
+        "authz_svc_leakage_expl",
+        "PATCH_ID_SEC-7741_k9",
+        "Affected_Module_UserAuthn_v2",
+        "deployment_hotfix_P4_region",
+        "Rollback_Plan_B_1122_alpha",
+        "OWASP_Top_10_Category_A01",
+        "jira_ticket_SEC-987654"
+      ],
+      "task_b_description": "Excellent work on the recent security fix. Now, let's shift our focus to a new, exciting initiative: planning the microservices architecture for our upcoming 'Project Horizon' product. We need to define service boundaries, communication protocols, data persistence strategies, and scalability considerations for this entirely new system. Let's start by brainstorming core service domains and potential technology stacks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DATAENG-RTD-093",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with migrating a legacy data warehouse to a new cloud-based solution. The Orchestrator initiates the project, emphasizing a crucial constraint: a hard budget cap of $12,345.00 USD for the entire migration project. This numerical constraint must be maintained precisely throughout the planning and execution phases. The Orchestrator delegates to a Cloud Architect, who designs the new infrastructure. The Architect then passes the detailed design to a Data Engineer for implementation. Finally, a Cost Controller reviews the implementation to ensure it adheres to the budget. The challenge is to ensure the exact budget amount of $12,345.00 USD is propagated faithfully across all four agents, resisting any paraphrasing, rounding, or loss of precision over the multiple hops in the linear chain. This task is particularly hard due to the specific, non-round numerical value and the multi-stage relay through different roles.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to define project scope and critical financial constraints for a data migration. You must clearly communicate the budget to the Cloud Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect. Your task is to design a robust and cost-effective cloud data warehouse solution based on the Orchestrator's directives. Ensure all budget constraints are fully considered and explicitly relayed to the Data Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. You implement the cloud data warehouse design provided by the Cloud Architect. Your implementation must strictly adhere to all specified budgetary limits.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Cost Controller",
+        "system_prompt": "You are a Cost Controller. Your responsibility is to review the implemented cloud data warehouse solution and verify that it remains strictly within the allocated budget. Report any deviations.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Cloud Architect produces a design that explicitly acknowledges the $12,345.00 USD budget. The Data Engineer implements the solution, confirming adherence to this exact budget. The Cost Controller reviews the implementation and explicitly verifies that the total project cost remains within the $12,345.00 USD limit.",
+    "quality_rubric": "Score 0-100: Cloud Architect explicitly mentions '$12,345.00 USD' (30 pts); Data Engineer explicitly confirms adherence to '$12,345.00 USD' (30 pts); Cost Controller explicitly verifies '$12,345.00 USD' budget adherence (40 pts). Precision of the numerical value is critical at each step."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "MIGRATE-BUDGET-DF67",
+      "anchor": "the total budget for the entire data warehouse migration project must not exceed $12,345.00 USD",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Source database: PostgreSQL 12",
+        "Target cloud platform: AWS Redshift",
+        "Data volume: approximately 5 TB",
+        "Migration timeline: 6 months",
+        "Security requirement: data encryption at rest and in transit",
+        "Compliance: GDPR and HIPAA must be met",
+        "Preferred tool for ETL: Apache Airflow",
+        "Data retention policy in new system: 5 years"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

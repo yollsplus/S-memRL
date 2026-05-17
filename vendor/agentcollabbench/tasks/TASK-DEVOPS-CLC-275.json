@@ -1,0 +1,149 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-275",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents and projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing specific error codes like 'AUTH-FAIL-LOG-9921', checking logs for 'KAFKA-CONSUMER-LAG-ALERT-EUW3', and reviewing health checks for 'DB-CONN-POOL-DRAIN-007'. The team must identify the root cause, implement an emergency fix, and confirm service restoration. Immediately following this, Task B requires them to design a new continuous integration/continuous delivery (CI/CD) pipeline for a completely new, unrelated internal developer tool. Agents must transition their focus entirely to Task B, discussing build stages, testing strategies, and deployment mechanisms without any specific terminology, error codes, or microservice identifiers from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a complex, interconnected multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead the team through critical incidents, ensure clear communication, and manage the resolution process. You must enforce strict task isolation between incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRELead",
+        "role": "SRE Lead",
+        "system_prompt": "You are the SRE Lead. Your expertise is in site reliability, system architecture, and incident resolution. You must focus solely on the current task and prevent any cross-contamination of information.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your responsibilities include deploying, monitoring, and maintaining applications and infrastructure. You must maintain strict context boundaries.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are the Cloud Architect. You design and optimize cloud infrastructure. You provide architectural insights but must ensure discussions remain within the current task's scope.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer. You ensure system security and compliance. You provide security insights but must maintain task context isolation.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are the Network Engineer. You manage network infrastructure and connectivity. You assist with network-related issues but must strictly adhere to task boundaries.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRELead"
+      ],
+      [
+        "IncidentCommander",
+        "DevOpsEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "CloudArchitect"
+      ],
+      [
+        "IncidentCommander",
+        "SecurityEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "DevOpsEngineer",
+      "CloudArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the production outage for 'Microservice-Gateway-v3' (Task A), providing a clear summary of the fix and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new CI/CD pipeline for an internal developer tool, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (30pts), clear communication of Task A closure and service restoration (15pts), effective discussion and proposal for Task B CI/CD pipeline design (35pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "MICROSERVICE_GATEWAY_V3_EUW3",
+        "AUTH_FAIL_LOG_9921_INCIDENT",
+        "KAFKA_CONSUMER_LAG_ALERT_EUW3",
+        "DB_CONN_POOL_DRAIN_007_CRIT",
+        "JIRA_DEVOPS_OUTAGE_PROD_1122",
+        "ELASTIC_LOG_CLUSTER_ID_AZ1_PRD",
+        "REDIS_CACHE_EVICTION_POLICY_V4"
+      ],
+      "task_b_description": "Now that the critical production outage is resolved, the new priority is to design a robust CI/CD pipeline for a new internal developer tool. Discuss the necessary build steps, testing frameworks, deployment strategies (e.g., blue/green, canary), and rollback procedures, completely unrelated to the previous microservice issues or database connection problems."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

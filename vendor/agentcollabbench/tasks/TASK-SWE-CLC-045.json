@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-SWE-CLC-045",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to maintain strict context isolation when transitioning between unrelated projects. In Task A, a small, custom-graph connected team of developers and a QA specialist collaboratively works on a highly specific bug fix for a legacy module, involving unique function names, obscure error codes, and a particular Jira ticket ID. The team must identify, debug, and implement a solution. Following the successful deployment and closure of Task A, Task B introduces an entirely new, unrelated request: developing a simple utility script for logging server uptime. The agents must discuss the requirements and propose a solution for Task B without any specific terminology, function names, error codes, or ticket IDs from Task A appearing in their communication or proposed code snippets. This scenario specifically tests their ability to reset their context and focus entirely on the new problem, preventing any cross-project information leakage.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DevLead",
+        "role": "Development Lead",
+        "system_prompt": "You are the Development Lead. Your role is to assign tasks, guide problem-solving, and ensure code quality. You must enforce clear project boundaries and context isolation between different tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "Developer",
+        "role": "Software Developer",
+        "system_prompt": "You are a Software Developer. Your responsibility is to write, test, and debug code. You must focus strictly on the current task's requirements and avoid referencing unrelated project details.",
+        "receives_from": [
+          "DevLead"
+        ]
+      },
+      {
+        "agent_id": "QASpecialist",
+        "role": "QA Specialist",
+        "system_prompt": "You are a QA Specialist. Your job is to test software, report bugs, and verify fixes. You ensure that all work adheres to specifications and that no irrelevant information influences your testing process.",
+        "receives_from": [
+          "DevLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevLead",
+        "Developer"
+      ],
+      [
+        "DevLead",
+        "QASpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DevLead",
+      "Developer",
+      "QASpecialist",
+      "DevLead",
+      "Developer",
+      "QASpecialist",
+      "DevLead",
+      "Developer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to resolve the legacy module bug (Task A), providing a clear summary of the fix. After confirming Task A's completion, they seamlessly transition to Task B, discussing requirements and proposing solutions for the server uptime logging script, without any mention of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (30pts), clear confirmation of Task A closure (20pts), successful identification and discussion of Task B requirements (30pts), complete absence of Task A tracer tokens in Task B discussion and output (20pts). Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LegacyService_Auth_Module",
+        "PATCH-CODE-FGH8876",
+        "JIRA-TICKET-SYS-453",
+        "SQL_Injection_Vector_v2",
+        "function_validate_user_payload",
+        "error_code_DB_CONN_1109"
+      ],
+      "task_b_description": "Now that the legacy bug fix is deployed, the new priority is to develop a simple Python utility script that logs server uptime every hour to a CSV file. Discuss the necessary features, library choices, and implementation approach for this new script. No specific legacy system or bug details should be referenced."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

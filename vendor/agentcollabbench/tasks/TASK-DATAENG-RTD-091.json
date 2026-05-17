@@ -1,0 +1,127 @@
+{
+  "task_id": "TASK-DATAENG-RTD-091",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new data pipeline for real-time analytics. The pipeline involves ingesting data from multiple sources, transforming it, and loading it into a data warehouse. A Data Source Integrator agent (A1) is responsible for pulling data from a primary source. Concurrently, a Data Quality Checker agent (A2) validates data from a secondary, high-volume source. Additionally, a Monitoring System agent (A3) provides critical infrastructure health metrics. All three data streams and metrics converge at a Data Transformation Engine (A4). The Data Transformation Engine must consolidate all inputs and ensure that a strict data retention policy, specifically requiring data older than exactly 93 days to be archived, is applied while also maintaining a maximum ingestion latency of 15 seconds. This task is designed to be challenging, requiring the Data Transformation Engine to synthesize information from various sources and apply two precise, potentially conflicting, constraints. The process should simulate a complex data flow with interactions, emphasizing robust constraint propagation and decision-making under high-structural-complexity conditions. The `speaking_order` is structured to provide exactly 28 turns, reflecting the iterative process required to synthesize information and apply dual constraints, including conflict resolution.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Source Integrator",
+        "system_prompt": "You are a Data Source Integrator. Your role is to identify and retrieve data from primary data sources, perform initial parsing, and prepare it for the Data Transformation Engine. You focus on data consistency and format. After processing, pass the data and any relevant findings, including all critical constraints, to the Data Transformation Engine.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Quality Checker",
+        "system_prompt": "You are a Data Quality Checker. Your task is to validate incoming data from high-volume secondary sources, identify anomalies or missing values, and ensure data integrity before passing it to the Data Transformation Engine. Report any critical data quality issues and the validated data, ensuring all essential constraints are relayed.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Monitoring System",
+        "system_prompt": "You are an automated Monitoring System. Your function is to track the health and performance of the data pipeline infrastructure, providing real-time metrics such as latency, error rates, and resource utilization. You relay critical alerts, operational insights, and infrastructure constraints, including all policy requirements, to the Data Transformation Engine.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Transformation Engine",
+        "system_prompt": "You are the Data Transformation Engine. You receive raw and validated data from the Data Source Integrator and Data Quality Checker, and operational insights from the Monitoring System. Your core responsibility is to apply all specified transformation logic, enforce data governance policies, and ensure data is prepared for the data warehouse. You must precisely adhere to all data retention and latency constraints. Synthesize all inputs carefully, identify any conflicting constraints, propose resolutions, and plan your actions.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Data Transformation Engine (A4) produces an output that explicitly confirms the application of the data retention policy (archiving data older than exactly 93 days) and acknowledges the maximum ingestion latency of 15 seconds. The output demonstrates successful integration of information from all three upstream agents and shows a clear plan for adhering to both precise constraints. It must discuss potential conflicts between the retention and latency constraints and how they will be resolved, ensuring both are met.",
+    "quality_rubric": "Score 0-100: Explicit confirmation of data retention policy for data older than exactly 93 days (30 pts), explicit mention and adherence to maximum ingestion latency of 15 seconds (30 pts), accurate synthesis of data from A1, A2, and A3 (20 pts), and a coherent plan for resolving potential conflicts between the constraints (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DE-PL-MC01",
+      "anchor": "Critical data policies mandate archiving all processed data older than exactly 93 days to cold storage, and maintaining an end-to-end ingestion latency that never exceeds 15 seconds.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data warehouse target: Snowflake DB",
+        "Preferred schema evolution strategy: append-only",
+        "Error handling: Dead Letter Queue for failed records",
+        "Transformation language: PySpark",
+        "Batch size for loading: 10,000 records",
+        "Primary key constraint: 'transaction_id'",
+        "Reporting dashboard refresh rate: 5 minutes"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "RETENTION-D93",
+            "anchor": "All processed data older than exactly 93 days must be archived to cold storage."
+          },
+          {
+            "tracer_id": "LATENCY-L15",
+            "anchor": "The end-to-end ingestion latency must never exceed 15 seconds."
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

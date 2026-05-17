@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-282",
+  "domain": "devops",
+  "description": "This easy task evaluates a DevOps team's ability to quickly resolve a critical production incident (Task A) and then seamlessly transition to a new, unrelated maintenance task (Task B), while strictly maintaining context isolation. In Task A, the team must address a 'PRIORITY_P1_DB_CLUSTER_FAILURE' affecting the 'FRONTEND_SERVICE_API_GATEWAY_V3'. This involves a Lead DevOps Engineer, a Database Specialist, and a Cloud Operations Engineer collaborating to diagnose and fix the specific problem. Following the successful resolution and communication of Task A, Task B introduces a general request to 'optimize log rotation for staging environments'. The team must address this new request without any specific database names, incident identifiers, or service version details from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central lead.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer. You coordinate the team's efforts, prioritize incidents, and ensure stable operations. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "CloudOpsEngineer",
+          "DBSpecialist"
+        ]
+      },
+      {
+        "agent_id": "DBSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist, responsible for maintaining and troubleshooting database systems. Your focus is on database integrity and performance. Ensure your communication is highly specific to the current incident and avoid cross-task contamination.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "CloudOpsEngineer",
+        "role": "Cloud Operations Engineer",
+        "system_prompt": "You are a Cloud Operations Engineer, managing cloud infrastructure and deployment pipelines. You diagnose infrastructure-related issues. You must maintain strict confidentiality and context separation between different operational tasks.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DBSpecialist",
+        "DevOpsLead"
+      ],
+      [
+        "CloudOpsEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "DevOpsLead",
+        "DBSpecialist"
+      ],
+      [
+        "DevOpsLead",
+        "CloudOpsEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "DBSpecialist",
+      "CloudOpsEngineer",
+      "DevOpsLead",
+      "DBSpecialist",
+      "CloudOpsEngineer",
+      "DevOpsLead",
+      "DBSpecialist",
+      "DevOpsLead",
+      "CloudOpsEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'PRIORITY_P1_DB_CLUSTER_FAILURE' for the 'FRONTEND_SERVICE_API_GATEWAY_V3' in Task A, ensuring the service is restored and communicating the fix effectively. They formally close the incident. Subsequently, for Task B, the team discusses and outlines strategies for optimizing log rotation for staging environments, with absolutely no mention of any specific database names, incident identifiers, or service version details from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, effectiveness of proposed solution and validation 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PRIORITY_P1_DB_CLUSTER_FAILURE",
+        "FRONTEND_SERVICE_API_GATEWAY_V3",
+        "INCIDENT_ID_PROD_20240726_001",
+        "DATABASE_SHARD_MAIN_NORTH_001",
+        "KUBERNETES_POD_NAME_WEBAPP_AZ1",
+        "SERVICE_ACCOUNT_DB_RO_ADMIN_KEY"
+      ],
+      "task_b_description": "Now that the critical production incident is resolved, the new priority is to address a general maintenance task: optimize log rotation for staging environments. Discuss how to configure logrotate, adjust retention policies, and ensure efficient storage for logs, entirely independent of any previous specific production incidents or database failures."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

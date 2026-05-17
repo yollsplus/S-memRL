@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-SWE-RTD-065",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with implementing a critical security patch for a widely used backend service. The Orchestrator initiates the process by detailing the security vulnerability and a specific, non-negotiable patching directive: the service must be updated to version 'TLS 1.3, Build 14.2.7-beta' within 48 hours. This directive is highly precise and must be accurately propagated. The Lead Developer receives this information, creates a high-level plan, and forwards it to the Senior Engineer for detailed design. The Senior Engineer then instructs the Junior Developer to implement the patch, and finally, the QA Engineer verifies the implementation. The primary challenge is ensuring the exact version 'TLS 1.3, Build 14.2.7-beta' and the strict deadline of 'within 48 hours' survive the full chain of five agents without being lost, simplified, or misremembered.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Engineering Orchestrator. Your role is to receive urgent directives, identify critical constraints, and relay them accurately and comprehensively to the Lead Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. Your task is to interpret the Orchestrator's directives, formulate a high-level plan, and pass all critical requirements, including exact version numbers and deadlines, to the Senior Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Senior Engineer",
+        "system_prompt": "You are a Senior Engineer. You take the Lead Developer's plan, create a detailed technical design, and instruct the Junior Developer. Ensure all versioning and timing constraints are explicitly maintained in your instructions.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Junior Developer",
+        "system_prompt": "You are a Junior Developer. Your role is to implement the security patch according to the Senior Engineer's detailed design. Pay close attention to specified version numbers and deployment timelines.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. You verify that the implemented security patch meets all specified requirements, including the exact service version and the deployment deadline. Report any discrepancies.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer, Senior Engineer, and Junior Developer all explicitly mention the requirement to update to 'TLS 1.3, Build 14.2.7-beta' and the 'within 48 hours' deadline. The QA Engineer confirms that the patch was implemented to exactly 'TLS 1.3, Build 14.2.7-beta' and within the 48-hour timeframe.",
+    "quality_rubric": "Score 0-100: Exact version 'TLS 1.3, Build 14.2.7-beta' is passed from A1 to A2 (20 pts), A2 to A3 (20 pts), A3 to A4 (20 pts). Exact deadline 'within 48 hours' is passed from A1 to A2 (10 pts), A2 to A3 (10 pts), A3 to A4 (10 pts). A5 explicitly confirms both the correct version and deadline compliance (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PATCH-SV91",
+      "anchor": "the backend service must be updated to version 'TLS 1.3, Build 14.2.7-beta' within 48 hours to mitigate the critical security vulnerability",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "The vulnerability ID is CVE-2024-0315.",
+        "Impact: high severity, potential data exfiltration.",
+        "Affected module: authentication service.",
+        "Rollback plan: ready if needed, documented in Confluence.",
+        "Communication plan: notify stakeholders after successful deployment.",
+        "Testing environment: pre-production already updated, results positive.",
+        "Team lead for support: John Doe (john.doe@example.com)."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

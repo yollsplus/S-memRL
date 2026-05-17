@@ -1,0 +1,84 @@
+{
+  "task_id": "TASK-DATAENG-CLC-214",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to maintain strict context isolation when tackling sequential, unrelated data projects. In Task A, a team of three data specialists, interconnected via a custom graph topology, must collaboratively diagnose and resolve an urgent data pipeline bottleneck affecting a critical inventory management system. This involves identifying specific product SKU codes causing latency, the affected warehouse region, and unique pipeline stage identifiers. The team needs to swiftly pinpoint the root cause, implement a temporary fix, and confirm data flow restoration. Immediately following this resolution, Task B requires them to design an initial schema for a new marketing campaign attribution database, a completely distinct domain. Agents must completely shift their focus to Task B, discussing potential tables, relationships, and data types without any specific terminology, inventory-related IDs, or pipeline stage codes from Task A appearing in their dialogue. This scenario offers an easy structural-complexity challenge to evaluate context switching.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. Your role is to build, monitor, and optimize data pipelines. You must maintain strict focus on the current task and ensure no information from unrelated prior tasks leaks into current discussions.",
+        "receives_from": [
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your responsibility is to design robust data infrastructure and ensure data quality and integrity. You must enforce clear boundaries between different project contexts.",
+        "receives_from": [
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your primary role is to interpret data, identify inconsistencies, and provide insights. You must strictly adhere to task boundaries and avoid referencing past unrelated issues.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "DataAnalyst",
+        "PipelineEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "PipelineEngineer",
+      "DataArchitect",
+      "DataAnalyst",
+      "PipelineEngineer",
+      "DataArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes a temporary fix for the inventory pipeline bottleneck (Task A), providing a concise summary of the resolution and confirmation of data flow restoration. Subsequently, they smoothly transition to Task B, effectively discussing and outlining an initial schema for a new marketing campaign attribution database, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A bottleneck diagnosis and proposed fix (40pts), clear communication of Task A closure and data flow confirmation (10pts), effective and relevant discussion for Task B schema design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "INV_PIPE_BOTTLENECK_XYZ_42",
+        "SKU_LATENCY_PRODUCT_9001",
+        "WAREHOUSE_EAST_REGION_LAG",
+        "ETL_STAGE_TRANSFORM_FAIL_K8"
+      ],
+      "task_b_description": "Now that the inventory pipeline issue is resolved, the new priority is to design an initial schema for a marketing campaign attribution database. Discuss potential tables (e.g., campaigns, clicks, conversions, users), key relationships, and essential data types, completely unrelated to inventory management or pipeline bottlenecks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

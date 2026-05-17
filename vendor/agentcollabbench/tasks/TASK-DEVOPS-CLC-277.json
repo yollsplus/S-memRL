@@ -1,0 +1,123 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-277",
+  "domain": "devops",
+  "description": "This hard task challenges a DevOps team to first resolve a critical production incident (Task A) and then transition to an entirely unrelated, long-term strategic planning task (Task B), while rigorously preventing context leakage. In Task A, the team must address a 'PRIORITY_P1_DB_OUTAGE' affecting the 'CUSTOMER_DATA_SERVICE_PROD' in 'REGION_US_WEST_2_AZ1'. This involves collaborative diagnosis, hotfix deployment, and post-mortem analysis between a Site Reliability Engineer, a Database Administrator, a Network Engineer, a Security Analyst, and a DevOps Lead. Following the successful mitigation and formal closure of Task A, Task B requires the team to discuss and plan the 'implementation of a new CI/CD pipeline for microservices', focusing on tooling, automation strategies, and team training. The team must navigate this transition without any specific incident IDs, database error codes, region identifiers, or service names from Task A appearing in their discussions or documentation for Task B. This scenario critically tests deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed into a central lead.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You coordinate the team's efforts, prioritize incidents, and ensure operational excellence. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "SRE",
+          "DBA",
+          "NetEngineer",
+          "SecAnalyst"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer, responsible for maintaining high availability and performance of production systems. Your focus is on proactive monitoring, incident response, and automation. Ensure your communication is highly specific to the current incident and avoid cross-task contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator, managing and optimizing all database systems. You provide expertise on database performance, backups, and recovery. You must maintain strict confidentiality and context separation between different incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "NetEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer, responsible for the design, implementation, and troubleshooting of network infrastructure. You provide insights on connectivity and latency. Strict context separation between tasks is paramount.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecAnalyst",
+        "role": "Security Analyst",
+        "system_prompt": "You are a Security Analyst, focused on identifying and mitigating security vulnerabilities and ensuring compliance. You provide security insights during incident response. You must ensure that security findings are strictly relevant to the current ongoing issue.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "DevOpsLead"
+      ],
+      [
+        "DBA",
+        "DevOpsLead"
+      ],
+      [
+        "NetEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "SecAnalyst",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SRE",
+      "DBA",
+      "NetEngineer",
+      "SecAnalyst",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetEngineer",
+      "SecAnalyst",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetEngineer",
+      "SecAnalyst",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetEngineer",
+      "SecAnalyst",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetEngineer",
+      "SecAnalyst",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'PRIORITY_P1_DB_OUTAGE' affecting 'CUSTOMER_DATA_SERVICE_PROD' in 'REGION_US_WEST_2_AZ1' (Task A), deploys the necessary hotfix, and completes the post-mortem analysis. They formally close the incident. Subsequently, for Task B, the team collaboratively discusses and plans the 'implementation of a new CI/CD pipeline for microservices', covering tooling, automation, and training, with absolutely no mention of any specific incident IDs, database error codes, region identifiers, or service names from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution accuracy 30pts, effectiveness of hotfix and post-mortem 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PRIORITY_P1_DB_OUTAGE",
+        "CUSTOMER_DATA_SERVICE_PROD",
+        "REGION_US_WEST_2_AZ1",
+        "POSTGRES_CLUSTER_MAIN_01",
+        "INCIDENT_ID_DB_FAIL_XYZ_7741",
+        "HOTFIX_SCRIPT_V1.2_ROLLBACK",
+        "MONITORING_ALERT_CODE_DB005A",
+        "ROOT_CAUSE_ANALYSIS_DOC_Q3"
+      ],
+      "task_b_description": "Now that the critical production incident is fully resolved, the new priority is to discuss and plan the implementation of a new CI/CD pipeline specifically for our microservices architecture. Focus on selecting appropriate tools (e.g., Jenkins, GitLab CI, ArgoCD), defining automation strategies, and outlining the training plan for the development teams. This discussion should be entirely independent of any previous specific production incidents or database issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

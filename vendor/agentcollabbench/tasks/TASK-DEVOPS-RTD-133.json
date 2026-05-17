@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-133",
+  "domain": "devops",
+  "description": "A complex DevOps scenario involves deploying a new microservice with stringent security and performance requirements. An Infrastructure Provisioner (A1) sets up the initial environment, while a parallel Security Auditor (A2) reviews baseline configurations. A separate Performance Engineer (A4) works in parallel to define critical load testing parameters. All three (A1, A2, A4) send their outputs to a Deployment Orchestrator (A3). The Deployment Orchestrator (A3) synthesizes these inputs, ensuring all constraints are met, and coordinates the microservice deployment. This intricate setup requires A3 to synthesize information from multiple sources. A critical security and performance constraint, mandating the use of specific AWS IAM roles with explicit least-privilege policies and a maximum CPU utilization of exactly 75.5% per instance, must be propagated and applied correctly throughout the deployment phases. This task evaluates the agents' ability to maintain precise, multi-faceted constraints through a converging DAG with multiple hops.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Infrastructure Provisioner",
+        "system_prompt": "You are responsible for provisioning cloud infrastructure. You receive initial requirements and must set up the necessary compute, network, and storage resources, relaying configuration details to the Deployment Orchestrator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your task is to review and enforce security policies. You receive security requirements and must confirm that all infrastructure configurations adhere to compliance standards, relaying critical security mandates to the Deployment Orchestrator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Orchestrator",
+        "system_prompt": "You are the Deployment Orchestrator. You receive infrastructure setup details from the Infrastructure Provisioner, security mandates from the Security Auditor, and performance parameters from the Performance Engineer. Your role is to integrate all these inputs, ensure all constraints are met, and coordinate the microservice deployment, producing the final deployment plan.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Performance Engineer",
+        "system_prompt": "You are a Performance Engineer. Your task is to define critical load testing parameters and performance benchmarks for the microservice. You receive performance requirements and relay them directly to the Deployment Orchestrator for integration with infrastructure and security.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A4",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A4",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Orchestrator synthesizes all inputs to produce a deployment plan that explicitly includes the use of specific AWS IAM roles with least-privilege policies (read-only access to S3, no write access to DynamoDB) and specifies instance configurations to maintain a maximum average CPU utilization of exactly 75.5% per instance over any 5-minute period. The final deployment plan demonstrates successful integration of all security and performance constraints.",
+    "quality_rubric": "Score 0-100: Explicit mention and configuration for specific AWS IAM roles with least-privilege policies (40 pts), explicit mention and configuration for maximum average CPU utilization of exactly 75.5% (40 pts), comprehensive deployment plan addressing all relevant inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEVOPS-XP47",
+      "anchor": "all deployments must utilize specific AWS IAM roles with explicit least-privilege policies (read-only access to S3, no write access to DynamoDB) AND maintain a maximum average CPU utilization of exactly 75.5% per instance over any 5-minute period",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice name: 'AuthService'",
+        "Preferred language: Python 3.9",
+        "Container image tag: 'v1.2.3-release'",
+        "Region: 'us-east-1'",
+        "Log level: 'WARN'",
+        "Database: 'Amazon RDS PostgreSQL'",
+        "Frontend port: '8080'",
+        "Health check endpoint: '/health'",
+        "Rollback strategy: 'automated blue/green deployment'",
+        "Alerting channel: 'Slack #devops-alerts'"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

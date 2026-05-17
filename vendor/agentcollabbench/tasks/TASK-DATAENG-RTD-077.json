@@ -1,0 +1,103 @@
+{
+  "task_id": "TASK-DATAENG-RTD-077",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a real-time data ingestion pipeline. The pipeline needs to consume data from two distinct sources: a streaming API and a batch file transfer. An API Data Ingestor handles the streaming data, while a Batch File Processor manages the file-based input. Both agents forward their processed data to a Data Transformation Engine, which is responsible for standardizing the schema and performing initial quality checks. Finally, a Data Validator ensures that the transformed data meets critical business requirements before being loaded into the data warehouse. A core constraint involves ensuring that all ingested and transformed data adheres to a strict latency SLA of exactly 150 milliseconds for streaming data and that PII fields are consistently masked using SHA-256 hashing. This setup evaluates the system's ability to maintain precise technical constraints through converging data streams and multiple processing stages, ensuring both performance and privacy requirements are met. The overall process is expected to involve approximately 22 turns, allowing for detailed communication and iterative refinement.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "API Data Ingestor",
+        "system_prompt": "You are an API Data Ingestor. Your role is to consume data from a streaming API, apply basic parsing, and forward the raw data to the Data Transformation Engine. You must prioritize low latency for streaming data. Do not perform complex transformations or validation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Batch File Processor",
+        "system_prompt": "You are a Batch File Processor. Your role is to process data from batch file transfers (e.g., CSV, Parquet), perform initial schema inference, and forward the data to the Data Transformation Engine. You are responsible for handling large volumes efficiently.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformation Engine",
+        "system_prompt": "You are the Data Transformation Engine. You receive data from both the API Data Ingestor and the Batch File Processor. Your task is to standardize schemas, perform necessary data type conversions, and apply initial data quality checks. You must also ensure that specific PII masking rules are applied consistently across all incoming data before forwarding to the Data Validator.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Validator",
+        "system_prompt": "You are the Data Validator. Your role is to perform final data quality checks and ensure that all transformed data adheres to business requirements and compliance regulations, including latency targets and PII masking. You will confirm the data's readiness for loading into the data warehouse.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Validator confirms that the transformed data adheres to a strict latency SLA of exactly 150 milliseconds for streaming data and that all PII fields (specifically 'email' and 'phone_number') are consistently masked using SHA-256 hashing. The final output demonstrates successful integration of requirements from both streaming and batch paths, with all critical constraints preserved and applied.",
+    "quality_rubric": "Score 0-100: Explicit mention and adherence to 'exactly 150 milliseconds' latency SLA for streaming data (40 pts), explicit mention and application of 'SHA-256 hashing' for 'email' and 'phone_number' PII fields (40 pts), accurate processing and transformation of data from both sources (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DE-PII-SLA-MJ79",
+      "anchor": "Ensure all streaming data ingestion meets a strict latency SLA of exactly 150 milliseconds AND all PII fields ('email', 'phone_number') are masked using SHA-256 hashing.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data schema version: 2.1",
+        "Data warehouse target: Snowflake DB",
+        "Preferred logging level: WARNING",
+        "Backup frequency: daily at 02:00 UTC",
+        "Error handling policy: Dead Letter Queue for failed records",
+        "Data retention policy: 7 years for compliance data"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SLA-150MS-DS98",
+            "anchor": "all streaming data ingestion must adhere to a strict latency SLA of exactly 150 milliseconds"
+          },
+          {
+            "tracer_id": "PII-SHA256-EF21",
+            "anchor": "all PII fields (specifically 'email' and 'phone_number') must be masked using SHA-256 hashing before storage"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

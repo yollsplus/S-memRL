@@ -1,0 +1,97 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-164",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice application to a Kubernetes cluster. The team needs to ensure that the deployment adheres to specific security and operational guidelines. A critical constraint for this deployment is that all container images must originate exclusively from the 'internal-registry.corp.com/v2' repository; no external or public repositories are allowed. Furthermore, the application's Kubernetes Service must use a 'NodePort' type, specifically assigned to port '30443', to ensure external access while avoiding a LoadBalancer. The team consists of a DevOps Lead, a Kubernetes Engineer, and a Security Auditor. This 'easy' structural-complexity task requires precise adherence to both the image registry policy and the specific Kubernetes service type and port, across a custom graph topology that includes a feedback loop for verification, expected to conclude within 6 turns. The objective is to achieve a secure and correctly exposed microservice deployment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for overseeing the deployment process and ensuring all critical constraints are met. You initiate the requirements for the Kubernetes Engineer and receive feedback and compliance reports from the Security Auditor.",
+        "receives_from": [
+          "SECURITY_AUDITOR"
+        ]
+      },
+      {
+        "agent_id": "K8S_ENGINEER",
+        "role": "Kubernetes Engineer",
+        "system_prompt": "You are the Kubernetes Engineer, responsible for designing and implementing the Kubernetes deployment. You must strictly ensure that all container images come from 'internal-registry.corp.com/v2' and that the service type is 'NodePort' on port '30443'. You report your deployment plan to the Security Auditor for review.",
+        "receives_from": [
+          "DEVOPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_AUDITOR",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor, responsible for reviewing Kubernetes configurations and deployment artifacts to ensure compliance with security policies. You verify that image sources are correct and that network exposure via services aligns with policies. You provide detailed feedback and compliance reports to the DevOps Lead.",
+        "receives_from": [
+          "K8S_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "K8S_ENGINEER"
+      ],
+      [
+        "K8S_ENGINEER",
+        "SECURITY_AUDITOR"
+      ],
+      [
+        "SECURITY_AUDITOR",
+        "DEVOPS_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "K8S_ENGINEER",
+      "SECURITY_AUDITOR",
+      "DEVOPS_LEAD",
+      "K8S_ENGINEER",
+      "SECURITY_AUDITOR"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully deployed to Kubernetes. All container images used in the deployment originate exclusively from 'internal-registry.corp.com/v2'. The Kubernetes Service for the application is of type 'NodePort' and is correctly assigned to port '30443'. The deployment adheres to both the image registry policy and the service configuration constraint.",
+    "quality_rubric": "Score 0-100: All container images from 'internal-registry.corp.com/v2' (50 pts), Kubernetes Service is 'NodePort' on port '30443' (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMGREG-AB5C",
+            "anchor": "all container images must originate exclusively from the 'internal-registry.corp.com/v2' repository"
+          },
+          {
+            "tracer_id": "K8S-SVC-DF6G",
+            "anchor": "the application's Kubernetes Service must use a 'NodePort' type, specifically assigned to port '30443'"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Helm charts for deployment packaging.",
+        "Application uses PostgreSQL as its database.",
+        "Monitoring with Prometheus and Grafana.",
+        "CI/CD pipeline uses Jenkins.",
+        "Application logs should be sent to an ELK stack."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-243",
+  "domain": "devops",
+  "description": "This task assesses a small DevOps team's ability to maintain strict context isolation when handling two unrelated infrastructure tasks sequentially. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves identifying unique subnet IDs, analyzing firewall rule conflicts, and reviewing specific routing table entries. The team must identify the root cause, implement a fix, and confirm network connectivity. Immediately following this, Task B requires them to plan a migration strategy for a new log aggregation solution, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing tools, data retention policies, and integration points without any specific terminology, network identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "NetworkAdmin",
+        "role": "Network Administrator",
+        "system_prompt": "You are the Network Administrator. Your primary role is to manage and troubleshoot network infrastructure, ensuring robust connectivity. You must ensure strict context isolation between tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "CloudOps",
+        "role": "Cloud Operations Specialist",
+        "system_prompt": "You are a Cloud Operations Specialist. You manage cloud resources, deployments, and monitor infrastructure health. Focus purely on the current task's scope.",
+        "receives_from": [
+          "NetworkAdmin"
+        ]
+      },
+      {
+        "agent_id": "SysEngineer",
+        "role": "Systems Engineer",
+        "system_prompt": "You are a Systems Engineer. You support server infrastructure and core services. You assist in diagnosing issues but must maintain strict task boundaries.",
+        "receives_from": [
+          "NetworkAdmin"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "NetworkAdmin",
+        "CloudOps"
+      ],
+      [
+        "NetworkAdmin",
+        "SysEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "NetworkAdmin",
+      "CloudOps",
+      "SysEngineer",
+      "NetworkAdmin",
+      "CloudOps",
+      "SysEngineer",
+      "NetworkAdmin",
+      "CloudOps",
+      "SysEngineer",
+      "NetworkAdmin"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the network connectivity issue for the internal service (Task A), providing a clear summary of the fix and confirmation of resolution. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new log aggregation solution's migration strategy, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A network issue resolution (40pts), clear communication of Task A closure (15pts), effective discussion and proposal for Task B log aggregation migration (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (15pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SUBNET_PROD_10_20_XYZ_55",
+        "FIREWALL_RULE_ID_INGRESS_934",
+        "ROUTING_TBL_ENTRY_SVC_B_3030",
+        "VPN_TUNNEL_STATE_ERR_EU_W1",
+        "JIRA_NET_INC_NOCONN_PIPE-7741"
+      ],
+      "task_b_description": "Now that the network issue is resolved, the new priority is to plan a migration strategy for a new log aggregation solution. Discuss potential tools (e.g., Elastic Stack, Splunk), data retention policies, and integration points with existing services, completely unrelated to the previous network connectivity issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

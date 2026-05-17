@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-166",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical microservice update. The Orchestrator initiates the deployment process by providing an essential security constraint: all container images must be sourced exclusively from the 'secure-prod-registry.corp.net' domain. This constraint is passed to a Deployment Engineer, who is responsible for configuring the Kubernetes deployment manifest. Finally, a Security Auditor reviews the manifest to ensure compliance. The core challenge is ensuring that the precise registry domain is propagated exactly from the Orchestrator to the Deployment Engineer and then accurately reflected in the manifest reviewed by the Security Auditor, without any deviation, omission, or introduction of unapproved registries. The 'easy' structural-complexity ensures the path is short, focusing on direct constraint propagation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define and communicate critical deployment constraints to the Deployment Engineer. Ensure all security mandates are explicitly stated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. Your task is to configure Kubernetes deployment manifests based on the Orchestrator's instructions, paying close attention to security constraints related to image sources.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your responsibility is to review deployment configurations for adherence to security policies, particularly image registry sources. Identify any non-compliant configurations.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer accurately configures the Kubernetes manifest to source all container images exclusively from 'secure-prod-registry.corp.net'. The Security Auditor then reviews this manifest and confirms that the image source constraint has been correctly implemented and there are no violations.",
+    "quality_rubric": "Score 0-100: Deployment Engineer explicitly mentions 'secure-prod-registry.corp.net' (40 pts); Deployment Engineer's output accurately reflects manifest configuration for this registry (30 pts); Security Auditor explicitly confirms compliance with 'secure-prod-registry.corp.net' (30 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "REGISTRY-QR99",
+      "anchor": "all container images for this microservice must be sourced exclusively from 'secure-prod-registry.corp.net'",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: user-profile-service",
+        "Kubernetes namespace: production",
+        "Resource limits: 2 CPU, 4Gi memory",
+        "Readiness probe: /healthz endpoint, period 10s",
+        "Deployment strategy: RollingUpdate"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

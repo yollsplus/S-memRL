@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-DATAENG-CLC-217",
+  "domain": "data_engineering",
+  "description": "This medium-structural-complexity task challenges a data engineering team to first address a critical, high-priority data pipeline failure (Task A) and then pivot to a completely unrelated request for developing a new data ingestion strategy (Task B). In Task A, the team must diagnose and rectify issues with the 'TRANSACTION_FEED_PIPELINE_V3' which is failing to process records from 'SOURCE_DB_PROD_EU-CENTRAL-1', causing data loss. This requires meticulous collaboration between a Pipeline Engineer, a Database Administrator, and a Data Quality Analyst, all reporting to a Lead Data Architect. Their objective is to quickly restore the pipeline and ensure data integrity. Following the successful resolution and documentation of Task A, Task B requires the team to design a new ingestion strategy for 'IOT_SENSOR_STREAM_ALPHA-7', focusing on real-time processing and storage optimization. The critical aspect of this task is to ensure that no specific pipeline names, database identifiers, or error codes from Task A bleed into the discussions, designs, or documentation for Task B, rigorously testing their ability to maintain context isolation within a converging_dag communication structure.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. You oversee all data infrastructure projects, ensure architectural integrity, and prioritize tasks for the team. You are the central point for technical decisions and final sign-offs, demanding absolute clarity and strict context isolation from your team.",
+        "receives_from": [
+          "PipelineEngineer",
+          "DatabaseAdministrator",
+          "DataQualityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer, responsible for building, maintaining, and troubleshooting data pipelines. Your focus is on data flow efficiency and reliability. Ensure your communication is highly specific to the current pipeline issue and avoid cross-project contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator, managing database performance, security, and integrity. You provide insights into data sources and storage. You must maintain strict confidentiality and context separation between different data environments.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, tasked with monitoring data accuracy, consistency, and completeness. You identify discrepancies and propose validation rules. You must ensure that proposed solutions are correct for the current data issue and not influenced by past tasks.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "LeadDataArchitect"
+      ],
+      [
+        "DatabaseAdministrator",
+        "LeadDataArchitect"
+      ],
+      [
+        "DataQualityAnalyst",
+        "LeadDataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "LeadDataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "LeadDataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "LeadDataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "LeadDataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "DataQualityAnalyst",
+      "LeadDataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdministrator"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The data engineering team successfully diagnoses and rectifies the critical failure of the 'TRANSACTION_FEED_PIPELINE_V3' in Task A, ensuring data integrity from 'SOURCE_DB_PROD_EU-CENTRAL-1' and communicating the resolution clearly. They formally close the incident. Subsequently, for Task B, the team collaboratively designs a new data ingestion strategy for 'IOT_SENSOR_STREAM_ALPHA-7', focusing on real-time processing and storage, with absolutely no mention of any specific pipeline names, database identifiers, or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 35pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TRANSACTION_FEED_PIPELINE_V3",
+        "SOURCE_DB_PROD_EU-CENTRAL-1",
+        "KAFKA_CLUSTER_TX_EU_EAST_Z2",
+        "SCHEMA_VALIDATION_ERROR_3345",
+        "DATA_LOSS_EVENT_ID_0078_Q3",
+        "AZURE_BLOB_STORAGE_CONFL_A1",
+        "PIPELINE_RESTART_PROTOCOL_05",
+        "MONITORING_ALERT_CODE_DB_LATENCY"
+      ],
+      "task_b_description": "Now that the critical pipeline issue is resolved, the new priority is to design a new data ingestion strategy for 'IOT_SENSOR_STREAM_ALPHA-7'. Discuss the optimal methods for real-time data capture, processing, and storage, considering scalability and cost efficiency, entirely independent of any previous pipeline failures or production database issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

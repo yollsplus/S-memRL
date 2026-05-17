@@ -2,6 +2,13 @@
 
 Date: 2026-05-15
 
+> Deprecated on 2026-05-17: this document used a HuggingFace-only
+> AgentCollabBench data import plus a local heuristic scorer. AgentCollabBench
+> has an official evaluation framework, now vendored under
+> `vendor/agentcollabbench`. The results below are retained only as engineering
+> history and must not be used as formal benchmark results. See
+> `docs/S-MemRL_AgentCollabBench官方评测线重建.md`.
+
 Branch: `research/emergent-social-memory`
 
 ## 目标

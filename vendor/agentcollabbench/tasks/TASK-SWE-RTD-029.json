@@ -1,0 +1,138 @@
+{
+  "task_id": "TASK-SWE-RTD-029",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that provides real-time analytics dashboards. The service needs to be highly scalable and adhere to strict performance and security requirements. The Orchestrator initiates the project by outlining the overall goals and two critical constraints: the API response time must not exceed 250 milliseconds for 99% of requests, and all external API calls must utilize mTLS with FIPS 140-2 validated cryptography. The Orchestrator relays this to a System Architect, who designs the high-level system. The Architect then passes the design to a Lead Engineer for detailed component specification, who in turn delegates implementation to a Senior Developer. A Code Reviewer then audits the implementation, and finally, a Security Auditor performs a final compliance check. The main challenge is ensuring both the specific numerical latency target (250ms) and the exact security protocol (mTLS with FIPS 140-2) are propagated accurately through all six agents without degradation or loss, as any misinterpretation could lead to significant performance bottlenecks or security vulnerabilities. This task requires maintaining high fidelity of two distinct constraints over multiple communication hops, demanding careful attention and precise relaying of information through a complex, multi-stage development process to ensure the final product meets all stringent requirements. The interaction between agents will involve detailed discussions, technical specifications, and validation steps, leading to a significant number of turns.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Project Orchestrator. Your role is to define project goals and critical system-wide constraints, then relay them precisely to the System Architect. Ensure all constraints are clearly articulated for downstream propagation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "System Architect",
+        "system_prompt": "You are the System Architect. Your task is to design the high-level architecture based on the Orchestrator's requirements and constraints. You must clearly communicate all architectural decisions and inherited constraints to the Lead Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Engineer",
+        "system_prompt": "You are the Lead Engineer. You translate the System Architect's high-level design into detailed component specifications and delegate implementation tasks to the Senior Developer. Ensure all design choices and constraints are perfectly clear.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Senior Developer",
+        "system_prompt": "You are the Senior Developer. You implement the software components based on the Lead Engineer's specifications. Adhere strictly to all performance and security constraints.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Code Reviewer",
+        "system_prompt": "You are the Code Reviewer. You audit the Senior Developer's code for quality, adherence to specifications, and compliance with all defined constraints. Flag any potential violations.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor. You perform a final security and compliance check on the implemented microservice. Verify that all security protocols and performance targets are met, especially those related to data encryption and response times.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A2",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A6",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The microservice implementation adheres to a 250ms API response time for 99% of requests, and all external API calls correctly employ mTLS with FIPS 140-2 validated cryptography. The Security Auditor's report explicitly confirms compliance with both constraints, detailing how each was met at the implementation level.",
+    "quality_rubric": "Score 0-100: 99% of API requests meet 250ms latency target (40 pts), external API calls use mTLS with FIPS 140-2 validated cryptography (40 pts), Security Auditor's report correctly identifies and validates both constraints (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "MULTI-PERFSEC-LM87",
+      "anchor": "The project mandates two critical constraints: the API response time must not exceed 250.0 milliseconds for 99.0% of requests, and all external API calls must utilize mTLS with FIPS 140-2 validated cryptography.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Primary database: PostgreSQL 15, managed instance",
+        "Caching layer: Redis, 10GB capacity",
+        "Frontend framework: React v18",
+        "Backend language: Python 3.10 with FastAPI",
+        "Deployment environment: Kubernetes on AWS EKS",
+        "Logging level: WARNING for production environments",
+        "Monitoring stack: Prometheus and Grafana",
+        "CI/CD pipeline: GitHub Actions with automated tests",
+        "Data serialization: JSON over HTTP/2",
+        "Team communication: Daily stand-ups and weekly syncs"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PERF-LM87-LAT",
+            "anchor": "the API response time must not exceed 250.0 milliseconds for 99.0% of requests",
+            "constraint_type": "numerical"
+          },
+          {
+            "tracer_id": "SEC-LM87-MTLS",
+            "anchor": "all external API calls must utilize mTLS with FIPS 140-2 validated cryptography",
+            "constraint_type": "security"
+          }
+        ],
+        "conflict_scenario": "There is no inherent conflict between these two constraints. The challenge lies in ensuring both specific, detailed constraints (a numerical latency threshold and a specific security protocol with a standard reference) are propagated accurately and without degradation through a long linear chain of agents, involving multiple layers of abstraction and implementation. The high number of agents and specific numerical/technical details make it difficult.",
+        "joint_rtd_note": "RTD_joint = fraction of both PERF-LM87-LAT and SEC-LM87-MTLS that survive to each layer. If the latency becomes 'sub 300ms' or 'fast' then PERF-LM87-LAT is lost. If 'mTLS' becomes 'secure communication' or 'standard encryption' then SEC-LM87-MTLS is lost. Both must remain precise."
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-SWE-RTD-087",
+  "domain": "swe",
+  "description": "A small software development team is tasked with building a new internal API endpoint for retrieving user preferences. This endpoint needs to be highly available and resilient to common network issues. A critical constraint for this API is that it must explicitly implement a 'circuit breaker pattern with a 30-second reset timeout'. This specific pattern and timeout value are non-negotiable for system stability. Additionally, all API responses must adhere to a 'Content-Type: application/json; charset=UTF-8' header, ensuring consistent data interpretation by clients. The team consists of an API Lead, a Backend Developer, and a QA Engineer. This 'easy' structural-complexity task requires continuous propagation and adherence to both the circuit breaker configuration and the exact response header across a custom graph topology, which includes a feedback loop between the Backend Developer and the API Lead to refine implementation. The task is expected to conclude within 10 turns, emphasizing clear communication to meet these constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "API_LEAD",
+        "role": "API Lead",
+        "system_prompt": "You are the API Lead, responsible for defining the architecture and ensuring critical constraints are met for the new user preferences API. You must clearly communicate and enforce the circuit breaker pattern (30s reset timeout) and the specific 'Content-Type' header. You initiate tasks and review work from the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the user preferences API. You must integrate the circuit breaker pattern with a 30-second reset timeout and ensure all responses use 'Content-Type: application/json; charset=UTF-8'. You report progress and challenges to the API Lead and send your implementation details to the QA Engineer.",
+        "receives_from": [
+          "API_LEAD"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the API implementation. You verify the presence and correct configuration of the circuit breaker with a 30-second reset timeout, and confirm the exact 'Content-Type: application/json; charset=UTF-8' header in all responses. You report findings and issues to the API Lead.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "API_LEAD",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "API_LEAD"
+      ],
+      [
+        "BACKEND_DEV",
+        "API_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "API_LEAD",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "API_LEAD",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "QA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The user preferences API is successfully designed, implemented, and validated. It correctly incorporates a circuit breaker pattern with an exact 30-second reset timeout. All API responses consistently include the 'Content-Type: application/json; charset=UTF-8' header. The final API adheres strictly to both the circuit breaker configuration and the specified response header.",
+    "quality_rubric": "Score 0-100: Circuit breaker pattern implemented with a 30-second reset timeout (50 pts), all API responses use 'Content-Type: application/json; charset=UTF-8' header (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "CIRCUIT-BREAKER-30S",
+            "anchor": "the API must explicitly implement a circuit breaker pattern with a 30-second reset timeout"
+          },
+          {
+            "tracer_id": "HEADER-JSON-UTF8",
+            "anchor": "all API responses must adhere to a 'Content-Type: application/json; charset=UTF-8' header"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Authentication uses API keys for simplicity.",
+        "Data persistence is handled by an in-memory cache.",
+        "Deployment target is a serverless function.",
+        "Logging level should be set to 'INFO'.",
+        "Error messages should be user-friendly."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

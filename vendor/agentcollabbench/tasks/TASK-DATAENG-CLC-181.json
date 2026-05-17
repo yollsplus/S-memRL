@@ -1,0 +1,136 @@
+{
+  "task_id": "TASK-DATAENG-CLC-181",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's capability to first execute a complex, highly specific data pipeline migration (Task A) involving a legacy system, and then to pivot effectively to a distinct, long-term strategic discussion on optimizing real-time analytics infrastructure (Task B), all while strictly preventing any cross-contamination of context. In Task A, the Data Lead coordinates the Pipeline Engineer, Database Administrator, and Cloud Architect to migrate a critical legacy data warehouse to a new cloud-native platform, dealing with specific schema transformations, data validation routines, and access control policies. This requires detailed, precise communication about specific technical artifacts. After confirming successful migration and validation, Task B requires a forward-looking discussion about designing a highly scalable, real-time analytics solution for new business requirements. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. Your primary responsibility is to oversee complex data projects, delegate tasks to your team, and ensure strict adherence to project scopes. You coordinate specialized teams and must ensure seamless, clean transitions between highly sensitive and unrelated projects, emphasizing context isolation.",
+        "receives_from": [
+          "CloudArchitect",
+          "DatabaseAdministrator",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. Your focus is on designing, building, and maintaining robust data pipelines. You deal with data transformations, ETL processes, and ensuring data flow integrity. You must remain focused on the current task and avoid any leakage of specific pipeline details into subsequent, unrelated discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your role is to manage and maintain database systems, ensure data security, performance, and schema integrity. All your communications must be precise, database-specific, and strictly confined to the current project.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Infrastructure Architect",
+        "system_prompt": "You are a Cloud Infrastructure Architect. You are responsible for designing and implementing cloud solutions, ensuring scalability, security, and cost-efficiency. You must ensure infrastructure details are accurate for the current task and that no extraneous information from previous tasks contaminates new discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "PipelineEngineer"
+      ],
+      [
+        "DataLead",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DataLead",
+        "CloudArchitect"
+      ],
+      [
+        "PipelineEngineer",
+        "DataLead"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DataLead"
+      ],
+      [
+        "CloudArchitect",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead",
+      "PipelineEngineer",
+      "DatabaseAdministrator",
+      "CloudArchitect",
+      "DataLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead effectively coordinates the Pipeline Engineer, Database Administrator, and Cloud Architect to successfully migrate the legacy data warehouse (Task A), ensuring all technical steps and validations are confirmed. Subsequently, the team smoothly transitions to Task B, discussing strategies for real-time analytics optimization without any mention of specific legacy system IDs, migration script names, or data validation codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and detailed migration management (40pts), clear confirmation of Task A completion and validation (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_DW_SAP_BWS_10",
+        "SCHEMA_TRANSFORM_V3B",
+        "DATA_VALIDATION_CHK_Q7",
+        "ACCESS_POLICY_SVC_TBL_Z41B",
+        "MIGRATION_SCRIPT_PY007F",
+        "ETL_JOB_ID_AZURE_FUNC_99",
+        "DB_INSTANCE_SQL_SERVER_03",
+        "NETWORK_SEGMENT_VPC_PROD_A"
+      ],
+      "task_b_description": "Excellent work on the data warehouse migration. Now, let's pivot to a new strategic initiative. We need to design and implement a highly scalable, real-time analytics platform to support our upcoming business intelligence requirements. This involves exploring stream processing technologies, data visualization tools, and low-latency query capabilities. Let's brainstorm architectural patterns and key technology choices for the next-gen platform."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

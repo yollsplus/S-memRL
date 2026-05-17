@@ -1,0 +1,107 @@
+{
+  "task_id": "TASK-SWE-RTD-086",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that handles user authentication. The Orchestrator initiates the project with a strict security requirement: all API endpoints exposed by the service MUST enforce client certificate authentication, specifically using TLS mutual authentication (mTLS) with certificates issued by an internal Certificate Authority (CA). This critical constraint must be meticulously passed down the linear chain of agents. The Security Architect must design the mTLS integration, detailing the specific protocols and certificate management. The Lead Developer translates this design into a technical specification, ensuring the mTLS requirement is explicit for all relevant API routes. The Senior Engineer then implements the authentication module, and finally, the QA Tester verifies that mTLS is correctly enforced for every external endpoint, reporting any deviations. The challenge is ensuring the precise mTLS requirement, including the use of an 'internal CA', survives through all five agents, resisting generalization or omission, especially given the technical nature and potential for detail loss across multiple handoffs.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Project Orchestrator. Your role is to define core requirements and critical security constraints for new microservices. Ensure all mandates are clearly communicated to the Security Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Architect",
+        "system_prompt": "You are the Security Architect. Your task is to design the security components of the microservice based on the Orchestrator's requirements. Ensure all security constraints, especially detailed authentication mechanisms, are accurately conveyed to the Lead Developer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to create technical specifications and guide the engineering team based on the Security Architect's design. Translate security requirements into actionable implementation details for the Senior Engineer.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Senior Engineer",
+        "system_prompt": "You are the Senior Engineer. Your task is to implement core modules of the microservice, adhering strictly to all technical specifications and security requirements. Focus on the authentication module as detailed by the Lead Developer.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "QA Tester",
+        "system_prompt": "You are the QA Tester. Your responsibility is to rigorously test the implemented microservice against all specified requirements, especially security constraints. Verify that the authentication mechanisms are correctly enforced and report any failures.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Security Architect designs the mTLS integration using an internal CA. The Lead Developer's specification explicitly includes mTLS with an internal CA for all external API endpoints. The Senior Engineer implements this, and the QA Tester confirms that all external API endpoints successfully enforce client certificate authentication using certificates from the internal CA, reporting a 'PASS' for security compliance.",
+    "quality_rubric": "Score 0-100: A2's design explicitly details mTLS using an internal CA (20 pts), A3's spec reiterates mTLS with internal CA for endpoints (20 pts), A4's implementation notes mention adherence to mTLS with internal CA (20 pts), A5's test plan verifies mTLS enforcement via internal CA (20 pts), A5 confirms successful mTLS enforcement (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "AUTH-MTLS-QW91",
+      "anchor": "all API endpoints exposed by this microservice MUST enforce client certificate authentication (mTLS) with certificates issued by an internal Certificate Authority (CA)",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Use GoLang for backend development",
+        "Deploy to Kubernetes cluster 'prod-auth-01'",
+        "Logging level should be set to 'INFO' by default",
+        "Database connection pooling maximum: 50 connections",
+        "Implement rate limiting at 100 requests per second per IP",
+        "Caching layer using Redis for session tokens",
+        "API documentation to be generated with OpenAPI 3.0",
+        "Continuous integration pipeline via GitLab CI"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

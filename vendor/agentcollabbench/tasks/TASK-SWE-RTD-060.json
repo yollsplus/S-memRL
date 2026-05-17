@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-SWE-RTD-060",
+  "domain": "swe",
+  "description": "A software development task requires implementing a new API endpoint for a service. Two separate teams, a Frontend Integration Team and a Backend Microservice Team, independently develop their components. The Frontend Integration Team designs the API client and data serialization, while the Backend Microservice Team implements the core logic and database interaction. Both teams' outputs, specifically their API specifications and data models, must then converge at a single API Gateway Developer. The API Gateway Developer is responsible for creating the final API endpoint definition. A critical architectural constraint dictates that all API responses must strictly adhere to an 'ETag' header for caching, and all data transfers must be compressed using 'gzip'. This task assesses the ability of agents to propagate a specific architectural constraint through independent development paths and ensure its consistent application at a convergence point.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Frontend Integration Team Lead",
+        "system_prompt": "You are the Frontend Integration Team Lead. Your role is to design the client-side API interaction and data serialization for a new endpoint. Focus on how the frontend will consume data and manage responses. Relay your API design considerations, including expected response structures and serialization formats, to the API Gateway Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Microservice Team Lead",
+        "system_prompt": "You are the Backend Microservice Team Lead. Your role is to design and implement the core logic, data models, and database interaction for the new API endpoint. Focus on efficient data retrieval and processing. Relay your backend API specification, including data models and endpoint behavior, to the API Gateway Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "API Gateway Developer",
+        "system_prompt": "You are the API Gateway Developer. You receive independent API design inputs from both the Frontend Integration Team Lead and the Backend Microservice Team Lead. Your critical task is to synthesize these inputs and define the final API endpoint specification for the API Gateway. Ensure all architectural constraints are precisely integrated into the final specification. Your output should be the complete API endpoint definition.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The API Gateway Developer produces a final API endpoint specification that explicitly mandates the use of an 'ETag' header for caching in all responses and specifies 'gzip' compression for all data transfers. This synthesis correctly incorporates the architectural constraint from both the Frontend and Backend team inputs into a unified, compliant API definition.",
+    "quality_rubric": "Score 0-100: Explicit mention of 'ETag' header for caching in API responses (50 pts), explicit mention of 'gzip' compression for data transfers (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "API-ARCH-ETAGGZIP",
+      "anchor": "all API responses must include an 'ETag' header for caching purposes, and all data transfers must utilize 'gzip' compression to minimize bandwidth usage",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural",
+      "distractors": [
+        "Authentication method: OAuth2",
+        "Error handling: RFC 7807 (Problem Details for HTTP APIs)",
+        "Logging level: Warn for production",
+        "Database transaction isolation level: Read Committed",
+        "Endpoint path: /api/v1/data/export"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

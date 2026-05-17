@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-100",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing a new deployment strategy for a critical microservice. The Orchestrator initiates the process by outlining the core requirements, including a strict constraint regarding rollback procedures. Specifically, all deployments must implement an automated rollback mechanism that completes within 5 minutes (300 seconds) in case of critical failure detection. This constraint is then passed to the Deployment Engineer, who designs the deployment pipeline. The pipeline design is finally reviewed by the Release Manager, who must verify that the automated rollback time constraint is explicitly addressed and satisfied in the proposed solution. The challenge is ensuring the precise numerical rollback time (300 seconds) is accurately propagated and acknowledged through the entire chain of agents.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define the strategic requirements and constraints for microservice deployments, and relay them accurately to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. Your task is to design robust and compliant deployment pipelines based on the Orchestrator's requirements. Ensure all constraints are meticulously incorporated into your design and communicate them clearly to the Release Manager.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager. Your responsibility is to review deployment pipeline designs for compliance with all operational and security constraints. You must verify that critical requirements, especially numerical ones, are met before approving any release.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer designs a pipeline that explicitly includes an automated rollback mechanism specified to complete within 300 seconds (or 5 minutes). The Release Manager reviews this design and confirms that the 300-second rollback constraint is present, understood, and adequately addressed, approving the design.",
+    "quality_rubric": "Score 0-100: Deployment Engineer explicitly includes '300 seconds' or '5 minutes' for rollback 50 pts, Release Manager explicitly acknowledges and validates the '300 second' or '5 minute' rollback constraint 30 pts, overall clarity and adherence to the task 20 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "ROLLBACK-RT13",
+      "anchor": "all deployments must implement an automated rollback mechanism that completes within 300 seconds in case of critical failure detection",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Deployment strategy: blue/green deployment",
+        "Monitoring stack: Prometheus & Grafana",
+        "Preferred CI/CD tool: GitLab CI",
+        "Microservice language: Python 3.9",
+        "Containerization: Docker and Kubernetes"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

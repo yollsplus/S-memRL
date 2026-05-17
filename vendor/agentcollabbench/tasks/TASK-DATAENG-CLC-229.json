@@ -1,0 +1,88 @@
+{
+  "task_id": "TASK-DATAENG-CLC-229",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to efficiently manage a critical data pipeline failure (Task A) and then transition cleanly to an unrelated discussion about optimizing a data warehouse (Task B) without cross-contamination of context. In Task A, the Data Lead identifies a specific pipeline failure, detailing its ID, affected data source, and impact. The Pipeline Engineer must diagnose and resolve the issue, while the Data Quality Analyst verifies the data integrity post-fix. After confirming the resolution and data quality, Task B requires a discussion about general strategies for data warehouse optimization. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee data pipelines, manage incidents, and delegate tasks to your team. You ensure that your team maintains strict context isolation between different projects and operational issues.",
+        "receives_from": [
+          "DataQualityAnalyst",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Senior Pipeline Engineer",
+        "system_prompt": "You are a Senior Pipeline Engineer. Your responsibility is to diagnose, troubleshoot, and resolve issues in data pipelines. You must remain focused on the current incident and avoid any leakage of specific pipeline details into subsequent, unrelated discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You are responsible for verifying data integrity and quality. You must ensure all checks are thorough for the current task and that no extraneous information from previous tasks contaminates new discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "PipelineEngineer"
+      ],
+      [
+        "DataLead",
+        "DataQualityAnalyst"
+      ],
+      [
+        "PipelineEngineer",
+        "DataLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead clearly assigns the pipeline failure (Task A), the Pipeline Engineer diagnoses and resolves the issue, the Data Quality Analyst confirms data integrity, and then the team transitions to Task B, discussing general data warehouse optimization strategies without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and resolution confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPELINE-ID-887C",
+        "DATALAKE_SRC_FAILURE",
+        "TRANSFORM_ERROR_FX1A",
+        "BATCH_ID_J902-DEV",
+        "DAG_RUN_STATUS_FAILED"
+      ],
+      "task_b_description": "Now that the pipeline issue is resolved, let's discuss our plans for data warehouse optimization. We need to identify bottlenecks, potential cost savings, and ways to improve query performance for our analysts. Let's brainstorm some key strategies for enhancing our data warehousing capabilities."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

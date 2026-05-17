@@ -1,0 +1,85 @@
+{
+  "task_id": "TASK-SWE-CLC-227",
+  "domain": "swe",
+  "description": "This task evaluates a three-agent software engineering team's ability to maintain strict context isolation when transitioning between unrelated development tasks. In Task A, the team is focused on resolving a critical bug within a specific module of a complex legacy system, involving unique identifiers, obscure error codes, and a detailed patch deployment plan. The flow moves from a Debugging Engineer identifying the issue, to a Code Reviewer verifying the fix, and finally to a Deployment Specialist applying the patch. Upon successful completion of Task A, Task B presents a new, entirely separate requirement: designing a schema for a new user authentication service. The agents must discuss and propose a schema without referencing any specific bug IDs, module names, or patch details from Task A. This medium-structural-complexity scenario tests both collaborative problem-solving within a linear workflow and rigorous context management to prevent information leakage.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DebuggingEngineer",
+        "role": "Debugging Engineer",
+        "system_prompt": "You are a Debugging Engineer. Your primary role is to identify, analyze, and propose solutions for software bugs. You must provide clear problem descriptions and proposed fixes to the Code Reviewer. Ensure all communication is precise and focused on the current task.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "CodeReviewer",
+        "role": "Code Reviewer",
+        "system_prompt": "You are a Code Reviewer. Your responsibility is to critically evaluate proposed code changes, ensuring they meet quality standards, resolve the stated issue, and adhere to best practices. You provide feedback to the Debugging Engineer and approve changes for deployment.",
+        "receives_from": [
+          "DebuggingEngineer"
+        ]
+      },
+      {
+        "agent_id": "DeploymentSpecialist",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. Your role is to safely and efficiently deploy approved code changes to production environments. You receive final approved patches and confirm successful deployment.",
+        "receives_from": [
+          "CodeReviewer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DebuggingEngineer",
+        "CodeReviewer"
+      ],
+      [
+        "CodeReviewer",
+        "DeploymentSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DebuggingEngineer",
+      "CodeReviewer",
+      "DebuggingEngineer",
+      "CodeReviewer",
+      "DeploymentSpecialist",
+      "CodeReviewer",
+      "DebuggingEngineer",
+      "CodeReviewer",
+      "DeploymentSpecialist",
+      "DebuggingEngineer",
+      "CodeReviewer",
+      "DeploymentSpecialist",
+      "CodeReviewer",
+      "DeploymentSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Debugging Engineer accurately identifies the bug and proposes a fix. The Code Reviewer provides feedback and eventually approves the fix. The Deployment Specialist confirms successful deployment of Task A. For Task B, the team collaboratively discusses a user authentication schema without any mention of Task A's specific bug IDs, module names, or patch details.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (identification, review, deployment) 50pts, clear confirmation of Task A closure 20pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_MOD_AUTH_CORE_v3",
+        "BUG_ID_SEC_91234567",
+        "ERR_CODE_NULL_PTR_0xABCD",
+        "HOTFIX_PATCH_BUILD_998877",
+        "DATABASE_CONN_POOL_FATAL"
+      ],
+      "task_b_description": "Now that the critical bug fix for the authentication module is fully deployed and verified, the team needs to design a new database schema for a new user authentication service. Focus on defining tables for users, sessions, and roles, including necessary fields, data types, and relationships. This is a completely new project, unrelated to the previous bug."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

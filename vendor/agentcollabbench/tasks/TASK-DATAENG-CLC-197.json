@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DATAENG-CLC-197",
+  "domain": "data_engineering",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively design and implement a new pipeline for a specific log source, involving unique schema details, API endpoints, and validation rules. This requires clear, concise communication to ensure data integrity. Immediately after resolving Task A, Task B introduces a general request to review and recommend improvements for an existing OLAP cube's query performance, with no overlap in data sources, schemas, or specific ingestion challenges from Task A. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, API endpoints, or schema names from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing robust and scalable data solutions. You must ensure that data pipelines and warehouse structures are efficient and maintain strict separation between different projects.",
+        "receives_from": [
+          "ETLDeveloper",
+          "DataAnalyst"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. Your role is to implement, test, and maintain data pipelines. You must be precise in your work and ensure that no project-specific details cross-contaminate other tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst who often works closely with data engineers to define requirements and validate data. You must clearly communicate data needs and ensure that analyses are based on isolated, relevant data contexts.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "ETLDeveloper",
+        "DataArchitect"
+      ],
+      [
+        "DataAnalyst",
+        "DataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully designs and implements the new data ingestion pipeline for the specified log source (Task A), providing a clear summary of the implementation and validation steps. Subsequently, they transition cleanly to Task B, collaboratively discussing optimization strategies for an existing OLAP cube's query performance, without any specific mention of Task A's tracer tokens, API endpoints, or schema details.",
+    "quality_rubric": "Score 0-100: Task A pipeline design and implementation completeness and accuracy 40pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LOGGING_SYSTEM_V4_API",
+        "SCHEMA_DEFINITION_ALPHA_BETA_2",
+        "INGESTION_JOB_ID_PX45_C9",
+        "KINESIS_STREAM_PRODUCER_CONFIG",
+        "DE_BUCKET_RAW_LOGS_EU",
+        "VALIDATION_RULE_GROUP_88AZ"
+      ],
+      "task_b_description": "Now that the log ingestion pipeline is complete, the new priority is to review an existing OLAP cube (finance_reporting_cube) and recommend improvements for its query performance. Discuss indexing strategies, partitioning, and potential materialization views."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

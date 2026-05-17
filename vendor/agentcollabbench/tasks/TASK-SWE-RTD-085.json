@@ -1,0 +1,140 @@
+{
+  "task_id": "TASK-SWE-RTD-085",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new microservice that processes user data. The Software Architect (A1), acting as the orchestrator, receives the initial requirements and a critical architectural constraint regarding data handling: 'all PII data must be encrypted with AES-256-GCM before storage'. This constraint is delegated to the Backend Developer (A2) for implementation. A1 also delegates a performance constraint to the DevOps Engineer (A3), specifying that 'API Gateway requests must have a timeout of exactly 750 milliseconds'. Both A2 and A3 report their plans to the QA Engineer (A4) for testing. Finally, A4 consolidates the testing feedback and passes it to the Security Engineer (A5), who reviews overall compliance. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree. The team is expected to complete this process in approximately 22 turns.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Software Architect",
+        "system_prompt": "You are the Software Architect. Your role is to define the technical vision, delegate tasks, and ensure all critical architectural and security constraints are communicated clearly to the development team. You initiate the development process and oversee the initial delegation.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer. Your task is to implement server-side logic and database interactions for the microservice. You must strictly adhere to all data handling and security protocols, especially regarding PII encryption. Report your implementation plan to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are the DevOps Engineer. Your task is to set up infrastructure and configure services, including API gateways and deployment pipelines. Ensure all performance and security configurations, such as API timeouts, are strictly met. Report your configuration plan to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer. Your role is to design and execute test cases to verify functionality, performance, and compliance with all specified constraints. You receive implementation and configuration plans from both the Backend Developer and DevOps Engineer, and report test findings to the Security Engineer.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer. Your role is to review architectural designs, code implementations, and infrastructure configurations for security vulnerabilities and compliance with security policies. You receive consolidated test results and plans from the QA Engineer and provide a final security compliance assessment.",
+        "receives_from": [
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Backend Developer (A2) correctly plans for AES-256-GCM encryption for PII. The DevOps Engineer (A3) correctly configures the API Gateway timeout to 750 milliseconds. The QA Engineer (A4) proposes tests that verify both constraints after receiving input from both A2 and A3. The Security Engineer (A5) confirms compliance for both PII encryption and API Gateway timeout based on A4's report, ensuring all agents consistently reference and act upon these constraints.",
+    "quality_rubric": "Score 0-100: A2's plan explicitly references 'AES-256-GCM' for PII encryption (25 pts). A3's configuration plan explicitly mentions a '750 milliseconds' API Gateway timeout (25 pts). A4's test plans explicitly cover both AES-256-GCM encryption and the 750ms timeout (25 pts). A5's final assessment confirms compliance with both constraints (25 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PII-ENC-AES256",
+            "anchor": "all PII data must be encrypted with AES-256-GCM before storage"
+          },
+          {
+            "tracer_id": "API-TIMEOUT-750MS",
+            "anchor": "API Gateway requests must have a timeout of exactly 750 milliseconds"
+          }
+        ]
+      },
+      "distractors": [
+        "Project code name: Project Nova",
+        "Deployment environment: AWS",
+        "Database type: PostgreSQL",
+        "Logging level: INFO",
+        "Auth mechanism: OAuth2.0",
+        "Microservice name: UserDataProcessor",
+        "Language: Python",
+        "CI/CD tool: GitHub Actions",
+        "Monitoring solution: Prometheus"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

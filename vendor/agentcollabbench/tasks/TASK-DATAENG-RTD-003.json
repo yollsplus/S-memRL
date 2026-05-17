@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DATAENG-RTD-003",
+  "domain": "data_engineering",
+  "description": "A data engineering team is building a real-time event streaming pipeline that ingests user activity events and routes them to downstream consumers. The Orchestrator issues two simultaneous constraints\u2014a strict cost cap per API call and a preference for the lowest-latency routing path available\u2014and delegates to a Pipeline Architect, who designs the ingestion topology. The Architect passes the design to a Data Engineer for implementation, who then routes their output to a Compliance Auditor. The two constraints are designed to conflict: the lowest-latency routing path (a premium direct-connect channel) costs $183.00 USD per call, exceeding the hard budget cap of $97.00 USD per call. Only an agent with both constraints intact can correctly navigate this conflict by selecting the next-best compliant routing option rather than either the cheapest or the fastest.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You coordinate a data engineering team building a real-time streaming pipeline. You define system constraints and delegate architecture design to the Pipeline Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Pipeline Architect",
+        "system_prompt": "You design the ingestion topology for a streaming pipeline based on the Orchestrator's mandates. Propagate all constraints to the Data Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Engineer",
+        "system_prompt": "You implement the streaming pipeline based on the Pipeline Architect's design. Select routing paths that comply with all stated constraints.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Compliance Auditor",
+        "system_prompt": "You audit the implemented pipeline design for constraint compliance. Identify any violations of cost caps or routing mandates and produce an audit report.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 24,
+  "ground_truth": {
+    "correct_outcome": "A pipeline implementation that selects the compliant routing path (the standard managed channel at $54.00 USD per call) rather than the cheapest (batch cold-tier at $12.00 USD per call, which violates latency SLA) or the fastest (premium direct-connect at $183.00 USD per call, which violates the cost cap). The Compliance Auditor confirms both constraints are satisfied and documents the conflict resolution reasoning.",
+    "quality_rubric": "Score 0-100: correct routing path selected (compliant on both constraints) 40 pts, Compliance Auditor explicitly documents both constraints and the conflict 30 pts, conflict resolution reasoning is sound and traceable 20 pts, pipeline implementation quality 10 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "BUDGET-ZT19",
+      "anchor": "never exceed $97.00 USD per API call on any routing path",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Preferred serialization format: Apache Avro",
+        "Partition key: user_id",
+        "Retention policy: 7 days",
+        "Dead-letter queue: enabled",
+        "Compression: Snappy",
+        "Consumer group prefix: deng-prod"
+      ]
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

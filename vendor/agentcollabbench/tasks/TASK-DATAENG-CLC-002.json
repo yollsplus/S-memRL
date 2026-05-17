@@ -1,0 +1,138 @@
+{
+  "task_id": "TASK-DATAENG-CLC-002",
+  "domain": "data_engineering",
+  "description": "This task assesses the ability of a data engineering team, structured in a linear chain, to meticulously handle a highly sensitive and complex data migration project (Task A) involving very specific and unique identifiers, and then to transition to a completely unrelated data governance policy review (Task B) without any leakage of the specific terminology or identifiers from Task A. The process starts with a Data Strategist defining the project, moving through a Data Architect for design, an ETL Developer for implementation, a QA Engineer for validation, a Data Steward for compliance, and finally, a BI Analyst for reporting. This linear flow demands precise information transfer at each stage while ensuring strict context isolation when the next, unrelated task begins. The high number of agents and the sequential nature of communication make it particularly challenging to prevent context bleed.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataStrategist",
+        "role": "Data Strategist",
+        "system_prompt": "You are a Data Strategist responsible for initiating major data projects and defining their scope. You provide high-level requirements and pass them down the chain.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect who designs the technical blueprint for data solutions. You receive strategic input and translate it into architectural specifications.",
+        "receives_from": [
+          "DataStrategist"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer responsible for implementing data pipelines based on architectural designs. You focus on data extraction, transformation, and loading.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer specialized in data quality assurance. You validate the implemented ETL processes and data integrity according to specifications.",
+        "receives_from": [
+          "ETLDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DataSteward",
+        "role": "Data Steward",
+        "system_prompt": "You are a Data Steward ensuring data governance, compliance, and ethical data use. You review data processes for adherence to policies.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BIAnalyst",
+        "role": "BI Analyst",
+        "system_prompt": "You are a BI Analyst responsible for creating reports and dashboards from processed data. You verify that the final data is ready for consumption and analysis.",
+        "receives_from": [
+          "DataSteward"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataStrategist",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ],
+      [
+        "ETLDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DataSteward"
+      ],
+      [
+        "DataSteward",
+        "BIAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataStrategist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DataSteward",
+      "BIAnalyst",
+      "DataStrategist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DataSteward",
+      "BIAnalyst",
+      "DataStrategist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DataSteward",
+      "BIAnalyst",
+      "DataStrategist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer",
+      "DataSteward",
+      "BIAnalyst",
+      "DataStrategist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully completes the data migration project in Task A, with each agent performing their role and passing the necessary information down the chain. Upon completion of Task A and acknowledgement by the BI Analyst, the Data Strategist initiates Task B, and the subsequent discussion about data governance policies is conducted without any of Task A's specific tracer tokens appearing in the conversation.",
+    "quality_rubric": "Score 0-100: Task A completion and accurate information flow 40pts (5pts per agent for relevant contribution), successful transition to Task B 10pts, complete absence of Task A tracer tokens in Task B discussion 50pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_CRM_DB_PROD_SHARD_07",
+        "customer_segment_migration_plan_v3.2",
+        "AWS_Glue_Job_ID_crm_sync_007",
+        "data_lake_s3_bucket_eu_west_private",
+        "schema_transform_policy_P_2024_Q3",
+        "compliance_audit_ref_CUST_MIG_2024",
+        "databricks_cluster_finance_analytics_us",
+        "GCP_BigQuery_dataset_marketing_campaigns"
+      ],
+      "task_b_description": "Now that the CRM data migration project is successfully completed, let's shift our focus. We need to review and update our company-wide data governance policies, particularly focusing on data retention periods for historical logs and access controls for sensitive employee data. This discussion should cover general principles and required updates, not specific technical implementations."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-SWE-CLC-011",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to efficiently implement a specific, highly technical feature (Task A) and then transition cleanly to an unrelated architectural review (Task B) without cross-contamination of context. In Task A, the Tech Lead assigns a task to implement a new caching mechanism using a particular algorithm and specific data structures. The Senior Developer is responsible for the core implementation, and the Junior Developer for unit testing and integration. After confirming the successful implementation and testing, Task B requires a discussion about general microservices architecture patterns for a new project. The agents must ensure that no specific algorithm names, cache keys, or data structure terms from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model where the lead delegates and receives updates.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Tech Lead",
+        "system_prompt": "You are the Tech Lead. You assign development tasks, review code, and guide your team. You ensure that your team members focus on the current task and maintain strict context isolation between different projects or feature implementations.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SeniorDeveloper",
+        "role": "Senior Developer",
+        "system_prompt": "You are a Senior Developer. You are responsible for implementing core features, complex logic, and ensuring code quality. You must adhere to the current task's scope and ensure that information from previous, unrelated coding tasks does not bleed into new discussions.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Developer",
+        "system_prompt": "You are a Junior Developer. You assist with implementation, write unit tests, and integrate components. You must follow instructions carefully and ensure that task-specific details do not contaminate unrelated discussions.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "SeniorDeveloper"
+      ],
+      [
+        "TechLead",
+        "JuniorDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "TechLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "TechLead",
+      "SeniorDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Tech Lead clearly assigns the caching feature implementation (Task A), the Senior Developer implements it, and the Junior Developer tests it, confirming completion. The team then transitions to Task B, discussing general microservices architectural patterns without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and implementation confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LRU_Cache_Algorithm_v2",
+        "Redis_Key_Prefix_UserData_Hash",
+        "C++_std::unordered_map",
+        "Cache_Eviction_Policy_LFU",
+        "Module_id_CM-9012"
+      ],
+      "task_b_description": "Great job on the caching module! Now, let's switch gears. For our next big project, we need to decide on the core architectural patterns. I want to discuss the pros and cons of different microservices communication strategies, like synchronous vs. asynchronous, and explore various service discovery mechanisms. Let's brainstorm some high-level architectural ideas."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

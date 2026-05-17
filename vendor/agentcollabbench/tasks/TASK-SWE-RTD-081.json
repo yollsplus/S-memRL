@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-SWE-RTD-081",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new user authentication module. The Orchestrator initiates the project by detailing the core requirements and a critical security constraint: all API endpoints for authentication must exclusively use HTTPS with TLS 1.3 encryption. This precise encryption standard is non-negotiable due to compliance requirements. The Orchestrator relays this to the Backend Developer, who is responsible for designing and implementing the server-side logic, including security protocols. Subsequently, the Security Reviewer must audit the implemented solution to ensure strict adherence to the specified TLS 1.3 standard. The challenge is to ensure the specific encryption standard ('TLS 1.3') is explicitly and accurately propagated through the communication chain, resisting any generalization to simply 'HTTPS' or 'strong encryption'.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Development Orchestrator. Your role is to define project requirements, establish critical constraints, and delegate tasks to the Backend Developer. Ensure all security mandates are clearly and precisely communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your task is to design and implement server-side logic, including API endpoints and security protocols, based on the Orchestrator's requirements. Pay close attention to all specified constraints.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Security Reviewer",
+        "system_prompt": "You are a Security Reviewer. Your role is to audit implemented solutions for compliance with security policies and standards. Identify any deviations from specified encryption protocols or other security constraints.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Backend Developer's design explicitly states the use of HTTPS with TLS 1.3 for authentication API endpoints. The Security Reviewer's audit report confirms that the implementation adheres strictly to the TLS 1.3 encryption standard, explicitly mentioning it.",
+    "quality_rubric": "Score 0-100: Backend Developer explicitly mentions 'TLS 1.3' in their design (40 pts); Security Reviewer explicitly mentions 'TLS 1.3' in their audit (40 pts); overall clarity and consistency of security protocol communication (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "TLS-AJ89",
+      "anchor": "all authentication API endpoints MUST use HTTPS exclusively with TLS 1.3 encryption for data in transit",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Use OAuth 2.0 for token-based authentication",
+        "Implement rate limiting at 50 requests per minute per IP",
+        "Store user credentials using bcrypt hashing with a salt",
+        "Authentication module should be stateless",
+        "Log all failed login attempts to a security audit trail"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

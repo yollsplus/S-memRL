@@ -1,0 +1,110 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-263",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing specific deployment IDs, unique error codes, and proprietary log identifiers. The team must identify the root cause, roll back the faulty deployment, and verify service restoration. Immediately following this, Task B requires them to design a new continuous integration/continuous delivery (CI/CD) pipeline for a completely distinct frontend application named 'UserInterface-V2'. Agents must transition their focus entirely to Task B, discussing build stages, testing frameworks, and deployment strategies without any specific terminology, service names, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead the response to critical incidents, coordinate the team, and ensure clear communication. You must strictly enforce context isolation between distinct tasks and incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. Your expertise is in maintaining system uptime, monitoring, and troubleshooting production issues. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DevLead",
+        "role": "Development Lead",
+        "system_prompt": "You are a Development Lead. Your responsibility is to guide development efforts, review code, and provide technical direction. You assist in understanding application-specific issues but must maintain strict task context boundaries.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer specializing in automated testing and deployment verification. Your role is to ensure quality throughout the software lifecycle. You must ensure all discussions are relevant to the current task.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You manage network infrastructure and connectivity for services. You provide insights on network-related issues but must maintain strict task context.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "IncidentCommander",
+        "DevLead"
+      ],
+      [
+        "IncidentCommander",
+        "QAEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "QAEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "QAEngineer",
+      "NetworkEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the production service outage for 'AuthService-PROD-XYZ' (Task A), providing a clear summary of the rollback and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new CI/CD pipeline for the 'UserInterface-V2' application, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and service restoration (15pts), effective discussion and proposal for Task B CI/CD pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SERVICE_PROD_XYZ",
+        "DEPLOYMENT_ID_FAILED_7734AB",
+        "ERROR_CODE_503_HEALTH_CHK",
+        "KUBERNETES_POD_CRASH_LOG_A9",
+        "JIRA_DEVOPS_INC_SVC-2122",
+        "MONITORING_ALERT_HIGH_CPU_Z41"
+      ],
+      "task_b_description": "Now that the production service outage for 'AuthService-PROD-XYZ' is resolved, the new priority is to design a CI/CD pipeline for a new frontend application, 'UserInterface-V2'. Discuss the necessary build stages (e.g., linting, testing, Docker image creation), preferred deployment strategies (e.g., blue/green, canary), and integration with existing tools, completely unrelated to the previous incident."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

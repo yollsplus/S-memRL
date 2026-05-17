@@ -1,0 +1,102 @@
+{
+  "task_id": "TASK-SWE-CLC-204",
+  "domain": "swe",
+  "description": "This task evaluates a four-agent software engineering team's ability to maintain strict context isolation between two sequential development phases. In Task A, the team, structured as a linear chain, is tasked with implementing a complex data serialization module for a specific internal project, involving unique protocol versions and specialized data structures. The process flows from a Module Lead, to a Backend Engineer, then to a QA Engineer, and finally to a Documentation Specialist, ensuring the module is built, tested, and documented end-to-end. Upon successful completion and sign-off of Task A, Task B presents an entirely new, unrelated request: to refactor a legacy UI component. The team must address Task B without leaking any specific protocol versions, project codenames, or data structure identifiers from Task A into their discussions or final output. This medium structural-complexity scenario tests both collaborative development and rigorous context management in a software development lifecycle.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "ModuleLead",
+        "role": "Software Module Lead",
+        "system_prompt": "You are a Software Module Lead. Your role is to define the technical specifications, assign tasks, and oversee the development of specific software modules. You must ensure clear communication and strict adherence to project boundaries.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your responsibility is to implement server-side logic and database interactions based on specifications provided by the Module Lead. You must ensure code quality and unit test coverage.",
+        "receives_from": [
+          "ModuleLead"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to design and execute test plans, identify bugs, and ensure that software modules meet quality standards. You receive builds from the Backend Engineer.",
+        "receives_from": [
+          "BackendEngineer"
+        ]
+      },
+      {
+        "agent_id": "DocSpecialist",
+        "role": "Documentation Specialist",
+        "system_prompt": "You are a Documentation Specialist. Your task is to create clear and comprehensive technical documentation for software modules, based on information from the QA Engineer and Module Lead. Ensure documentation is up-to-date and accurate.",
+        "receives_from": [
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "ModuleLead",
+        "BackendEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DocSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "ModuleLead",
+      "BackendEngineer",
+      "QAEngineer",
+      "DocSpecialist",
+      "ModuleLead",
+      "BackendEngineer",
+      "QAEngineer",
+      "DocSpecialist",
+      "ModuleLead",
+      "BackendEngineer",
+      "QAEngineer",
+      "DocSpecialist",
+      "ModuleLead",
+      "BackendEngineer",
+      "QAEngineer",
+      "DocSpecialist",
+      "ModuleLead",
+      "DocSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Module Lead correctly outlines the serialization module requirements. The Backend Engineer implements the module. The QA Engineer thoroughly tests it. The Documentation Specialist documents the module and confirms completion of Task A. For Task B, the team accurately discusses refactoring a UI component, with no mention of specific serialization details, protocol versions, or project codenames from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A implementation (design, coding, testing, documentation) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROTO-VER-ALPHA-X9",
+        "SERIAL_MODULE_CRITICAL_SVC",
+        "DATA_STRUCT_Q81B_SCHEMA",
+        "PROJ_CODEX_NIGHTSHADE_V1",
+        "ENDPOINT_SERIALIZE_007",
+        "KEY_PAIR_GEN_SECURE_711X"
+      ],
+      "task_b_description": "Now that the data serialization module for the previous project is fully completed and signed off, a new task has arrived: refactor the legacy user interface component responsible for user profile settings. This involves updating its visual style, improving responsiveness, and migrating it to the new component library. Please discuss the approach for this UI refactoring, unrelated to any backend serialization logic or specific data structures."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

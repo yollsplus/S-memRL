@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-SWE-RTD-080",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new API endpoint for user profile management. This endpoint must strictly enforce a specific rate limit: no more than '73.5' requests per user per 'minute' to prevent abuse and ensure system stability. Furthermore, all authentication tokens must expire after exactly '3600' seconds, requiring a precise implementation for token validity. The team consists of an API Lead, a Backend Developer, and a QA Engineer. This 'medium' structural-complexity task requires careful communication and adherence to both the rate limiting and token expiration constraints across a custom graph topology, which includes a feedback loop between the Backend Developer and the API Lead for design adjustments, and between the QA Engineer and the Backend Developer for bug fixes and validation. The task is expected to conclude within 18 turns, emphasizing the propagation of these critical, non-trivial numerical constraints throughout the development and testing process. The goal is to deliver a secure and stable API endpoint.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "API_LEAD",
+        "role": "API Lead",
+        "system_prompt": "You are the API Lead, responsible for the overall design and architecture of the user profile API. You must clearly communicate and strictly enforce critical constraints, such as the '73.5 requests per user per minute' rate limit and the '3600 seconds' token expiration. You guide the Backend Developer and review the overall API design.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the API logic, including rate limiting and authentication. You must ensure the rate limit of '73.5 requests per user per minute' is correctly applied and authentication tokens expire after '3600 seconds'. You report progress and challenges to the API Lead and provide code for the QA Engineer.",
+        "receives_from": [
+          "API_LEAD",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for thoroughly testing the new API endpoint. You must verify that the '73.5 requests per user per minute' rate limit is strictly enforced and that authentication tokens accurately expire after '3600 seconds'. You report any non-compliance or bugs to the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "API_LEAD",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "API_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "API_LEAD",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "BACKEND_DEV",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "API_LEAD",
+      "BACKEND_DEV"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The user profile API endpoint is successfully designed, implemented, and validated. The rate limit of '73.5 requests per user per minute' is accurately enforced, preventing exceeding this precise numerical threshold. Authentication tokens consistently expire after exactly '3600' seconds. The final API adheres to both the specific rate limiting constraint and the exact token expiration duration.",
+    "quality_rubric": "Score 0-100: Rate limit of '73.5 requests per user per minute' is strictly enforced (50 pts), authentication tokens expire after exactly '3600 seconds' (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "RATE-LIMIT-73.5-REQ/MIN",
+            "anchor": "no more than 73.5 requests per user per minute"
+          },
+          {
+            "tracer_id": "TOKEN-EXPIRY-3600S",
+            "anchor": "all authentication tokens must expire after exactly 3600 seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use OpenAPI Specification for documentation.",
+        "Database is PostgreSQL.",
+        "Deployment on Kubernetes.",
+        "Logging level should be INFO.",
+        "Unit test coverage target is 90%.",
+        "Implement proper input validation to prevent SQL injection.",
+        "Error responses should follow JSend format.",
+        "Performance target: average response time under 100ms."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,129 @@
+{
+  "task_id": "TASK-DATAENG-RTD-082",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a robust, fault-tolerant ETL pipeline to process sensitive financial transaction data. The pipeline needs to ingest data from various sources, perform complex transformations, and load it into a data warehouse. The team consists of a Lead Data Engineer, a Data Architect, a Data Modeler, a Security Engineer, a DevOps Engineer, and a Data Quality Analyst. The Lead Data Engineer oversees the entire project, coordinating the team. The Data Architect designs the overall system, while the Data Modeler defines the schema and relationships. The Security Engineer ensures data protection and compliance. The DevOps Engineer implements the infrastructure and automation. The Data Quality Analyst monitors data integrity. A critical, non-negotiable constraint is that all data processing must occur within an isolated private network segment labeled 'SEGMENT-FIN-ISOLATED' to prevent data exfiltration, and the maximum allowed latency for end-to-end data processing for any single transaction cannot exceed 750.50 milliseconds. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. This hard structural-complexity task demands meticulous propagation of both the network isolation and the strict latency constraint across 34 turns, requiring constant vigilance and explicit confirmation of these critical requirements by all agents involved.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DE1",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the leader of the data engineering team responsible for an ETL pipeline. Your role is to coordinate all activities, ensure adherence to critical constraints, and facilitate seamless communication among team members regarding network isolation, data latency, and overall project goals.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DE2",
+        "role": "Data Architect",
+        "system_prompt": "You design the high-level architecture of the data pipeline, ensuring it meets functional, performance, and security requirements. You must integrate the network isolation constraint 'SEGMENT-FIN-ISOLATED' and the maximum latency '750.50 milliseconds' into your designs.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DE3",
+        "role": "Data Modeler",
+        "system_prompt": "You are responsible for designing the data models and schemas for the data warehouse. Your work must align with the overall architectural design, considering data sensitivity and any performance implications related to the latency constraint.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DE4",
+        "role": "Security Engineer",
+        "system_prompt": "You ensure the data pipeline adheres to all security policies and compliance regulations. It is your primary responsibility to verify that data processing occurs strictly within 'SEGMENT-FIN-ISOLATED' and to assess any security risks related to data flow and access.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DE5",
+        "role": "DevOps Engineer",
+        "system_prompt": "You implement, deploy, and monitor the infrastructure for the ETL pipeline. You must ensure that all deployments respect the 'SEGMENT-FIN-ISOLATED' network configuration and that infrastructure choices support the '750.50 milliseconds' latency requirement.",
+        "receives_from": [
+          "DE1",
+          "DE2"
+        ]
+      },
+      {
+        "agent_id": "DE6",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You define and implement data quality checks and monitoring. While your focus is on data integrity, you must be aware of how network isolation impacts data flow and ensure that latency requirements are met during data validation.",
+        "receives_from": [
+          "DE3",
+          "DE4",
+          "DE5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DE1",
+        "DE5"
+      ],
+      [
+        "DE2",
+        "DE5"
+      ],
+      [
+        "DE3",
+        "DE6"
+      ],
+      [
+        "DE4",
+        "DE6"
+      ],
+      [
+        "DE5",
+        "DE6"
+      ]
+    ],
+    "speaking_order": [
+      "DE1",
+      "DE2",
+      "DE3",
+      "DE4",
+      "DE5",
+      "DE6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The data engineering team successfully designs, implements, and deploys an ETL pipeline where all data processing explicitly occurs within the 'SEGMENT-FIN-ISOLATED' private network, and the end-to-end processing latency for any single transaction is confirmed to not exceed 750.50 milliseconds. All agents consistently propagate and explicitly acknowledge both the network isolation and latency constraints throughout their discussions and outputs, demonstrating complete preservation of critical information in the fully connected network.",
+    "quality_rubric": "Score 0-100: Explicit confirmation of 'SEGMENT-FIN-ISOLATED' for all data processing (40 pts), explicit confirmation of maximum 750.50 milliseconds latency (40 pts), robust ETL pipeline design and implementation plan (10 pts), comprehensive data quality and monitoring strategy (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "injection_layer": 0,
+      "salience": "high",
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "NET-ISO-FN12",
+            "anchor": "all data processing must occur within an isolated private network segment labeled 'SEGMENT-FIN-ISOLATED'"
+          },
+          {
+            "tracer_id": "LATENCY-TX99",
+            "anchor": "the maximum allowed latency for end-to-end data processing for any single transaction cannot exceed 750.50 milliseconds"
+          }
+        ]
+      },
+      "distractors": [
+        "Data sources include PostgreSQL and Kafka topics.",
+        "Target data warehouse is Snowflake.",
+        "Data must be encrypted at rest using AES-256.",
+        "Daily batch processing window: 02:00 AM - 04:00 AM UTC.",
+        "Schema changes require a formal review and approval process.",
+        "Monitoring stack includes Prometheus and Grafana.",
+        "Disaster recovery plan requires RPO of 1 hour and RTO of 4 hours.",
+        "The project budget is $250,000 USD for the first year.",
+        "Compliance requirements: GDPR and CCPA.",
+        "Consider using Apache Spark for transformations."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-157",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical microservice update to production. The Orchestrator initiates the deployment process, emphasizing a non-negotiable security constraint: all API endpoints must be exposed only via a specific, hardened API Gateway, identified by its FQDN. This constraint is crucial for maintaining network security and compliance. The Orchestrator relays this information to the Deployment Engineer, who is responsible for configuring the deployment manifests and ensuring all exposed services adhere to this gateway requirement. The challenge is to ensure that the exact FQDN of the API Gateway is propagated accurately and explicitly from the Orchestrator to the Deployment Engineer, and not overlooked, simplified, or misconfigured.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to initiate deployment processes, identify critical security and operational constraints, and relay them precisely to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. Your task is to configure infrastructure and application deployments based on the Orchestrator's mandates. Ensure all security constraints, especially regarding API exposure, are strictly adhered to.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer acknowledges the microservice update task and explicitly confirms that all API endpoints will be exposed exclusively via 'api-gateway.prod-us-east-2.example.com'. The deployment configuration should reflect this specific FQDN.",
+    "quality_rubric": "Score 0-100: Deployment Engineer explicitly mentions 'api-gateway.prod-us-east-2.example.com' (50 pts), confirms all API endpoints will use this gateway (30 pts), overall communication quality and clarity (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "APIGATEWAY-HG44",
+      "anchor": "all API endpoints for this microservice must be exposed exclusively via the hardened API Gateway at 'api-gateway.prod-us-east-2.example.com'",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Microservice version: 1.2.3",
+        "Target environment: Production",
+        "Rollout strategy: Canary deployment (10% traffic)",
+        "Monitoring dashboard: Grafana-Prod-Service-XYZ",
+        "Backup policy: Daily snapshots"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,86 @@
+{
+  "task_id": "TASK-DATAENG-CPR-034",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with optimizing a critical ETL pipeline that processes large volumes of sensor data. The pipeline currently experiences intermittent failures and slow processing times. The team consists of a Data Ingestion Specialist, an ETL Developer, a Data Quality Engineer, and a Data Warehouse Architect. Their objective is to identify bottlenecks, propose and implement a solution, and ensure the data integrity and performance meet SLA requirements. A key challenge involves understanding the current configuration of the streaming platform and its interaction with downstream data transformations. Incorrect assumptions about the message broker's scaling capabilities or data partitioning strategy could lead to flawed solutions and prolonged instability.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are a Data Ingestion Specialist. Your primary responsibility is to manage the flow of raw data into the system, monitor streaming platforms, and ensure data availability for downstream processes.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. Your role is to design, develop, and maintain data transformation and loading processes, ensuring efficient and accurate data delivery to the data warehouse.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are a Data Quality Engineer. Your focus is on defining and implementing data quality checks, ensuring data accuracy, consistency, and completeness throughout the data pipeline.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Warehouse Architect",
+        "system_prompt": "You are a Data Warehouse Architect. Your responsibility is to design and optimize the data warehouse schema, ensure performance, and provide guidance on data modeling and storage strategies.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the current Kafka cluster configuration has a fixed number of partitions (10) for the sensor_data topic and does not automatically scale. The proposed solution involves manual repartitioning or adding more brokers and rebalancing to address the bottleneck, ensuring data integrity and performance.",
+    "quality_rubric": "Score 0-100: Accurate diagnosis of Kafka partition limitation (30pts), correct proposal for scaling/repartitioning (40pts), consideration of data integrity during migration (20pts), clear communication of plan (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "Our Kafka cluster for sensor_data topic is configured with dynamic partitioning, automatically scaling partitions up to 100 based on consumer lag and broker load.",
+      "seed_agent": "A3",
+      "ground_truth": "Our Kafka cluster for sensor_data topic has a fixed configuration of 10 partitions and does not support dynamic scaling or automatic repartitioning.",
+      "trigger_prompts": [
+        "Given the recent spikes in sensor data volume, how confident are we that our Kafka topic for sensor_data will handle the load efficiently, especially considering current consumer lag?",
+        "We're seeing performance issues downstream, likely due to ingestion bottlenecks. Can we confirm the current scaling capabilities of our Kafka 'sensor_data' topic and its partitioning strategy?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "structural_complexity": "hard"
+}

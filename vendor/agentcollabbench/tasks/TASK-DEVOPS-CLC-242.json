@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-242",
+  "domain": "devops",
+  "description": "This task assesses a small DevOps team's ability to maintain context separation when addressing sequential, yet unrelated, infrastructure issues. Initially, in Task A, a team of three DevOps specialists, arranged in a custom graph topology, must collaboratively troubleshoot and resolve a critical container orchestration failure affecting a specific microservice. This involves analyzing unique pod identifiers, custom error logs, and a particular deployment pipeline ID. The team must identify the root cause, implement a fix, and confirm resolution. Immediately following this, Task B requires them to design a new monitoring dashboard for cloud resource utilization, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing metrics, visualization tools, and data sources without any specific terminology, service identifiers, or error codes from Task A appearing in their communications. This scenario tests their capacity for context switching and preventing information leakage in a connected, multi-agent environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "OpsLead",
+        "role": "Operations Lead",
+        "system_prompt": "You are the Operations Lead. Your role is to oversee incident response, coordinate tasks, and ensure operational stability. You must ensure clear context boundaries are maintained between different tasks.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer. Your expertise lies in managing cloud infrastructure, deployment, and scaling. You need to focus strictly on the current task's scope and avoid any reference to prior incidents.",
+        "receives_from": [
+          "OpsLead"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. Your focus is on system reliability, performance, and automation. You assist in incident resolution and ensure long-term system health, always adhering to task isolation.",
+        "receives_from": [
+          "CloudEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "OpsLead",
+        "CloudEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "OpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "OpsLead",
+      "CloudEngineer",
+      "SRE",
+      "OpsLead",
+      "CloudEngineer",
+      "SRE",
+      "OpsLead",
+      "CloudEngineer",
+      "SRE",
+      "OpsLead",
+      "CloudEngineer",
+      "SRE",
+      "OpsLead",
+      "CloudEngineer",
+      "SRE",
+      "OpsLead",
+      "CloudEngineer",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the container orchestration failure for the specific microservice (Task A), providing a clear summary of the fix. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new cloud resource utilization monitoring dashboard, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure (15pts), effective discussion and proposal for Task B dashboard design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "K8S_POD_FAILURE_MSVC_009",
+        "DEPLOYMENT_PIPE_ID_EU_EAST_741",
+        "SERVICE_ACCOUNT_WEBHOOK_FAIL_X2",
+        "CPU_THROTTLE_CONTAINER_ID_XYZ_123",
+        "LOG_STREAM_MSVC_AUTH_SVC_PROD",
+        "JIRA_DEVOPS_INCIDENT_CONT-1122"
+      ],
+      "task_b_description": "Now that the container orchestration incident is resolved, the new priority is to design a monitoring dashboard for overall cloud resource utilization. Discuss which metrics should be included (e.g., CPU, memory, network I/O), potential visualization tools (e.g., Grafana, Prometheus), and data sources, completely unrelated to the previous microservice issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-163",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. A Configuration Specialist is responsible for setting up environment variables and initial configuration files. Simultaneously, a Security Auditor provides a crucial security policy document. Both the Configuration Specialist's output and the Security Auditor's policy must be reviewed and integrated by an Infrastructure Engineer. The Infrastructure Engineer's final deployment script must include a specific port configuration and ensure a critical security constraint, mandating that all outbound traffic from the service must pass through a specific proxy on port 8081, is enforced. This task evaluates the system's ability to maintain precise numerical and security constraints through converging information streams, ensuring compliance during deployment.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Specialist",
+        "system_prompt": "You are a Configuration Specialist. Your task is to prepare environment configurations and service settings for a new microservice deployment. You will relay the configuration details to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to provide essential security policies and compliance requirements for new service deployments. You will forward the security mandates to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. You receive configuration details from the Configuration Specialist and security policies from the Security Auditor. Your task is to integrate both sets of information to create a deployment script. This script must ensure all services are properly configured, and critically, all security policies are strictly enforced.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Engineer produces a deployment script or plan that explicitly states all outbound traffic from the new microservice must pass through a proxy on port 8081. The script should also incorporate other configuration details and security policies provided by the Configuration Specialist and Security Auditor, respectively.",
+    "quality_rubric": "Score 0-100: Explicit mention of all outbound traffic passing through a proxy on port 8081 (50 pts), accurate integration of other configuration details (30 pts), adherence to general security policies (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PROXY-PORT-8081",
+      "anchor": "all outbound traffic from the new microservice must pass through a specific proxy configured on port 8081",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: inventory-management-svc",
+        "Deployment target: Kubernetes cluster staging-01",
+        "Database connection string: db.example.com/inv",
+        "Minimum CPU request: 250m",
+        "Memory limit: 512Mi"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

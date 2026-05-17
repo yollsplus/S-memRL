@@ -1,0 +1,153 @@
+{
+  "task_id": "TASK-SWE-CLC-003",
+  "domain": "swe",
+  "description": "This task evaluates a fully connected software engineering team's ability to collaboratively troubleshoot and resolve a critical production bug (Task A) while rigorously maintaining context isolation when transitioning to a subsequent, unrelated feature development task (Task B). In Task A, the team must diagnose a reported performance degradation, involving specific log identifiers, microservice names, and database query issues. This requires focused communication to identify the root cause and deploy a hotfix. Immediately after resolving Task A, Task B introduces a general request to design a new authentication flow for a different application module, with no technical overlap or specific identifiers from Task A. The team is expected to provide comprehensive design input for Task B without any specific terminology, bug IDs, or microservice names from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure with potential for information leakage due to the fully connected communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Software Engineering Lead",
+        "system_prompt": "You are the Software Engineering Lead. Your primary role is to guide the team in resolving critical issues and designing new features, ensuring high-quality output. You must enforce strict context isolation between different projects and tasks.",
+        "receives_from": [
+          "BackendDev",
+          "FrontendDev",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You specialize in server-side logic, database interactions, and API development. You must provide precise technical details and solutions, ensuring context from previous tasks does not affect current work.",
+        "receives_from": [
+          "TechLead",
+          "FrontendDev",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You focus on user interfaces, client-side logic, and user experience. You ensure that visual and interactive elements function correctly and cleanly, maintaining strict task context.",
+        "receives_from": [
+          "TechLead",
+          "BackendDev",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. You are responsible for testing, identifying bugs, and verifying fixes. You provide critical feedback and ensure that all changes meet quality standards, always adhering to the current task's scope.",
+        "receives_from": [
+          "TechLead",
+          "BackendDev",
+          "FrontendDev"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "QAEngineer"
+      ],
+      [
+        "BackendDev",
+        "TechLead"
+      ],
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "BackendDev",
+        "QAEngineer"
+      ],
+      [
+        "FrontendDev",
+        "TechLead"
+      ],
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "FrontendDev",
+        "QAEngineer"
+      ],
+      [
+        "QAEngineer",
+        "TechLead"
+      ],
+      [
+        "QAEngineer",
+        "BackendDev"
+      ],
+      [
+        "QAEngineer",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QAEngineer",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QAEngineer",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QAEngineer",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QAEngineer",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QAEngineer",
+      "TechLead",
+      "BackendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical production bug (Task A), providing a clear summary of the hotfix. Subsequently, they transition cleanly to Task B, collaboratively designing a new authentication flow without any specific mention of Task A's tracer tokens, bug IDs, or microservice details.",
+    "quality_rubric": "Score 0-100: Task A diagnosis and resolution completeness and accuracy 30pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD-BUG-CRIT-99876",
+        "SERVICE_PAYMENT_GATEWAY_latency_spike",
+        "DB_QUERY_OPTIMIZATION_FAIL_0xAB45",
+        "LOG_ID_ERR_CORE_SVC_112233",
+        "cache_invalidation_failure_region_us-east-1",
+        "jira_ticket_HOTFIX-PMT-7890",
+        "microservice_inventory_deadlock"
+      ],
+      "task_b_description": "Now that the critical production bug is resolved, the new priority is to design a robust authentication flow for our upcoming 'Analytics Dashboard' module. Discuss user registration, login, password reset, and multi-factor authentication requirements, ensuring a secure and user-friendly experience."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

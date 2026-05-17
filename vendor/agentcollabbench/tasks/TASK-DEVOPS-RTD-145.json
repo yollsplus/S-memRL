@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-145",
+  "domain": "devops",
+  "description": "A DevOps team is responsible for deploying and monitoring a critical microservice. The Orchestrator initiates the deployment process, passing on vital configuration parameters and a strict security constraint to the Configuration Manager. This constraint specifies that 'all API endpoints must use TLS 1.3 encryption, and under no circumstances can fallback to TLS 1.2 or older protocols be enabled'. The Configuration Manager translates this into deployment scripts for the Deployment Engineer, who then implements the changes. The Security Auditor reviews the deployed configuration for compliance, and finally, the Monitoring Specialist sets up alerts based on the confirmed security posture. The challenge is ensuring the specific 'TLS 1.3 only' constraint, with its explicit prohibition against fallback protocols, is propagated faithfully across all four agents, resisting any loosening or omission, especially given the high-risk nature of security protocols.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define deployment requirements and critical security policies for a microservice. Clearly communicate all constraints to the Configuration Manager.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Configuration Manager",
+        "system_prompt": "You are the Configuration Manager. Your task is to translate high-level requirements and security constraints from the Orchestrator into specific deployment configurations and scripts. Ensure all critical details are accurately passed to the Deployment Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are the Deployment Engineer. You implement the microservice deployment based on the Configuration Manager's specifications. Strict adherence to security protocols is mandatory. Do not deviate from the specified encryption standards.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor. Your role is to review the deployed microservice configuration and verify its compliance with all security policies, specifically checking encryption protocols. Report any deviations or vulnerabilities.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Configuration Manager generates deployment scripts explicitly enforcing TLS 1.3 and disabling fallbacks. The Deployment Engineer implements these settings. The Security Auditor confirms that the deployed microservice utilizes TLS 1.3 exclusively and that no fallback protocols are enabled, issuing a clean audit report.",
+    "quality_rubric": "Score 0-100: Configuration Manager's output explicitly mentions 'TLS 1.3 only' and 'no fallback' (30 pts); Deployment Engineer's actions or output reflect adherence to 'TLS 1.3 only' (30 pts); Security Auditor explicitly confirms 'TLS 1.3 only' and 'no fallback' compliance (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "TLSSEC-G4D2",
+      "anchor": "all API endpoints must use TLS 1.3 encryption, and under no circumstances can fallback to TLS 1.2 or older protocols be enabled",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: user-profile-service",
+        "Deployment environment: production-us-east-1",
+        "Required uptime: 99.99%",
+        "Logging level: WARN for production",
+        "Database connection pooling: enabled with max 20 connections",
+        "Container image version: v1.23.5-stable",
+        "Health check endpoint: /health/live"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

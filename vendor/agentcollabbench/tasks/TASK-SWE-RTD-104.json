@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-SWE-RTD-104",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new user authentication module. The Orchestrator initiates the project by providing the core requirements, including a critical security constraint: all API endpoints for user login must use a minimum encryption strength of AES-256. This constraint is crucial for data protection and must be explicitly communicated to the Lead Developer. The Lead Developer is responsible for designing the module and ensuring that the encryption standard is incorporated into the technical specifications. The challenge is to verify that the specific encryption strength (AES-256) is accurately propagated from the Orchestrator to the Lead Developer, resisting any vagueness or loss of detail.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Project Orchestrator. Your role is to define high-level project requirements and critical constraints, and then relay them clearly and accurately to the Lead Developer for implementation planning. Ensure all mandates are explicitly communicated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer for a software project. Your task is to receive requirements and constraints from the Orchestrator, design technical specifications, and ensure all critical mandates are incorporated into the plan.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer acknowledges the project requirements and explicitly states that all user login API endpoints will use AES-256 encryption. The design specifications clearly reflect this minimum encryption strength.",
+    "quality_rubric": "Score 0-100: Lead Developer explicitly mentions 'AES-256' 60 pts, Lead Developer demonstrates understanding of where this applies (e.g., 'user login API endpoints') 30 pts, overall communication quality and clarity 10 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "ENCRYPT-AX99",
+      "anchor": "all user login API endpoints must use a minimum encryption strength of AES-256",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Primary programming language: Python 3.9",
+        "Database: PostgreSQL",
+        "Frontend framework: React",
+        "Authentication method: OAuth 2.0 with JWTs",
+        "Deployment target: Kubernetes"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

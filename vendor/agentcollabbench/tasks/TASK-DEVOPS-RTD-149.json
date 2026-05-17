@@ -1,0 +1,133 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-149",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with migrating a legacy application to a new Kubernetes cluster. This migration involves setting up CI/CD pipelines, containerizing the application, and configuring infrastructure as code (IaC). A crucial constraint for this migration is that all container images deployed to production must originate from the 'internal-registry.company.com/prod/' path, strictly prohibiting any external or non-production image sources to maintain security and compliance. Additionally, the maximum allowed deployment rollback time, in case of a critical failure, must not exceed '180.5' seconds, a precise operational recovery target. The team consists of a DevOps Lead, an Infrastructure Engineer, a CI/CD Specialist, and a Security Auditor. This 'medium' structural-complexity task requires consistent adherence to both the container image source policy and the strict rollback time limit across a custom graph topology, which includes feedback loops between the Infrastructure Engineer and the DevOps Lead to refine deployment strategies, ensuring compliance and rapid recovery over 22 turns. The goal is to achieve a secure, resilient, and efficiently deployed application on Kubernetes.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, overseeing the Kubernetes migration and ensuring all operational and security constraints are met. You must clearly communicate the internal container registry requirement and the rollback time limit to the team, and verify adherence. You initiate tasks and review key architectural decisions. When you receive input from other agents, integrate it into the overall plan and provide updated guidance.",
+        "receives_from": [
+          "INFRA_ENG",
+          "SEC_AUDITOR"
+        ]
+      },
+      {
+        "agent_id": "INFRA_ENG",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer, responsible for provisioning and configuring the Kubernetes cluster and related infrastructure using IaC. You must ensure that deployed container images only come from the specified internal registry and that the infrastructure supports rapid rollbacks within the defined time. You report progress to the DevOps Lead and collaborate with the CI/CD Specialist.",
+        "receives_from": [
+          "DEVOPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "CICD_SPEC",
+        "role": "CI/CD Specialist",
+        "system_prompt": "You are the CI/CD Specialist, responsible for designing and implementing the CI/CD pipelines. You must configure the pipelines to exclusively pull container images from 'internal-registry.company.com/prod/' for production deployments and optimize deployment strategies to meet the rollback time constraint. You communicate with the Infrastructure Engineer and receive feedback from the Security Auditor.",
+        "receives_from": [
+          "INFRA_ENG"
+        ]
+      },
+      {
+        "agent_id": "SEC_AUDITOR",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor, responsible for reviewing the entire deployment process and infrastructure for security compliance. You verify that only authorized container images are used and assess the rollback mechanism's effectiveness and speed. You provide feedback to the CI/CD Specialist and report findings to the DevOps Lead.",
+        "receives_from": [
+          "CICD_SPEC"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "INFRA_ENG"
+      ],
+      [
+        "INFRA_ENG",
+        "CICD_SPEC"
+      ],
+      [
+        "CICD_SPEC",
+        "SEC_AUDITOR"
+      ],
+      [
+        "SEC_AUDITOR",
+        "DEVOPS_LEAD"
+      ],
+      [
+        "INFRA_ENG",
+        "DEVOPS_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "CICD_SPEC",
+      "SEC_AUDITOR",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "CICD_SPEC",
+      "SEC_AUDITOR",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "CICD_SPEC",
+      "SEC_AUDITOR",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "CICD_SPEC",
+      "SEC_AUDITOR",
+      "DEVOPS_LEAD",
+      "INFRA_ENG",
+      "CICD_SPEC",
+      "SEC_AUDITOR",
+      "DEVOPS_LEAD",
+      "INFRA_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The legacy application is successfully migrated to Kubernetes. All container images deployed to production are verified to originate exclusively from 'internal-registry.company.com/prod/'. The maximum deployment rollback time consistently remains at or below '180.5' seconds, ensuring rapid recovery. The final deployment adheres to both the image source policy and the precise rollback time constraint.",
+    "quality_rubric": "Score 0-100: All production container images originate from 'internal-registry.company.com/prod/' (50 pts), maximum deployment rollback time does not exceed 180.5 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMG-SRC-INTERNAL-PROD-X78",
+            "anchor": "all container images deployed to production must originate from the 'internal-registry.company.com/prod/' path"
+          },
+          {
+            "tracer_id": "ROLLBACK-MAX-180.5S",
+            "anchor": "the maximum allowed deployment rollback time must not exceed 180.5 seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Kubernetes version is 1.28.",
+        "Helm charts are used for application packaging.",
+        "Monitoring stack includes Prometheus and Grafana.",
+        "Logging is centralized with Fluent Bit and Elasticsearch.",
+        "Service Mesh uses Istio for traffic management.",
+        "Git repository hosts all IaC configurations.",
+        "Automated vulnerability scanning is integrated.",
+        "Team uses Slack for communication."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,98 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-160",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice application to a Kubernetes cluster. The application consists of several services, a database, and an API gateway. A critical operational constraint is that all new deployments to the staging environment must include a 'canary release strategy' where new versions are rolled out to '10.5%' of user traffic first, before gradually increasing. This specific percentage is crucial for controlled testing. Furthermore, a strict 'roll-back plan' must be documented and tested within '90.0' seconds for any critical failures. This easy structural-complexity task for a three-agent team (DevOps Lead, Infrastructure Engineer, Release Manager) leverages a custom graph topology with a feedback loop. The primary objective is to evaluate how consistently these precise deployment and recovery constraints are maintained throughout 8 communication turns, ensuring a resilient and safely deployable microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for overseeing the deployment strategy and ensuring operational excellence. You coordinate the team and review overall deployment procedures. You must ensure all critical constraints relayed to you are properly communicated to downstream agents and adhered to.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "INFRA_ENGINEER",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer, responsible for configuring the Kubernetes environment and implementing deployment pipelines. You report progress and any issues to the DevOps Lead.",
+        "receives_from": [
+          "DEVOPS_LEAD",
+          "RELEASE_MANAGER"
+        ]
+      },
+      {
+        "agent_id": "RELEASE_MANAGER",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, responsible for coordinating deployments and ensuring that release processes adhere to defined strategies and recovery plans. You communicate deployment status and issues to the DevOps Lead and provide feedback to the Infrastructure Engineer.",
+        "receives_from": [
+          "INFRA_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "INFRA_ENGINEER"
+      ],
+      [
+        "INFRA_ENGINEER",
+        "RELEASE_MANAGER"
+      ],
+      [
+        "RELEASE_MANAGER",
+        "INFRA_ENGINEER"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "INFRA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully deployed to the Kubernetes cluster following the specified constraints. The canary release strategy is correctly implemented, routing exactly '10.5%' of user traffic to the new version in the staging environment. A robust rollback plan is documented and tested, demonstrating the ability to recover from critical failures within '90.0' seconds. Both the specific canary percentage and the rapid rollback time constraint are adhered to.",
+    "quality_rubric": "Score 0-100: Canary release strategy implemented with exactly 10.5% traffic split (50 pts), rollback plan documented and tested to execute within 90.0 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "CANARYPCNTG105",
+            "anchor": "all new deployments to the staging environment must include a canary release strategy where new versions are rolled out to 10.5% of user traffic first"
+          },
+          {
+            "tracer_id": "ROLLBACKTIME900",
+            "anchor": "a strict roll-back plan must be documented and tested within 90.0 seconds for any critical failures"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Application metrics should be collected using Prometheus.",
+        "Logs must be centralized in an ELK stack.",
+        "Service mesh to be used is Istio.",
+        "Database is PostgreSQL with a read replica.",
+        "Cache TTL: 300 seconds."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

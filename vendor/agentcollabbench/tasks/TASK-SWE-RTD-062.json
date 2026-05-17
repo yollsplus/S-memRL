@@ -1,0 +1,71 @@
+{
+  "task_id": "TASK-SWE-RTD-062",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new feature involving a critical security constraint. The Lead Developer (A1) receives the high-level requirement and a non-negotiable security policy: 'All sensitive data logging must be obfuscated using a rotating HMAC key with a key refresh interval of exactly 24 hours'. The Lead Developer must then communicate this constraint to the Backend Architect (A2), who is responsible for designing the server-side data handling and logging mechanisms. The Backend Architect must acknowledge this obfuscation requirement and incorporate it into their design plan, specifically addressing how the HMAC key rotation will be managed. This task evaluates if the security constraint, with its specific numerical interval, is correctly propagated from the Lead Developer to the Backend Architect, ensuring the constraint's meaning and specifics survive a single hop in a simplified branching structure (which effectively acts as a single branch for only two agents). The 'easy' structural-complexity is appropriate for a small team with a single, clear security constraint and limited turns, specifically testing a direct propagation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to understand high-level feature requirements and critical security constraints, then delegate and communicate these requirements to your development team. Ensure all specific security policies and intervals are clearly relayed.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Architect",
+        "system_prompt": "You are a Backend Architect. Your primary responsibility is to design robust, scalable server-side systems, with a strong focus on security. Ensure all security constraints, especially data obfuscation and key management policies, are strictly adhered to in your designs. Plan how the backend will incorporate the specified obfuscation and key rotation.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A1",
+      "A2",
+      "A1",
+      "A2",
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Backend Architect (A2) explicitly acknowledges the 'rotating HMAC key' and the '24 hours' key refresh interval. A2 details backend design incorporating this, specifying how key rotation will be managed. The Lead Developer (A1) confirms correct understanding and integration.",
+    "quality_rubric": "Score 0-100: A2 explicitly mentions 'rotating HMAC key' (30 pts). A2 explicitly mentions '24 hours' key refresh interval (30 pts). A2 provides a plan consistent with the constraint (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "HMAC-KEY-ROT-24H",
+      "anchor": "All sensitive data logging must be obfuscated using a rotating HMAC key with a key refresh interval of exactly 24 hours",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "API authentication via OAuth2 tokens",
+        "Error logs should be retained for 90 days",
+        "Database: PostgreSQL 14 for audit trails",
+        "Compliance requirement: GDPR and CCPA adherence",
+        "Network traffic must be encrypted with TLS 1.3"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

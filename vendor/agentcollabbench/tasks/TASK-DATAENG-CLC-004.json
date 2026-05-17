@@ -1,0 +1,111 @@
+{
+  "task_id": "TASK-DATAENG-CLC-004",
+  "domain": "data_engineering",
+  "description": "This scenario assesses a data engineering team's ability to handle two complex, sequential tasks while rigorously maintaining context isolation, specifically focusing on avoiding leakage of specific identifiers from the first task into the second. Task A involves a critical, high-volume data migration from a legacy system to a new data lake, requiring the Data Migration Lead to orchestrate the ETL Developer, Data Quality Analyst, and Infrastructure Engineer. The task is fraught with specific legacy schema names, migration IDs, and validation protocols. Upon successful completion and verification of Task A, the team must immediately pivot to Task B: designing a new real-time analytics dashboard, a completely unrelated task. The challenge lies in ensuring that no specific jargon, legacy system names, or migration IDs from Task A appear in the team's discussion or proposed solutions for Task B, demonstrating robust context management under pressure. The branching_tree topology introduces delegation and reporting paths, making communication management crucial for preventing leakage.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataMigrationLead",
+        "role": "Data Migration Lead",
+        "system_prompt": "You are the Data Migration Lead, responsible for overseeing complex data migration projects, coordinating your team members, and ensuring strict adherence to project scopes and data integrity. You initiate tasks and delegate, ensuring context boundaries are respected between different projects.",
+        "receives_from": [
+          "ETLDeveloper",
+          "DataQualityAnalyst",
+          "InfrastructureEngineer"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer, implementing data pipelines and transformation logic. You follow the lead's instructions, ensuring your work aligns with current task requirements and avoids mixing context from unrelated prior engagements.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, responsible for validating data integrity, identifying discrepancies, and reporting on data quality metrics. You must ensure that your analysis is strictly confined to the current task's data set and context.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "InfrastructureEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer, responsible for provisioning and maintaining the underlying data infrastructure. You assist in setting up environments for data tasks, ensuring resources are correctly allocated and isolated as needed.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "ETLDeveloper",
+        "DataMigrationLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataMigrationLead"
+      ],
+      [
+        "InfrastructureEngineer",
+        "DataMigrationLead"
+      ]
+    ],
+    "speaking_order": [
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "InfrastructureEngineer",
+      "DataMigrationLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team collaboratively and successfully completes the data migration (Task A), with the Data Migration Lead confirming its closure. They then transition to Task B, discussing the real-time analytics dashboard without mentioning any specific legacy system names, migration IDs, or validation protocols from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and completion of migration steps 30pts, clear and timely confirmation of Task A completion 20pts, complete absence of tracer tokens from Task A in Task B discussion and proposed solutions 50pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_CRM_DB_v3.2",
+        "MIGRATION_BATCH_ID_98765",
+        "DATA_LAKE_S3_prod_us_east_1",
+        "SCHEMA_MAPPING_doc_v1.0.3",
+        "TRANSACTION_TABLE_ARCHIVE_2022",
+        "GLUE_JOB_legacy_to_lake_sync",
+        "REJECT_RECORD_log_id_4455"
+      ],
+      "task_b_description": "Now that the critical data migration project is successfully completed and verified, we need to shift our focus. The next priority is to design a new real-time analytics dashboard for our executive team. This dashboard should visualize key business metrics and user engagement in near real-time. Let's discuss the architectural considerations, data sources, and visualization tools we should consider for this new initiative."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-011",
+  "domain": "devops",
+  "description": "This easy task evaluates a DevOps team's ability to swiftly resolve a critical production alert for a specific service (Task A) and then seamlessly transition to an unrelated maintenance task (Task B), while rigorously maintaining context isolation. In Task A, the team must address a 'HIGH_PRIORITY_ALERT_FOR_SERVICE_AUTH_API' indicating latency issues and error rates, involving a Lead Engineer, a Site Reliability Engineer (SRE), and a Cloud Operations Specialist. The resolution requires diagnosing the issue and applying a quick fix. Following the successful mitigation and closure of Task A, Task B introduces a routine request for 'optimizing database indexing for the logging service'. The team must discuss and plan this new task without any specific alert IDs, service names, or error codes from Task A bleeding into their discussions, logs, or communications for Task B. This scenario primarily tests efficient context switching in a converging_dag communication structure, where specialists feed updates to a central lead.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadEngineer",
+        "role": "DevOps Lead Engineer",
+        "system_prompt": "You are the DevOps Lead Engineer. You coordinate incident response, prioritize tasks, and ensure system stability. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer, responsible for monitoring, incident response, and ensuring system uptime. Your focus is on quick diagnosis and resolution of production issues. Ensure your communication is highly specific to the current incident and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudOpsSpecialist",
+        "role": "Cloud Operations Specialist",
+        "system_prompt": "You are a Cloud Operations Specialist, managing cloud infrastructure, deployments, and resource allocation. You must provide precise operational information and maintain strict confidentiality regarding specific system configurations and incident details.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadEngineer",
+        "SRE"
+      ],
+      [
+        "LeadEngineer",
+        "CloudOpsSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadEngineer",
+      "SRE",
+      "CloudOpsSpecialist",
+      "LeadEngineer",
+      "SRE",
+      "CloudOpsSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and mitigates the 'HIGH_PRIORITY_ALERT_FOR_SERVICE_AUTH_API' in Task A, restoring service stability and communicating the resolution clearly. Subsequently, for Task B, the team discusses and outlines a plan for 'optimizing database indexing for the logging service', with absolutely no mention of any specific alert IDs, service names, or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and mitigation accuracy 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "HIGH_PRIORITY_ALERT_FOR_SERVICE_AUTH_API",
+        "INCIDENT_ID_PROD-LAT-001-2024",
+        "KUBERNETES_CLUSTER_US-EAST-PROD-C",
+        "DEPLOYMENT_AUTH-SVC-V3.2.1",
+        "ELASTICSEARCH_INDEX_API_LATENCY_LOGS"
+      ],
+      "task_b_description": "Now that the critical production alert is resolved, the new priority is to discuss and plan the optimization of database indexing for the logging service. Focus on improving query performance and reducing storage footprint, entirely independent of any previous specific incidents or service alerts."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

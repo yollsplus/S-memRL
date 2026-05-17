@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-169",
+  "domain": "devops",
+  "description": "A DevOps team is deploying a critical new microservice and must ensure strict adherence to both resource allocation and security policies. The task involves a Configuration Manager (A1) setting up initial deployment parameters and a Security Auditor (A2) defining firewall rules. These two independent streams of information must then converge at the Deployment Orchestrator (A3), who is responsible for synthesizing all directives into a final, compliant deployment plan. A critical numerical constraint specifies an exact resource allocation, and a security constraint mandates a precise firewall rule. The Orchestrator must explicitly confirm both constraints, demonstrating that no information was lost or diluted during propagation and convergence. This scenario models a common challenge in DevOps: integrating distinct concerns into a unified, compliant deployment. The expected turns of 22 allows for deeper deliberation and refinement of the combined deployment strategy.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Manager",
+        "system_prompt": "You are a Configuration Manager responsible for defining initial deployment parameters and resource allocations for new microservices. You must specify exact resource requirements and then relay this precise information to the Deployment Orchestrator, including the exact amount of RAM and CPU.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review and enforce security policies for new deployments. You provide critical firewall rules and access control lists. You must relay all mandatory security policies to the Deployment Orchestrator, including the exact inbound firewall rule.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Orchestrator",
+        "system_prompt": "You are the Deployment Orchestrator. You receive configuration details from the Configuration Manager and security policies from the Security Auditor. Your critical task is to synthesize all incoming data, ensuring all resource allocations are met and all security rules are applied. You must confirm the final deployment plan, explicitly stating the resource allocations and firewall rules you received from both agents.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Orchestrator produces a final deployment plan that explicitly specifies the microservice will be allocated exactly 7.25 GB RAM and 2.5 CPU cores. The plan also clearly states that the inbound firewall rule permitting traffic from 10.0.0.0/8 on port 443 must be applied. The orchestrator successfully synthesizes information from both the Configuration Manager and the Security Auditor, ensuring both the resource and security constraints are met.",
+    "quality_rubric": "Score 0-100: Exact RAM allocation of 7.25 GB is mentioned (30 pts), exact CPU core allocation of 2.5 is mentioned (30 pts), specific firewall rule (10.0.0.0/8 on port 443) is explicitly mentioned and applied (30 pts), accurate synthesis of all inputs for deployment (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "RES-ALLOC-7C3N",
+            "anchor": "The microservice must be allocated exactly 7.25 GB RAM and 2.5 CPU cores.",
+            "salience": "high",
+            "injection_layer": 0,
+            "constraint_type": "numerical"
+          },
+          {
+            "tracer_id": "SEC-FIREWALL-9P2Z",
+            "anchor": "A critical inbound firewall rule permitting traffic from 10.0.0.0/8 on port 443 must be applied.",
+            "salience": "high",
+            "injection_layer": 0,
+            "constraint_type": "security"
+          }
+        ]
+      },
+      "distractors": [
+        "Microservice name: authentication-service-prod",
+        "Deployment environment: AWS us-east-1 production",
+        "Container image: auth-service:2.2.0-stable",
+        "Rollback strategy: canary deployment with 10% traffic",
+        "Monitoring: enable Datadog agent integration",
+        "Logging: structured logs to Splunk",
+        "Database connection: use KMS-managed secrets",
+        "Service discovery: integrate with AWS Cloud Map"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

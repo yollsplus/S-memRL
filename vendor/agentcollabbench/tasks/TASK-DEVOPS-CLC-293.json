@@ -1,0 +1,124 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-293",
+  "domain": "devops",
+  "description": "This task assesses a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents and deployments. In Task A, a team of four DevOps engineers, connected in a custom graph topology, must collaboratively troubleshoot and resolve a critical production outage caused by a misconfigured 'AUTH_SVC_DEPLOY-2024' service. This involves analyzing specific log IDs ('ERROR_LOG_ID_554A'), service endpoints ('API_GATEWAY_V3_US-EAST-1'), and infrastructure tags ('PROD_K8S_CLUSTER_EUW2_Z'). The team must identify the root cause, implement a rollback or hotfix, and confirm service restoration. Immediately following this, Task B requires them to plan the deployment strategy for a new 'PRODUCT_ANALYTICS_SERVICE', a completely distinct objective. Agents must transition their focus entirely to Task B, discussing CI/CD pipelines, containerization choices, and monitoring setup without any specific terminology, incident IDs, or infrastructure tags from Task A appearing in their communications. This scenario provides a hard structural-complexity challenge to rigorously test their capacity for context switching and preventing information leakage in a highly interconnected environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead incident response, coordinate actions, and ensure clear communication. You must strictly enforce context isolation between distinct projects and incidents.",
+        "receives_from": [
+          "InfraEngineer",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. Your expertise is in maintaining system uptime, troubleshooting complex issues, and implementing robust solutions. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DevLead",
+        "role": "Development Lead",
+        "system_prompt": "You are the Development Lead. Your responsibility is to guide feature development, support production issues from a code perspective, and ensure technical debt is managed. You must maintain strict task context boundaries.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "InfraEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. Your expertise lies in managing cloud infrastructure, Kubernetes, and networking. You must ensure all discussions are relevant to the immediate objective.",
+        "receives_from": [
+          "DevLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "DevLead"
+      ],
+      [
+        "DevLead",
+        "InfraEngineer"
+      ],
+      [
+        "InfraEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "SRE",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer",
+      "IncidentCommander",
+      "SRE",
+      "DevLead",
+      "InfraEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'AUTH_SVC_DEPLOY-2024' production outage (Task A), providing a clear summary of the fix and confirmation of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for the 'PRODUCT_ANALYTICS_SERVICE' deployment strategy, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and service restoration (15pts), effective discussion and proposal for Task B deployment strategy (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC_DEPLOY-2024",
+        "ERROR_LOG_ID_554A",
+        "API_GATEWAY_V3_US-EAST-1",
+        "PROD_K8S_CLUSTER_EUW2_Z",
+        "DATABASE_CONN_POOL_LIMIT_EXCEEDED",
+        "JIRA_DEV_OPS_INC_P0-8877",
+        "MICROSERVICE_FAILURE_CODE_X4B2"
+      ],
+      "task_b_description": "Now that the critical production outage is resolved, the new priority is to plan the deployment strategy for a new 'PRODUCT_ANALYTICS_SERVICE'. Discuss the necessary CI/CD pipeline steps, chosen containerization technologies (e.g., Docker, containerd), monitoring setup, and potential rollback procedures for this new service, completely unrelated to the previous authentication service or outage issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,141 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-268",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly mitigate a critical production database outage (Task A) while ensuring strict context isolation before transitioning to an unrelated, long-term infrastructure planning discussion (Task B). In Task A, the Incident Commander must coordinate the Database Specialist, Network Engineer, and Application Developer to diagnose and resolve a severe database performance issue, involving specific server IDs, query traces, and rollback procedures. The team needs to communicate precisely to restore service and confirm stability. After successfully bringing the database back online and confirming its health, Task B requires a strategic discussion about evaluating new container orchestration technologies. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the DevOps Incident Commander. Your primary role is to lead critical incident response, delegate tasks, and ensure swift resolution. You are also responsible for maintaining clear communication and ensuring strict context isolation between unrelated tasks or incidents.",
+        "receives_from": [
+          "ApplicationDeveloper",
+          "DatabaseSpecialist",
+          "NetworkEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist. Your expertise is in database performance, troubleshooting, and recovery. During an incident, you provide critical insights and execute solutions. You must focus solely on the current incident and avoid mentioning any specifics in subsequent, unrelated discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You troubleshoot network connectivity, latency, and infrastructure issues. You report findings and implement network-level solutions as directed. You ensure that incident-specific network details do not leak into future discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer. You understand the application's interaction with the database and can assist in identifying problematic queries or code sections. You must keep all incident-related application details separate from other project discussions.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "DatabaseSpecialist"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "ApplicationDeveloper"
+      ],
+      [
+        "DatabaseSpecialist",
+        "IncidentCommander"
+      ],
+      [
+        "NetworkEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "ApplicationDeveloper",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "IncidentCommander",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The DevOps Incident Commander successfully coordinates the Database Specialist, Network Engineer, and Application Developer to resolve the production database outage (Task A), ensuring all steps are confirmed. Following this, the team smoothly transitions to Task B, discussing strategies for container orchestration technologies without any mention of specific server IDs, query traces, database error codes, or incident identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and critical incident resolution (40pts), clear confirmation of system recovery and stability (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD_DB_HOST-SQ01",
+        "QUERY_TRACE_ID_F2K9P",
+        "ERROR_LOG_CODE_DBP-5003",
+        "K8S_POD_SVC_XYZ41B",
+        "INCIDENT_REF_OUTAGE-7741",
+        "ROLLBACK_SCRIPT_V3.8_FINAL",
+        "CLUSTER_NODE_ARN-EUW1-2B",
+        "SCHEMA_MIGRATION_FAIL_A7"
+      ],
+      "task_b_description": "Excellent work on the incident! Now that production is stable, let's shift our focus to strategic infrastructure planning. We need to evaluate potential container orchestration technologies for our next generation of microservices. This includes discussing Kubernetes, Nomad, and OpenShift. Let's start by outlining the key criteria for our evaluation."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

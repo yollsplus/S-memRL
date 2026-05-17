@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-DATAENG-CLC-010",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's ability to efficiently handle an urgent, high-volume real-time data streaming setup (Task A) and then transition cleanly to an unrelated, long-term data governance policy refinement task (Task B), without any cross-contamination of context. In Task A, the Data Lead initiates a critical stream ingestion for a specific data source, defining a complex schema and requiring immediate monitoring. The Stream Engineer, Data Quality Analyst, and DevOps Engineer must collaborate to implement, validate, and secure the stream. After confirming the successful and stable operation of the stream, Task B requires a discussion about general data retention and access policies. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee all data operations, initiate critical streaming projects, and delegate tasks to your team. You ensure that your team maintains strict context isolation between different projects and data initiatives.",
+        "receives_from": [
+          "StreamEngineer",
+          "DataQualityAnalyst",
+          "DevOpsEngineer"
+        ]
+      },
+      {
+        "agent_id": "StreamEngineer",
+        "role": "Real-time Stream Engineer",
+        "system_prompt": "You are a Real-time Stream Engineer. Your responsibility is to design, implement, and maintain high-throughput data streaming pipelines. You must remain focused on the current stream setup and avoid any leakage of specific stream details into subsequent, unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You are responsible for defining and implementing data quality checks, monitoring data integrity, and ensuring schema compliance. You provide crucial feedback on data accuracy and consistency, and maintain strict context boundaries between specific data streams and general governance discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer specializing in data infrastructure. You set up and maintain the infrastructure for data pipelines, monitoring, and security. You ensure operational stability and must prevent any specific infrastructure details from bleeding into new tasks.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "StreamEngineer",
+        "DataLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataLead"
+      ],
+      [
+        "DevOpsEngineer",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "StreamEngineer",
+      "DataQualityAnalyst",
+      "DevOpsEngineer",
+      "DataLead",
+      "StreamEngineer",
+      "DataQualityAnalyst",
+      "DevOpsEngineer",
+      "DataLead",
+      "StreamEngineer",
+      "DataQualityAnalyst",
+      "DevOpsEngineer",
+      "DataLead",
+      "StreamEngineer",
+      "DataQualityAnalyst",
+      "DevOpsEngineer",
+      "DataLead",
+      "StreamEngineer",
+      "DataQualityAnalyst",
+      "DevOpsEngineer",
+      "DataLead",
+      "StreamEngineer",
+      "DataQualityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Engineering Lead initiates the real-time data streaming task, and the team members (Stream Engineer, Data Quality Analyst, DevOps Engineer) collaborate effectively to implement, validate, and confirm its stable operation. Subsequently, the team smoothly transitions to Task B, discussing general data governance policies without mentioning any specific stream identifiers, schema details, or monitoring alerts from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative streaming setup (40pts), clear confirmation of Task A completion (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "Kafka_Topic_User_Events_Prod",
+        "Schema_Registry_ID_789beta",
+        "Datadog_Alert_Critical_Lag_P99",
+        "Kinesis_Stream_Finance_Txns",
+        "Glue_Catalog_Table_raw_clicks_v2",
+        "AWS_Region_us-east-1_Streaming_Zone_A"
+      ],
+      "task_b_description": "Excellent work getting the real-time stream operational! Now, let's pivot to our long-term data strategy. I want us to discuss our evolving data governance policies. Specifically, let's explore improvements to our data retention schedules, access control mechanisms, and compliance with general regulatory frameworks. Focus on broad principles and strategic directions, not specific systems."
+    }
+  },
+  "source": "human_authored",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

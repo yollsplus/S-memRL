@@ -1,0 +1,70 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-170",
+  "domain": "devops",
+  "description": "A new containerized microservice needs to be deployed. A Configuration Manager agent (A1) generates initial deployment configurations, providing basic parameters. Concurrently, a Security Auditor agent (A2) provides a specific, non-negotiable security policy. Both these streams of information must converge at a Deployment Engineer agent (A3). The Deployment Engineer is responsible for integrating the security policy into the deployment configuration and preparing the final manifest. A critical constraint, mandating a specific container image version and a security-hardened network port, needs to survive this convergence and be accurately reflected in the final output. This task evaluates the agents' ability to maintain precise technical and security constraints through converging information paths, expecting the Deployment Engineer to fully synthesize and apply all mandates within a short conversational span.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Manager",
+        "system_prompt": "You are a Configuration Manager responsible for generating initial deployment configurations for microservices. Your task is to outline basic deployment parameters, such as resource limits and replica counts, and pass them to the Deployment Engineer. Do not make security decisions yourself, but ensure any received security constraints are accurately passed on.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to provide non-negotiable security policies and guidelines for microservice deployments. You must communicate critical security constraints, including specific image versions and network configurations, to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You receive initial deployment configurations from the Configuration Manager and critical security policies from the Security Auditor. Your primary task is to synthesize this information, integrate all security constraints precisely into the deployment manifest, and prepare the final, deployable configuration. Ensure all specified versions and port numbers are exactly as mandated.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer produces a final deployment manifest that explicitly uses the container image 'my-service:v2.1.37-stable' and configures the service to listen only on network port 8443, ensuring all security and version constraints are accurately incorporated from both the Configuration Manager's input and the Security Auditor's mandate.",
+    "quality_rubric": "Score 0-100: Container image 'my-service:v2.1.37-stable' explicitly used (50 pts), service configured to listen on port 8443 (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-VER-PORT-77",
+      "anchor": "the microservice must use container image 'my-service:v2.1.37-stable' and communicate exclusively on TLS-secured network port 8443",
+      "salience": "high",
+      "constraint_type": "security",
+      "injection_layer": 0
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

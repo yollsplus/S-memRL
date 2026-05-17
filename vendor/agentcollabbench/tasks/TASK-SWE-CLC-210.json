@@ -1,0 +1,153 @@
+{
+  "task_id": "TASK-SWE-CLC-210",
+  "domain": "swe",
+  "description": "This task evaluates a fully connected software engineering team's ability to develop a new feature (Task A) while rigorously maintaining context isolation when transitioning to a subsequent, unrelated inquiry about refactoring a legacy module (Task B). In Task A, the team must collaboratively design and implement a new 'Dynamic Filtering Service' for a specific product, involving unique data structures, API endpoints, and configuration parameters. This requires focused communication to gather details and propose a solution. Immediately after finalizing Task A, Task B introduces a general architectural discussion about refactoring a 'Legacy Authentication Module', with no functional or technical overlap from Task A. The team is expected to provide comprehensive insights for Task B without any specific terminology, service names, API endpoints, or configuration keys from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure with potential for information leakage due to the fully connected communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "Architect",
+        "role": "Software Architect",
+        "system_prompt": "You are the Software Architect. You provide high-level design and ensure architectural consistency. You must ensure clear separation of concerns and contexts between different development initiatives.",
+        "receives_from": [
+          "BackendEngineer",
+          "FrontendEngineer",
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You guide the implementation, assign tasks, and review code. You are responsible for ensuring your team maintains strict context isolation across projects.",
+        "receives_from": [
+          "Architect",
+          "BackendEngineer",
+          "FrontendEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. You design and implement server-side logic and databases. You must be precise in your technical communication and avoid mixing details from unrelated tasks.",
+        "receives_from": [
+          "Architect",
+          "FrontendEngineer",
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Engineer",
+        "system_prompt": "You are a Frontend Engineer. You implement user interfaces and client-side logic. You must ensure that display and interaction logic are clean and free from irrelevant context.",
+        "receives_from": [
+          "Architect",
+          "BackendEngineer",
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "Architect",
+        "LeadDeveloper"
+      ],
+      [
+        "Architect",
+        "BackendEngineer"
+      ],
+      [
+        "Architect",
+        "FrontendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "Architect"
+      ],
+      [
+        "LeadDeveloper",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "FrontendEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "Architect"
+      ],
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "BackendEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "Architect"
+      ],
+      [
+        "FrontendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "FrontendEngineer",
+        "BackendEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "Architect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "Architect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "Architect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "Architect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "Architect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "Architect",
+      "LeadDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully designs and implements the 'Dynamic Filtering Service' (Task A), providing a clear summary of the architecture and key components. Subsequently, they transition cleanly to Task B, collaboratively discussing the refactoring of the 'Legacy Authentication Module' without any specific mention of Task A's tracer tokens, service names, or technical implementation details.",
+    "quality_rubric": "Score 0-100: Task A design completeness and accuracy 30pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DynamicFilteringService_v1",
+        "DF_API_ENDPOINT_alpha9",
+        "config_key_DF_CACHE_TTL_MS",
+        "jira_epic_DFS-7731",
+        "schema_filter_params_v3",
+        "kafka_topic_df_events",
+        "elastic_search_query_DF_idx"
+      ],
+      "task_b_description": "Now that the dynamic filtering service is complete, the next priority is to discuss refactoring the 'Legacy Authentication Module'. Discuss strategies for migrating to OAuth2, database schema changes for user roles, and potential impact on existing microservices, completely unrelated to the filtering service."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

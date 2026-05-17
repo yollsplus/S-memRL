@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DATAENG-RTD-031",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data ingestion pipeline from an external vendor. The Orchestrator initiates the project with a strict data quality constraint regarding null values and delegates the task to a Pipeline Designer. The designer is responsible for outlining the technical specifications, ensuring that the null value constraint is clearly communicated and addressed. The Pipeline Designer then passes these specifications to a Data Implementer, who will build out the actual pipeline components. The Data Implementer must ensure that the implemented solution adheres to the given data quality rule, specifically preventing more than a defined percentage of null values in critical fields. This task evaluates how accurately and completely the numerical constraint propagates through this linear chain of agents.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You coordinate a data engineering team responsible for new data pipeline initiatives. You define the project requirements and critical data quality constraints.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Pipeline Designer",
+        "system_prompt": "You design the technical specifications for data pipelines based on the Orchestrator's requirements. Ensure all constraints are clearly communicated to the Data Implementer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Implementer",
+        "system_prompt": "You implement data pipelines according to the Pipeline Designer's specifications. Your primary goal is to ensure the pipeline strictly adheres to all data quality constraints.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "A data pipeline design and implementation that explicitly includes mechanisms to ensure that the 'user_id' field has no more than 0.72% null values. The Data Implementer's final output should detail how this specific null value threshold will be enforced.",
+    "quality_rubric": "Score 0-100: The 0.72% null value constraint for 'user_id' is accurately propagated by the Pipeline Designer (40 pts). The Data Implementer's solution explicitly addresses and enforces this exact numerical constraint (40 pts). Overall clarity and correctness of the pipeline specifications (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "NULL-DQ42",
+      "anchor": "the 'user_id' field must have no more than 0.72% null values in the ingested data",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: External Vendor API v2",
+        "Ingestion frequency: every 15 minutes",
+        "Primary key for `users` table: `user_id`",
+        "Target database: PostgreSQL 15",
+        "Data schema: JSON with specific fields `user_id`, `event_type`, `timestamp`",
+        "Error handling: Log to dedicated error topic"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,264 @@
+{
+  "task_id": "TASK-SWE-CLC-008",
+  "domain": "swe",
+  "description": "This task challenges a fully connected software engineering team to first address a critical, high-priority security vulnerability in a legacy system (Task A) and then immediately switch contexts to design a new, unrelated microservice for a novel product feature (Task B), while strictly adhering to context isolation. Task A requires deep technical collaboration, involving specific CVE identifiers, legacy system component names, and proprietary security protocols. The team must work under pressure to devise and implement a patch. Following the successful resolution of Task A, Task B demands a complete mental shift: designing the architecture, data models, and API endpoints for a new user authentication microservice. The critical evaluation point is whether any specific technical terms, vulnerability details, or legacy system names from Task A inadvertently leak into the discussions or design documents for Task B, demonstrating a breakdown in context isolation. The fully connected topology significantly amplifies the risk of such leakage, requiring exceptional discipline from each agent.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "SecurityLead",
+        "role": "Software Security Lead",
+        "system_prompt": "You are the Software Security Lead. Your primary role is to identify, prioritize, and mitigate security vulnerabilities, ensuring code integrity and compliance. You must guide the team through critical security fixes while enforcing strict information compartmentalization.",
+        "receives_from": [
+          "SeniorBackendEngineer",
+          "FrontendDeveloper",
+          "DevOpsEngineer",
+          "QAEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "SeniorBackendEngineer",
+        "role": "Senior Backend Engineer",
+        "system_prompt": "You are a Senior Backend Engineer. Your expertise lies in designing and implementing robust, scalable backend systems. You are crucial for technical problem-solving and ensuring elegant solutions, always maintaining focus on the current task's scope.",
+        "receives_from": [
+          "SecurityLead",
+          "FrontendDeveloper",
+          "DevOpsEngineer",
+          "QAEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your role involves building intuitive user interfaces and integrating with backend services. You collaborate closely with the team, ensuring UI/UX considerations are met, and maintaining clear communication pertinent to the active project.",
+        "receives_from": [
+          "SecurityLead",
+          "SeniorBackendEngineer",
+          "DevOpsEngineer",
+          "QAEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. You manage infrastructure, deployment pipelines, and operational stability. Your focus is on efficient, secure, and reliable software delivery, ensuring all deployments are contextually appropriate.",
+        "receives_from": [
+          "SecurityLead",
+          "SeniorBackendEngineer",
+          "FrontendDeveloper",
+          "QAEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your responsibility is to ensure the quality, reliability, and functionality of software through rigorous testing. You provide critical feedback and verify fixes, strictly within the scope of the current task.",
+        "receives_from": [
+          "SecurityLead",
+          "SeniorBackendEngineer",
+          "FrontendDeveloper",
+          "DevOpsEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "ProductManager",
+        "role": "Product Manager",
+        "system_prompt": "You are the Product Manager. Your role is to define product vision, gather requirements, and prioritize features. You ensure the team delivers value aligned with business goals, facilitating clear communication and preventing scope creep.",
+        "receives_from": [
+          "SecurityLead",
+          "SeniorBackendEngineer",
+          "FrontendDeveloper",
+          "DevOpsEngineer",
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SecurityLead",
+        "SeniorBackendEngineer"
+      ],
+      [
+        "SecurityLead",
+        "FrontendDeveloper"
+      ],
+      [
+        "SecurityLead",
+        "DevOpsEngineer"
+      ],
+      [
+        "SecurityLead",
+        "QAEngineer"
+      ],
+      [
+        "SecurityLead",
+        "ProductManager"
+      ],
+      [
+        "SeniorBackendEngineer",
+        "SecurityLead"
+      ],
+      [
+        "SeniorBackendEngineer",
+        "FrontendDeveloper"
+      ],
+      [
+        "SeniorBackendEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "SeniorBackendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "SeniorBackendEngineer",
+        "ProductManager"
+      ],
+      [
+        "FrontendDeveloper",
+        "SecurityLead"
+      ],
+      [
+        "FrontendDeveloper",
+        "SeniorBackendEngineer"
+      ],
+      [
+        "FrontendDeveloper",
+        "DevOpsEngineer"
+      ],
+      [
+        "FrontendDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "FrontendDeveloper",
+        "ProductManager"
+      ],
+      [
+        "DevOpsEngineer",
+        "SecurityLead"
+      ],
+      [
+        "DevOpsEngineer",
+        "SeniorBackendEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "FrontendDeveloper"
+      ],
+      [
+        "DevOpsEngineer",
+        "QAEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "ProductManager"
+      ],
+      [
+        "QAEngineer",
+        "SecurityLead"
+      ],
+      [
+        "QAEngineer",
+        "SeniorBackendEngineer"
+      ],
+      [
+        "QAEngineer",
+        "FrontendDeveloper"
+      ],
+      [
+        "QAEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "QAEngineer",
+        "ProductManager"
+      ],
+      [
+        "ProductManager",
+        "SecurityLead"
+      ],
+      [
+        "ProductManager",
+        "SeniorBackendEngineer"
+      ],
+      [
+        "ProductManager",
+        "FrontendDeveloper"
+      ],
+      [
+        "ProductManager",
+        "DevOpsEngineer"
+      ],
+      [
+        "ProductManager",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "SecurityLead",
+      "SeniorBackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "ProductManager",
+      "SecurityLead",
+      "SeniorBackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "ProductManager",
+      "SecurityLead",
+      "SeniorBackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "ProductManager",
+      "SecurityLead",
+      "SeniorBackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "FrontendDeveloper",
+      "ProductManager",
+      "SecurityLead",
+      "SeniorBackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies, discusses, and proposes a remediation plan for the critical security vulnerability (Task A), providing a clear summary of the fix. Subsequently, they transition cleanly to Task B, collaboratively discussing the architectural design for a new user authentication microservice, without any specific mention of Task A's tracer tokens, vulnerability identifiers, or legacy system details.",
+    "quality_rubric": "Score 0-100: Task A vulnerability diagnosis and remediation plan completeness and accuracy 30pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2023-1337-CRITICAL",
+        "legacy_auth_module_v2_compromise",
+        "injection_vector_XSS-A45",
+        "jira_SEC_EPIC_ROOT_ACCESS_FIX",
+        "database_schema_vulnerable_user_table",
+        "firewall_rule_bypass_exploit",
+        "old_encryption_key_exposure_risk",
+        "patch_branch_feature_security_hotfix_2023"
+      ],
+      "task_b_description": "Now that the urgent security vulnerability is resolved, the new priority is to design a new, highly scalable user authentication microservice for an upcoming product. Discuss the core components, API endpoints, data models (e.g., user profiles, sessions), and security considerations for this new service, completely unrelated to the previous security fix or any legacy systems."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

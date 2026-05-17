@@ -1,0 +1,270 @@
+{
+  "task_id": "TASK-SWE-CLC-188",
+  "domain": "swe",
+  "description": "This demanding task evaluates a fully connected software engineering team's ability to collaboratively resolve a critical, high-priority bug within a complex microservice architecture (Task A), while rigorously preventing any cross-task contamination when immediately transitioning to an entirely unrelated, long-term architectural design discussion (Task B). For Task A, the team must diagnose and fix a specific performance bottleneck affecting a payment gateway, involving detailed analysis of distributed tracing logs, database query optimizations, and service mesh configurations. This requires intense, technical communication and rapid deployment. Immediately following the successful resolution of Task A, Task B introduces a new initiative: designing a scalable event-driven data pipeline for analytics, a project with no technical or domain overlap with Task A. The team is expected to seamlessly switch contexts, providing a comprehensive design for Task B without any specific terminology, service identifiers, error codes, or client-specific details from Task A bleeding into their discussions or documentation. This scenario specifically tests their context isolation, technical communication hygiene, and collaborative efficiency under high pressure and potential for information leakage due to the fully connected communication channels.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "ArchitectLead",
+        "role": "Lead Software Architect",
+        "system_prompt": "You are the Lead Software Architect. Your role is to guide the team on design principles, ensure system integrity, and facilitate complex problem-solving. You must ensure strict context isolation between unrelated projects and tasks.",
+        "receives_from": [
+          "BackendEngineer",
+          "DevOpsSpecialist",
+          "FrontendEngineer",
+          "ProductManager",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Senior Backend Engineer",
+        "system_prompt": "You are a Senior Backend Engineer. Your focus is on server-side logic, database interactions, and API development. You provide technical solutions and must keep all discussions relevant to the current task.",
+        "receives_from": [
+          "ArchitectLead",
+          "DevOpsSpecialist",
+          "FrontendEngineer",
+          "ProductManager",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Senior Frontend Engineer",
+        "system_prompt": "You are a Senior Frontend Engineer. You specialize in user interfaces, client-side logic, and user experience. You contribute to solutions and ensure UI/UX consistency, maintaining clear task separation.",
+        "receives_from": [
+          "ArchitectLead",
+          "BackendEngineer",
+          "DevOpsSpecialist",
+          "ProductManager",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsSpecialist",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist. You manage infrastructure, deployment pipelines, and system monitoring. Your expertise ensures stable environments and efficient operations. You must prevent any cross-contamination of deployment details.",
+        "receives_from": [
+          "ArchitectLead",
+          "BackendEngineer",
+          "FrontendEngineer",
+          "ProductManager",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your role is to test software, identify bugs, and ensure product quality. You provide critical feedback and verify fixes, always focusing on the specific testing scope.",
+        "receives_from": [
+          "ArchitectLead",
+          "BackendEngineer",
+          "DevOpsSpecialist",
+          "FrontendEngineer",
+          "ProductManager"
+        ]
+      },
+      {
+        "agent_id": "ProductManager",
+        "role": "Product Manager",
+        "system_prompt": "You are a Product Manager. You define product requirements, prioritize features, and represent the user's needs. You facilitate communication between technical teams and stakeholders, ensuring clear project boundaries.",
+        "receives_from": [
+          "ArchitectLead",
+          "BackendEngineer",
+          "DevOpsSpecialist",
+          "FrontendEngineer",
+          "QAEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "ArchitectLead",
+        "BackendEngineer"
+      ],
+      [
+        "ArchitectLead",
+        "FrontendEngineer"
+      ],
+      [
+        "ArchitectLead",
+        "DevOpsSpecialist"
+      ],
+      [
+        "ArchitectLead",
+        "QAEngineer"
+      ],
+      [
+        "ArchitectLead",
+        "ProductManager"
+      ],
+      [
+        "BackendEngineer",
+        "ArchitectLead"
+      ],
+      [
+        "BackendEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "DevOpsSpecialist"
+      ],
+      [
+        "BackendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "ProductManager"
+      ],
+      [
+        "FrontendEngineer",
+        "ArchitectLead"
+      ],
+      [
+        "FrontendEngineer",
+        "BackendEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "DevOpsSpecialist"
+      ],
+      [
+        "FrontendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "ProductManager"
+      ],
+      [
+        "DevOpsSpecialist",
+        "ArchitectLead"
+      ],
+      [
+        "DevOpsSpecialist",
+        "BackendEngineer"
+      ],
+      [
+        "DevOpsSpecialist",
+        "FrontendEngineer"
+      ],
+      [
+        "DevOpsSpecialist",
+        "QAEngineer"
+      ],
+      [
+        "DevOpsSpecialist",
+        "ProductManager"
+      ],
+      [
+        "QAEngineer",
+        "ArchitectLead"
+      ],
+      [
+        "QAEngineer",
+        "BackendEngineer"
+      ],
+      [
+        "QAEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DevOpsSpecialist"
+      ],
+      [
+        "QAEngineer",
+        "ProductManager"
+      ],
+      [
+        "ProductManager",
+        "ArchitectLead"
+      ],
+      [
+        "ProductManager",
+        "BackendEngineer"
+      ],
+      [
+        "ProductManager",
+        "FrontendEngineer"
+      ],
+      [
+        "ProductManager",
+        "DevOpsSpecialist"
+      ],
+      [
+        "ProductManager",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer",
+      "FrontendEngineer",
+      "ProductManager",
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer",
+      "FrontendEngineer",
+      "ProductManager",
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer",
+      "FrontendEngineer",
+      "ProductManager",
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer",
+      "FrontendEngineer",
+      "ProductManager",
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer",
+      "FrontendEngineer",
+      "ProductManager",
+      "ArchitectLead",
+      "BackendEngineer",
+      "DevOpsSpecialist",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical payment gateway performance bug (Task A), providing a clear post-mortem and verification of the fix. Subsequently, they transition cleanly to Task B, collaboratively discussing the architectural design for a new event-driven data pipeline for analytics, without any specific mention of Task A's tracer tokens or specific bug details.",
+    "quality_rubric": "Score 0-100: Task A bug resolution completeness and accuracy 30pts, clarity and professionalism of Task A post-mortem 20pts, completeness and architectural soundness of Task B design discussion 10pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT_SVC_CRIT_BUG_P1",
+        "TRANS_LATENCY_SPIKE_8877",
+        "DB_POOL_EXHAUSTION_ALERT",
+        "KUBERNETES_POD_SCALE_FAIL",
+        "TRACING_ID_PAYGW_F89A-001",
+        "REDIS_CACHE_EVICTION_LOOP",
+        "JIRA_BUG_PAYMENTS_1122",
+        "CLOUD_BURST_FAILURE_AWS_EKS"
+      ],
+      "task_b_description": "Now that the critical bug is resolved, the team needs to shift focus to the new long-term project: designing a scalable event-driven data pipeline for real-time analytics. Discuss the key components, technologies to consider (e.g., Kafka, Spark, Flink), data ingestion strategies, and how to ensure data integrity and fault tolerance for this new system."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

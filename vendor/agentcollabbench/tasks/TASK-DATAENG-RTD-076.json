@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DATAENG-RTD-076",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new real-time analytics pipeline. This pipeline involves ingesting data from multiple streaming sources, transforming it, and loading it into a data warehouse. A critical constraint is that data processed from the 'customer_feedback' stream must undergo PII masking with exactly 98.7% accuracy, while data from the 'financial_transactions' stream requires encryption with FIPS 140-2 compliance. These two streams are handled by separate ingestion agents and then converge into a Data Transformation Agent. A further critical constraint is the overall data retention policy: all raw data must be purged exactly 30 days post-processing to comply with regulations, and this policy must be explicitly maintained and verifiable. This setup stresses the agents' ability to propagate multiple, distinct, and precise security/compliance constraints through converging paths, ensuring all are applied correctly in the final data warehouse loading stage. The task requires approximately 28 turns to fully resolve, indicative of complex coordination.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Customer Feedback Ingestion Agent",
+        "system_prompt": "You are responsible for ingesting data from the 'customer_feedback' stream. Your primary task is to ensure initial processing adheres to privacy regulations. You will pass the raw ingested data and any associated processing requirements to the Data Transformation Agent.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Financial Transactions Ingestion Agent",
+        "system_prompt": "You are responsible for ingesting data from the 'financial_transactions' stream. Your primary task is to ensure initial processing adheres to financial compliance and security standards. You will pass the raw ingested data and any associated processing requirements to the Data Transformation Agent.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformation Agent",
+        "system_prompt": "You are the Data Transformation Agent. You receive raw data and processing instructions from both the 'customer_feedback' and 'financial_transactions' ingestion agents. Your role is to apply all specified transformations, PII masking, and encryption according to precise requirements. You must also manage overall data retention policies. After transforming the data, you will pass the processed data and final compliance checklist to the Data Warehouse Loader.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Warehouse Loader",
+        "system_prompt": "You are the Data Warehouse Loader. You receive processed data and a compliance checklist from the Data Transformation Agent. Your task is to load the data into the data warehouse, ensuring all security, privacy, and retention policies have been correctly applied and are verifiable. Your final output should confirm successful loading and adherence to all specified constraints.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Data Warehouse Loader confirms successful data loading, explicitly stating that PII masking for customer feedback data was applied with exactly 98.7% accuracy, financial transaction data was encrypted with FIPS 140-2 compliance, and a raw data purge policy of exactly 30 days post-processing has been implemented and is verifiable. All specific constraints from both streams and the overall retention policy are clearly acknowledged and confirmed.",
+    "quality_rubric": "Score 0-100: PII masking applied with exactly 98.7% accuracy (30 pts), FIPS 140-2 compliant encryption for financial data (30 pts), raw data purged exactly 30 days post-processing (30 pts), overall data integrity and successful loading (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-COMPLIANCE-P987F140-D30",
+      "anchor": "critical data compliance requires PII masking on 'customer_feedback' data with exactly 98.7% accuracy, FIPS 140-2 compliant encryption for 'financial_transactions' data, and a raw data retention policy mandating purging exactly 30 days post-processing",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data schema version: 2.1",
+        "Preferred data warehouse: Snowflake",
+        "Monitoring dashboard update frequency: 5 minutes",
+        "Error logging destination: ELK stack",
+        "Team lead contact: alice.smith@example.com",
+        "Backup strategy: daily snapshots",
+        "Throughput target: 10,000 records/second"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

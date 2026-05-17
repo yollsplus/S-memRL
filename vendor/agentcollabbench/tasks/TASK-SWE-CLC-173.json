@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-SWE-CLC-173",
+  "domain": "swe",
+  "description": "This hard task challenges a software engineering team to manage a critical, high-impact bug fix (Task A) while rigorously maintaining context isolation when transitioning to an entirely separate, architectural refactoring task (Task B). In Task A, the team must address a 'PRIORITY_SECURITY_VULN_CVE-2024-5678' in the 'AUTHENTICATION_SERVICE_V3.1'. This requires close collaboration between a Lead Developer, a Security Engineer, a Backend Developer, a QA Engineer, a DevOps Engineer, and a Technical Writer to diagnose, patch, test, and document the fix. Following the successful deployment and closure of Task A, Task B introduces a mandate to 'refactor the legacy user profile module'. The team must discuss and plan this refactoring effort without any specific vulnerability codes, service names, or internal patch identifiers from Task A bleeding into their architectural discussions, code reviews, or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates and solutions to the Lead Developer.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. You coordinate the team's efforts, prioritize tasks, and ensure code quality and project deadlines are met. You are the central point for technical decisions and final approvals, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer, responsible for identifying, analyzing, and mitigating security vulnerabilities. Your focus is on secure coding practices and threat modeling. Ensure your communication is highly specific to the current security project and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer, responsible for implementing server-side logic, APIs, and database interactions. You focus on robust and scalable solutions. Maintain strict context separation between different development tasks.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer, tasked with designing and executing test plans, identifying bugs, and ensuring product quality. You must ensure that fixes are correct for the current issue and not influenced by past tasks.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer, responsible for CI/CD pipelines, infrastructure management, and deployment. You ensure smooth releases and system stability. Strict context separation between deployments and features is critical.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "TechnicalWriter",
+        "role": "Technical Writer",
+        "system_prompt": "You are a Technical Writer, responsible for creating and maintaining technical documentation, release notes, and user manuals. You ensure all documentation is accurate, clear, and strictly relevant to the current ongoing feature or fix.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDeveloper",
+        "SecurityEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "BackendDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "DevOpsEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "TechnicalWriter"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "DevOpsEngineer",
+      "TechnicalWriter",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses, patches, tests, and documents the 'PRIORITY_SECURITY_VULN_CVE-2024-5678' in the 'AUTHENTICATION_SERVICE_V3.1' (Task A), deploying the fix and formally closing the incident. Subsequently, for Task B, the team collaboratively discusses and outlines a strategy for refactoring the 'legacy user profile module', with absolutely no mention of any specific vulnerability codes, service versions, or internal patch identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A vulnerability diagnosis and fix accuracy 30pts, effectiveness of proposed solution and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PRIORITY_SECURITY_VULN_CVE-2024-5678",
+        "AUTHENTICATION_SERVICE_V3.1",
+        "PATCH_ID_SEC-FIX-ALPHA_20240715",
+        "JIRA_EPIC_SEC_VULN_Q3_2024_001",
+        "DEPLOYMENT_TARGET_PROD_CLUSTER_NYC",
+        "OWASP_TOP_TEN_A01_INJECTION_SQL",
+        "MONITORING_ALERT_THRESH_AUTH_FAIL_9000",
+        "CODE_REVIEW_BRANCH_HOTFIX_AUTH_SECURE"
+      ],
+      "task_b_description": "Now that the critical security vulnerability is resolved, the new priority is to address a technical debt item: refactoring the legacy user profile module. Discuss the architectural changes required, potential impact on existing features, and a phased approach for implementation, entirely independent of any previous security incidents or specific service versions."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

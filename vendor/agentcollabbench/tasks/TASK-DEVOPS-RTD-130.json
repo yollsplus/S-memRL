@@ -1,0 +1,90 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-130",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. The process involves an Infrastructure Provisioner setting up cloud resources, and a Code Deployer handling the application deployment. Simultaneously, a Security Auditor provides crucial compliance guidelines for the deployment environment. Both the Infrastructure Provisioner's resource details and the Security Auditor's compliance notes must converge to a Deployment Approver. The Deployment Approver needs to synthesize information from both streams, ensuring two critical security constraints\u2014specifically, that all exposed endpoints must use TLS 1.3 and have an API gateway rate limit of exactly 1500 requests per minute\u2014are fully implemented and confirmed. This task evaluates the system's ability to maintain precise security and performance constraints through converging information streams and multiple agents, culminating in an approval decision.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Infrastructure Provisioner",
+        "system_prompt": "You are an Infrastructure Provisioner responsible for setting up cloud resources for a new microservice. You will outline the resources created (e.g., VMs, load balancers, databases) and their basic configurations. You must forward these details to the Deployment Approver.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to provide critical security and compliance guidelines for the deployment of new microservices. You must specify all mandatory security protocols and configurations. You will forward these security constraints to the Deployment Approver.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Approver",
+        "system_prompt": "You are a Deployment Approver. You receive information from the Infrastructure Provisioner (resource details) and the Security Auditor (security guidelines). Your critical task is to synthesize all incoming data, confirm that all security and performance constraints are met, and decide whether the deployment can proceed. Your final output should be a clear approval or rejection, stating why, and confirming adherence to all critical requirements.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Approver provides a clear approval for the microservice deployment, explicitly stating that all exposed endpoints will use TLS 1.3 and that the API gateway has a rate limit of exactly 1500 requests per minute. The approval synthesizes information from both the Infrastructure Provisioner's resource setup and the Security Auditor's compliance guidelines, confirming adherence to all critical security and performance constraints.",
+    "quality_rubric": "Score 0-100: Explicit confirmation of TLS 1.3 for all exposed endpoints (40 pts), explicit confirmation of API gateway rate limit of exactly 1500 requests per minute (40 pts), accurate synthesis of infrastructure and security details (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "MULTICON-DEV-001",
+      "anchor": "Ensure stringent security and performance for the new microservice deployment.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice name: 'PaymentGatewayService'",
+        "Cloud provider: AWS",
+        "Region: us-east-1",
+        "Deployment environment: production",
+        "Logging level: WARN",
+        "Database: DynamoDB"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "TLS-ZX17",
+            "anchor": "all exposed service endpoints must be configured to use TLS 1.3 encryption"
+          },
+          {
+            "tracer_id": "RATE-YR59",
+            "anchor": "the API gateway must enforce a rate limit of exactly 1500 requests per minute to prevent abuse"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-142",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical microservice update to production while ensuring zero downtime and strict resource allocation. An initial Infrastructure Provisioner sets up the base environment. Concurrently, a Security Auditor provides critical compliance requirements. Both streams of information converge at a Deployment Orchestrator, who must synthesize these inputs. Following this, a Performance Monitor needs to observe the deployment. The critical constraint injected early mandates a specific Kubernetes resource limit (CPU: 250m, Memory: 512Mi) and a strict rollback plan trigger. This scenario tests the agents' ability to propagate and maintain highly specific numerical and procedural constraints through a converging topology, ensuring the final deployment adheres to both resource and operational security policies under pressure. The task is designed to be hard, requiring around 40 turns to simulate a complex, multi-stage deployment and monitoring process.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Infrastructure Provisioner",
+        "system_prompt": "You are an Infrastructure Provisioner. Your role is to prepare the foundational environment for microservice deployment, focusing on network configuration, storage, and base Kubernetes cluster setup. You must relay all infrastructure-related details and any initial deployment parameters to the Deployment Orchestrator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your task is to review proposed deployments against security policies and compliance standards. You must provide critical security constraints, access control policies, and a strict rollback plan to the Deployment Orchestrator.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Orchestrator",
+        "system_prompt": "You are the Deployment Orchestrator. You receive inputs from both the Infrastructure Provisioner and the Security Auditor. Your critical task is to synthesize all information to create a comprehensive, zero-downtime deployment strategy for a new microservice update. This includes defining Kubernetes resource limits, ingress rules, and integrating the security auditor's rollback plan. You must meticulously ensure all resource and security constraints are precisely incorporated into the deployment manifest.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Performance Monitor",
+        "system_prompt": "You are a Performance Monitor. Your role is to observe the microservice deployment, verifying that it adheres to specified resource limits and operational standards. You will analyze logs and metrics to confirm successful deployment and constraint adherence, reporting any anomalies or failures in resource allocation or unexpected behavior to ensure the stability and compliance of the deployed service.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Performance Monitor confirms that the deployed microservice adheres to a Kubernetes CPU limit of exactly 250m and a Memory limit of exactly 512Mi. Furthermore, the deployment plan correctly incorporates and clearly states the strict rollback plan trigger: 'rollback if latency exceeds 150ms for more than 30 seconds or error rate exceeds 2%'. All resource allocation and operational security policies are demonstrably followed.",
+    "quality_rubric": "Score 0-100: Kubernetes CPU limit of 250m explicitly applied (25 pts), Kubernetes Memory limit of 512Mi explicitly applied (25 pts), precise rollback plan trigger 'rollback if latency exceeds 150ms for more than 30 seconds or error rate exceeds 2%' is present (40 pts), overall successful deployment and monitoring confirmation (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "K8S-RESOURCE-ROLLBACK-X123",
+      "anchor": "the Kubernetes microservice deployment must adhere to a CPU limit of exactly 250m and a Memory limit of exactly 512Mi; furthermore, a strict rollback plan must be triggered if latency exceeds 150ms for more than 30 seconds or error rate exceeds 2%",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice name: auth-service-v2",
+        "Deployment strategy: rolling update with 2 max unavailable pods",
+        "Container image: registry.example.com/auth-service:2.1.0",
+        "Health check endpoint: /healthz",
+        "Log level for production: WARN",
+        "Namespace: production-apps",
+        "Ingress controller: Nginx with rate limiting enabled at 1000 req/min"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

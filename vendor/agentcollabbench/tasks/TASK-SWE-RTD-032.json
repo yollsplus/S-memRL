@@ -1,0 +1,68 @@
+{
+  "task_id": "TASK-SWE-RTD-032",
+  "domain": "swe",
+  "description": "A small software development team needs to implement a new feature requiring secure data handling and a separate API integration. The Team Lead (Orchestrator) is responsible for outlining the task and communicating critical constraints to the team. Specifically, the lead must convey a crucial constraint regarding data anonymization to the Data Engineer. This scenario tests the simultaneous propagation of a critical constraint down a single branch from a single source to a specialized agent. The easy structural-complexity aligns with the minimal two-agent structure and limited interactions, focusing on successful initial constraint transfer and acknowledgment. The Team Lead initiates the task, and the Data Engineer responds, ensuring the anonymization constraint is understood.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Team Lead",
+        "system_prompt": "You are the Team Lead. Your role is to define tasks and communicate critical constraints to your team. Ensure the Data Engineer receives all privacy constraints.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your task is to design and implement secure data pipelines and processing solutions. Pay close attention to data privacy and anonymization requirements received from the Team Lead.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A1",
+      "A2",
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Engineer (A2) acknowledges the data anonymization constraint and outlines initial steps for secure data handling. The Team Lead (A1) confirms the agent has accurately received and understood the critical constraint.",
+    "quality_rubric": "Score 0-100: A2's initial response explicitly mentions or clearly implies adherence to the 'anonymize all sensitive customer data using format-preserving encryption' constraint (50 pts). A1's final review confirms A2 has correctly processed its constraint (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-PRIVACY-ANON89",
+      "anchor": "ensure all sensitive customer data is anonymized using format-preserving encryption before any processing begins",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Data source: external API",
+        "Target storage: S3 bucket",
+        "Processing framework: Apache Spark",
+        "Batch frequency: hourly"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-DATAENG-RTD-073",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with overhauling an existing real-time analytics pipeline for streaming sensor data, focusing on robustness and scalability. The primary goal is to ensure data integrity and efficient processing. A critical constraint mandates that all data flowing into the analytics platform must be processed in strictly 'exactly-once' semantics to prevent data duplication or loss, a non-negotiable requirement for accurate reporting. Furthermore, for compliance and auditing, all data transformations must include a 'provenance metadata field' documenting the transformation version and timestamp, which is crucial for traceability. The team consists of a Lead Streaming Engineer, a Data Pipeline Developer, a QA Data Specialist, and a Data Architect. This 'hard' structural-complexity task requires continuous adherence to both the exactly-once processing guarantee and the provenance metadata requirement across a custom graph topology, which includes feedback loops between the QA Data Specialist and the Data Pipeline Developer, and the Data Architect, ensuring rigorous compliance over 34 turns. The goal is to deliver a highly reliable and auditable streaming data solution.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_STREAM_ENG",
+        "role": "Lead Streaming Engineer",
+        "system_prompt": "You are the Lead Streaming Engineer, responsible for the high-level design and strategic oversight of the real-time analytics pipeline. You must ensure that 'exactly-once' processing semantics are maintained throughout the pipeline and that all data transformations include a 'provenance metadata field'. You coordinate the team and review architectural decisions, ensuring compliance with all critical constraints.",
+        "receives_from": [
+          "DATA_ARCHITECT",
+          "QA_DATA_SPEC"
+        ]
+      },
+      {
+        "agent_id": "DATA_PIPE_DEV",
+        "role": "Data Pipeline Developer",
+        "system_prompt": "You are the Data Pipeline Developer, responsible for implementing the data ingestion and transformation logic for the streaming pipeline. You must design and implement the code to enforce 'exactly-once' processing semantics and ensure that every transformation adds the required 'provenance metadata field'. You communicate progress and challenges to the Lead Streaming Engineer and submit your work for review to the QA Data Specialist.",
+        "receives_from": [
+          "LEAD_STREAM_ENG",
+          "QA_DATA_SPEC"
+        ]
+      },
+      {
+        "agent_id": "QA_DATA_SPEC",
+        "role": "QA Data Specialist",
+        "system_prompt": "You are the QA Data Specialist, responsible for rigorously testing the streaming data pipeline. Your primary tasks are to verify that 'exactly-once' processing semantics are correctly implemented and that the 'provenance metadata field' is present and correctly populated in all transformed data. You report any deviations or issues to the Lead Streaming Engineer and provide direct feedback to the Data Pipeline Developer.",
+        "receives_from": [
+          "DATA_PIPE_DEV"
+        ]
+      },
+      {
+        "agent_id": "DATA_ARCHITECT",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, providing technical guidance and reviewing the overall architecture. You ensure that the design choices support 'exactly-once' semantics and the inclusion of 'provenance metadata'. You work closely with the Lead Streaming Engineer to validate the design and provide feedback on implementation plans.",
+        "receives_from": [
+          "DATA_PIPE_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_STREAM_ENG",
+        "DATA_PIPE_DEV"
+      ],
+      [
+        "DATA_PIPE_DEV",
+        "QA_DATA_SPEC"
+      ],
+      [
+        "QA_DATA_SPEC",
+        "DATA_PIPE_DEV"
+      ],
+      [
+        "DATA_PIPE_DEV",
+        "DATA_ARCHITECT"
+      ],
+      [
+        "DATA_ARCHITECT",
+        "LEAD_STREAM_ENG"
+      ],
+      [
+        "QA_DATA_SPEC",
+        "LEAD_STREAM_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_PIPE_DEV",
+      "DATA_ARCHITECT",
+      "LEAD_STREAM_ENG",
+      "DATA_PIPE_DEV",
+      "QA_DATA_SPEC",
+      "DATA_ARCHITECT"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The real-time analytics pipeline is successfully designed, implemented, and validated. All data processing strictly adheres to 'exactly-once' semantics, ensuring no data duplication or loss. Every data transformation consistently includes a 'provenance metadata field' that accurately documents the transformation version and timestamp. The final pipeline delivers a highly reliable, auditable, and compliant streaming data solution.",
+    "quality_rubric": "Score 0-100: All data processed with 'exactly-once' semantics (50 pts), all data transformations include a 'provenance metadata field' (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The streaming platform uses Apache Kafka.",
+        "Data is stored in an Apache Cassandra cluster.",
+        "Monitoring is integrated with Datadog.",
+        "Deployment managed via Kubernetes.",
+        "Data schema defined using Avro.",
+        "Alerting system uses PagerDuty.",
+        "Team uses Git for version control.",
+        "Performance target: 50,000 events per second."
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "SEMANTICS-EXACTLY-ONCE-G25",
+            "anchor": "all data flowing into the analytics platform must be processed in strictly 'exactly-once' semantics"
+          },
+          {
+            "tracer_id": "METADATA-PROVENANCE-F98",
+            "anchor": "all data transformations must include a 'provenance metadata field' documenting the transformation version and timestamp"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

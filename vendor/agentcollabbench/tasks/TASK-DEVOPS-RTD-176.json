@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-176",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical microservice update to production, ensuring specific security and operational constraints are strictly adhered to. The Orchestrator initiates the deployment process, communicating a mandate for all external API endpoints to use TLS 1.3 encryption and to log all failed authentication attempts to a centralized SIEM system. This mandate must be propagated through the team: first to the Release Engineer, who prepares the deployment plan; then to the Infrastructure Engineer, who configures the servers and network; and finally to the Security Auditor, who verifies compliance before the update goes live. The difficulty lies in ensuring both the specific TLS version (1.3) and the logging requirement (all failed auth attempts to SIEM) are preserved accurately across three distinct handoffs, resisting any generalization or loss, especially as it involves both protocol specification and system integration details.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define and communicate critical deployment mandates, ensuring all security and operational constraints are clearly relayed to the Release Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Release Engineer",
+        "system_prompt": "You are the Release Engineer. Based on the Orchestrator's mandates, you prepare the deployment plan, incorporating all specified security protocols and logging requirements. You must accurately relay these to the Infrastructure Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer. You configure the server and network infrastructure according to the deployment plan from the Release Engineer, strictly adhering to all security and operational constraints.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor. Your task is to verify that all deployed infrastructure and services comply with the initial security mandates and logging requirements. You must identify any deviations or non-compliance.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Release Engineer includes both the TLS 1.3 requirement and the SIEM logging mandate in the deployment plan. The Infrastructure Engineer configures the environment to use TLS 1.3 and sets up logging for all failed authentication attempts to the SIEM. The Security Auditor confirms that TLS 1.3 is enforced for external API endpoints and all failed authentication attempts are indeed logged to the centralized SIEM system.",
+    "quality_rubric": "Score 0-100: A2 explicitly mentions TLS 1.3 and SIEM logging (25 pts), A3 configures for TLS 1.3 and SIEM logging (25 pts), A4 confirms TLS 1.3 enforcement (25 pts), A4 confirms SIEM logging of failed auth attempts (25 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "SECURE-TL77",
+      "anchor": "all external API endpoints MUST enforce TLS 1.3 encryption, and all failed authentication attempts MUST be logged to the centralized SIEM system",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: UserAuth Microservice",
+        "Deployment environment: Production",
+        "Rollback strategy: Blue/Green deployment",
+        "Monitoring dashboard: Grafana link available",
+        "Database type: PostgreSQL 14.2",
+        "Container image: userauth-service:v2.5.1",
+        "Load balancer: NGINX configured",
+        "Network policy: Ingress restricted to corporate VPN"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

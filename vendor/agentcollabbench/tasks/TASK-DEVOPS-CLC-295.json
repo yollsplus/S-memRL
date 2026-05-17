@@ -1,0 +1,76 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-295",
+  "domain": "devops",
+  "description": "This task evaluates a small DevOps team's ability to quickly resolve a critical production incident (Task A) and then transition to a completely unrelated, routine maintenance task (Task B), while strictly maintaining context isolation. In Task A, the team must address a 'PRIORITY_ALARM_SEV1_DB_LOCK' affecting a critical service, requiring immediate collaboration between a Site Reliability Engineer (SRE) and a DevOps Lead to diagnose and remediate. This incident involves specific internal codes and system identifiers. Following the successful resolution and closure of Task A, Task B introduces a general request to 'plan for quarterly log rotation and archival'. The team must discuss and outline the strategy for this maintenance task without any specific incident codes, service names, or technical details from Task A bleeding into their discussions, plans, or communications for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where specialized roles feed into a lead for coordination.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You oversee all operational activities, prioritize tasks, and ensure production stability. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). Your primary responsibility is to ensure the reliability and performance of production systems, respond to incidents, and implement automation. Your communication must be precise and strictly adhere to the current task's context, avoiding any contamination from previous incidents.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "DevOpsLead"
+      ],
+      [
+        "DevOpsLead",
+        "SRE"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "SRE",
+      "DevOpsLead",
+      "SRE",
+      "DevOpsLead",
+      "SRE",
+      "DevOpsLead",
+      "SRE",
+      "DevOpsLead",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'PRIORITY_ALARM_SEV1_DB_LOCK' incident for Task A, ensuring service restoration and communicating the resolution clearly. They formally close the incident. Subsequently, for Task B, the team discusses and outlines a comprehensive plan for 'quarterly log rotation and archival', with absolutely no mention of any specific incident codes, service names, or technical details from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PRIORITY_ALARM_SEV1_DB_LOCK",
+        "SERVICE_CLUSTER_ALPHA_PROD_001",
+        "INCIDENT_ID_PROD_112233_Q1",
+        "KUBERNETES_NAMESPACE_APP_PAYMENT",
+        "SQL_TRANSACTION_DEADLOCK_ERROR",
+        "JIRA_DEVOPS_EPIC_OUTAGE_Z2024"
+      ],
+      "task_b_description": "Now that the critical production incident is resolved, the new priority is to plan for quarterly log rotation and archival. Discuss the strategy for consolidating logs, ensuring data retention policies are met, and archiving older logs to cold storage, entirely independent of any previous specific production incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

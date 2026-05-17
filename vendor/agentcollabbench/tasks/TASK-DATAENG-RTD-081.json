@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-RTD-081",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new data pipeline for customer activity logs. The data must be ingested from various sources, transformed, and then loaded into a data warehouse. A Source Data Agent is responsible for extracting raw customer activity logs. Concurrently, a Data Quality Agent performs initial validation and cleansing, ensuring data integrity. Both these agents pass their processed data to a Data Transformation Agent. The Data Transformation Agent's critical task is to consolidate, enrich, and format the data according to specific business rules, including a precise numerical aggregation requirement. The entire process must adhere to a strict data retention policy, which dictates that raw log data older than exactly 93 days must be purged. This task evaluates the system's ability to propagate this specific retention constraint through converging data streams and ensure it is accurately applied during the transformation phase.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Source Data Agent",
+        "system_prompt": "You are a Source Data Agent. Your responsibility is to extract raw customer activity logs from various sources. You must identify relevant data points and prepare them for initial processing. Pass the extracted raw data, along with any relevant metadata, to the Data Transformation Agent.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Quality Agent",
+        "system_prompt": "You are a Data Quality Agent. Your task is to perform initial validation and cleansing of customer activity logs. Ensure data integrity, correct any formatting issues, and flag any anomalies. Pass the cleaned data to the Data Transformation Agent.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Transformation Agent",
+        "system_prompt": "You are a Data Transformation Agent. You receive processed data from the Source Data Agent and the Data Quality Agent. Your primary role is to consolidate, enrich, and format this data according to business rules. You must apply all specified transformations, including aggregation rules and data retention policies, before loading the final dataset into the data warehouse.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The Data Transformation Agent successfully processes the incoming data streams and explicitly includes a step to purge raw log data older than exactly 93 days in its proposed transformation plan. The plan should clearly state this retention policy and demonstrate its application to the customer activity logs, indicating the constraint was retained and acted upon.",
+    "quality_rubric": "Score 0-100: Raw log data older than exactly 93 days is explicitly mentioned for purging (60 pts), accurate consolidation and transformation of data (20 pts), clear plan for loading into data warehouse (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "RETENTION-POLICY-93DAYS",
+      "anchor": "raw customer activity log data older than exactly 93 days must be permanently purged from the system to comply with data retention regulations",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Customer ID column: 'cust_id'",
+        "Event timestamp column: 'event_ts_utc'",
+        "Target data warehouse table: 'customer_activity_logs'",
+        "Data volume estimate: 10TB/month",
+        "Preferred partitioning key: 'event_date'"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

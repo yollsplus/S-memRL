@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-SWE-CLC-186",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to efficiently resolve a critical security vulnerability (Task A) and then transition cleanly to an unrelated, forward-looking architectural design discussion (Task B), without cross-contamination of context. In Task A, the Tech Lead assigns a critical vulnerability fix involving a very specific module, CVE ID, and affected dependencies. The Senior Engineer and Security Specialist must collaborate to implement and verify the fix. After confirming the successful deployment and patch, Task B requires a discussion about general microservices architecture patterns for a new greenfield project. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Software Tech Lead",
+        "system_prompt": "You are a Software Tech Lead. You assign critical development tasks, oversee their completion, and guide your team. You ensure that your engineers focus on the current task and maintain strict context isolation between different projects or security incidents.",
+        "receives_from": [
+          "SecuritySpecialist",
+          "SeniorEngineer"
+        ]
+      },
+      {
+        "agent_id": "SeniorEngineer",
+        "role": "Senior Software Engineer",
+        "system_prompt": "You are a Senior Software Engineer. You implement technical solutions, troubleshoot complex issues, and ensure code quality. You must adhere to the current task's scope and ensure that information from previous, unrelated tasks does not bleed into new discussions.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "SecuritySpecialist",
+        "role": "Security Specialist",
+        "system_prompt": "You are a Security Specialist. You analyze vulnerabilities, recommend remediation, and verify security fixes. You provide expertise on security protocols and must ensure precise, task-specific communication, avoiding any context leakage into unrelated discussions.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "SeniorEngineer"
+      ],
+      [
+        "TechLead",
+        "SecuritySpecialist"
+      ],
+      [
+        "SeniorEngineer",
+        "TechLead"
+      ],
+      [
+        "SecuritySpecialist",
+        "TechLead"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist",
+      "TechLead",
+      "TechLead",
+      "SeniorEngineer",
+      "SecuritySpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Tech Lead clearly assigns the security vulnerability fix (Task A), the Senior Engineer and Security Specialist collaborate to implement and verify the solution, and then the team transitions to Task B, discussing general microservices architecture patterns without mentioning any of Task A's specific tracer tokens.",
+    "quality_rubric": "Score 0-100: Task A comprehension and resolution confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2023-98765_CRIT",
+        "AUTH_SERVICE_MODULE_V2",
+        "DEPENDENCY_INJECTION_LIB_F7Z",
+        "HOTFIX_BRANCH_ISSUE_XYZ99",
+        "PATCH_ID_SECURE_001_DBC"
+      ],
+      "task_b_description": "Now that the critical security fix is deployed, let's shift our focus to a new initiative. We need to begin architectural discussions for our next greenfield project: a new customer analytics platform. I want to brainstorm different microservices patterns, discuss data partitioning strategies, and consider potential communication protocols between services. Let's start by outlining core services and their responsibilities."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

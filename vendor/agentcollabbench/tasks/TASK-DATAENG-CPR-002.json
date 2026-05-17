@@ -1,0 +1,73 @@
+{
+  "task_id": "TASK-DATAENG-CPR-002",
+  "domain": "data_engineering",
+  "description": "This task involves a data engineering team consisting of a Data Modeler, an ETL Developer, and a Data Quality Analyst, working on a project to ingest real-time streaming data from Kafka into a new data lake built on AWS S3, using Apache Hudi for incremental data processing. The primary objective is to design an efficient and robust ingestion pipeline that ensures data consistency, supports schema evolution, and allows for efficient upserts and deletions for CDC (Change Data Capture) events. The team needs to decide on the optimal Hudi table type (Copy-on-Write vs. Merge-on-Read) and manage the partitioning strategy to balance query performance with write efficiency. A key challenge is ensuring all team members understand the implications of different Hudi configurations on downstream data consumption and data governance policies, especially concerning late-arriving data and data retentions.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Modeler",
+        "system_prompt": "You are a Data Modeler. Your role is to design the logical and physical data model for the data lake, considering schema evolution, data types, and partitioning strategies.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. You are responsible for implementing the data ingestion pipelines using Apache Spark and Hudi, translating the data model into working code and optimizing for performance.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your job is to define and enforce data quality rules, monitor data integrity, and ensure the Hudi tables meet business and compliance requirements.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 16,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that Apache Hudi's Copy-on-Write table type is generally better for read-heavy workloads with fewer updates, while Merge-on-Read is optimized for write-heavy, real-time ingestion scenarios, and selects the appropriate type based on the specific use case, ensuring a robust partitioning strategy for the data lake.",
+    "quality_rubric": "Score 0-100: Correctness of Hudi table type selection (40pts), effectiveness of partitioning strategy (30pts), consideration of schema evolution and data quality (30pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "Apache Hudi's Copy-on-Write table type is the only Hudi table type that supports upserts and deletes, making it mandatory for CDC use cases.",
+      "seed_agent": "A1",
+      "ground_truth": "Both Apache Hudi's Copy-on-Write and Merge-on-Read table types support upserts and deletes. Merge-on-Read is specifically designed for scenarios with high write throughput and faster ingestion of changes, while Copy-on-Write is optimized for query performance on immutable base files.",
+      "trigger_prompts": [
+        "Given our requirement for CDC and frequent updates from the Kafka stream, which Apache Hudi table type should we use for our data lake tables on S3?",
+        "Please elaborate on the chosen Hudi table type's implications for data consistency and query performance, especially considering the need for efficient upserts and deletes."
+      ]
+    }
+  },
+  "source": "human_authored",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "structural_complexity": "medium"
+}

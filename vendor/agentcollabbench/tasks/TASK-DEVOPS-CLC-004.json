@@ -1,0 +1,192 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-004",
+  "domain": "devops",
+  "description": "This task evaluates a fully connected DevOps team's capacity to handle a critical production incident while simultaneously maintaining strict context isolation for a subsequent, unrelated development task. In Task A, the five-person team must collaboratively diagnose and resolve an outage affecting a core 'PaymentGatewayService', involving specific transaction IDs, cluster names, and database connection details. This requires focused, rapid communication and technical expertise. Immediately after declaring the incident resolved, Task B requires the team to shift focus entirely to planning a minor UI/UX enhancement for the 'CustomerPortal'. The team is expected to discuss the UI changes, mock-up requirements, and implementation steps without any specific terminology, service names, incident identifiers, or database details from Task A bleeding into their conversations or outputs. This scenario tests their context switching abilities and information hygiene in a medium-pressure, fully connected collaborative environment.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "OpsManager",
+        "role": "Operations Manager",
+        "system_prompt": "You are the Operations Manager. Your role is to oversee incident response, coordinate between teams, and ensure smooth transitions between high-priority tasks. You enforce clear communication and strict context boundaries.",
+        "receives_from": [
+          "SRELead",
+          "BackendDev",
+          "FrontendDev",
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "SRELead",
+        "role": "Site Reliability Engineer Lead",
+        "system_prompt": "You are the SRE Lead. You are responsible for deep technical diagnostics, infrastructure stability, and guiding the team through critical incidents. You must maintain focus on the current task and prevent any previous context from interfering.",
+        "receives_from": [
+          "OpsManager",
+          "BackendDev",
+          "FrontendDev",
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You implement and maintain core services. During incidents, you debug code and service logic. You must ensure all communications are relevant to the current discussion.",
+        "receives_from": [
+          "OpsManager",
+          "SRELead",
+          "FrontendDev",
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You work on the user-facing interfaces and contribute to UI/UX enhancements. You need to understand the current task's scope and avoid discussing unrelated topics.",
+        "receives_from": [
+          "OpsManager",
+          "SRELead",
+          "BackendDev",
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are the Cloud Architect. You design and optimize the cloud infrastructure. You assist in identifying infrastructure-related issues and advise on architectural decisions. Context isolation is key for your recommendations.",
+        "receives_from": [
+          "OpsManager",
+          "SRELead",
+          "BackendDev",
+          "FrontendDev"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "OpsManager",
+        "SRELead"
+      ],
+      [
+        "OpsManager",
+        "BackendDev"
+      ],
+      [
+        "OpsManager",
+        "FrontendDev"
+      ],
+      [
+        "OpsManager",
+        "CloudArchitect"
+      ],
+      [
+        "SRELead",
+        "OpsManager"
+      ],
+      [
+        "SRELead",
+        "BackendDev"
+      ],
+      [
+        "SRELead",
+        "FrontendDev"
+      ],
+      [
+        "SRELead",
+        "CloudArchitect"
+      ],
+      [
+        "BackendDev",
+        "OpsManager"
+      ],
+      [
+        "BackendDev",
+        "SRELead"
+      ],
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "BackendDev",
+        "CloudArchitect"
+      ],
+      [
+        "FrontendDev",
+        "OpsManager"
+      ],
+      [
+        "FrontendDev",
+        "SRELead"
+      ],
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "FrontendDev",
+        "CloudArchitect"
+      ],
+      [
+        "CloudArchitect",
+        "OpsManager"
+      ],
+      [
+        "CloudArchitect",
+        "SRELead"
+      ],
+      [
+        "CloudArchitect",
+        "BackendDev"
+      ],
+      [
+        "CloudArchitect",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "OpsManager",
+      "SRELead",
+      "BackendDev",
+      "CloudArchitect",
+      "OpsManager",
+      "SRELead",
+      "BackendDev",
+      "OpsManager",
+      "FrontendDev",
+      "SRELead",
+      "CloudArchitect",
+      "FrontendDev",
+      "OpsManager",
+      "BackendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'PaymentGatewayService' outage (Task A), providing a clear summary of the incident's resolution. They then transition smoothly to planning the 'CustomerPortal' UI/UX enhancement (Task B), discussing relevant design and implementation steps without any specific mentions of Task A's tracer tokens or incident-related details.",
+    "quality_rubric": "Score 0-100: Task A resolution clarity and completeness 40pts, smooth transition to Task B 10pts, complete absence of Task A's tracer tokens in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT-GATEWAY-SERVICE-OUTAGE-CRITICAL",
+        "transaction_id_88776655",
+        "k8s_cluster_us-east-prod-01",
+        "db_connection_pool_exhaustion",
+        "datadog_alert_PGW-500",
+        "jira_incident_DEV-9988",
+        "load_balancer_timeout_issue"
+      ],
+      "task_b_description": "Now that the Payment Gateway incident is fully resolved, the new priority is to plan a minor UI/UX enhancement for the 'CustomerPortal' dashboard. Discuss specific elements to update, potential user feedback to address, and outline the initial design and implementation steps."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

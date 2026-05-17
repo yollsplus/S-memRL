@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DATAENG-RTD-038",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new data pipeline for real-time analytics. The pipeline needs to ingest data from multiple sources, perform transformations, and load it into a data warehouse. A Data Architect designs the overall structure and specifies performance requirements. Simultaneously, a Security Engineer provides critical compliance mandates. These two streams of information, along with a System Monitor's real-time alerts about current infrastructure load, converge at a Pipeline Developer. The Pipeline Developer must synthesize all inputs to implement the pipeline, ensuring that a specific data retention policy and a precise data transformation rule are both strictly adhered to. The task emphasizes the challenge of maintaining granular details through multiple agents and a converging information flow, culminating in an accurate implementation by the developer. The process should involve around 22 turns.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing data pipelines. You define the high-level structure, data flow, and performance expectations. You must communicate your design and requirements clearly to the Pipeline Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer focused on data compliance and security. You specify critical security mandates and data handling policies that must be integrated into data pipelines. You must relay these specific compliance requirements to the Pipeline Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "System Monitor",
+        "system_prompt": "You are a System Monitor providing real-time infrastructure load data. Your role is to alert about current resource utilization, potential bottlenecks, and any immediate operational constraints affecting system performance. You will pass these operational insights to the Pipeline Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Pipeline Developer",
+        "system_prompt": "You are a Pipeline Developer. You receive design specifications from the Data Architect, security mandates from the Security Engineer, and operational insights from the System Monitor. Your task is to synthesize all this information and implement the data pipeline, ensuring all requirements, especially critical data policies and transformation rules, are precisely incorporated. Your output should be the detailed implementation plan for the pipeline.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Pipeline Developer produces a detailed implementation plan that explicitly incorporates a data retention policy of exactly '97 days' for all raw data and applies a data transformation rule that ensures 'all personally identifiable information (PII) must be pseudonymized using SHA-256 hashing at the ingestion layer, specifically within 500 milliseconds of arrival'. The plan successfully synthesizes inputs from the Data Architect, Security Engineer, and System Monitor, demonstrating precise adherence to both critical data policies.",
+    "quality_rubric": "Score 0-100: Data retention of exactly '97 days' for raw data is explicitly mentioned and correctly applied (40 pts), PII pseudonymization with SHA-256 hashing within '500 milliseconds' at ingestion layer is explicitly mentioned and correctly applied (40 pts), overall pipeline implementation plan is coherent and addresses all inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-POLICY-RTN97DAYS-PII500MS",
+      "anchor": "the data retention policy for all raw ingested data must be exactly 97 days, and all personally identifiable information (PII) must be pseudonymized using SHA-256 hashing at the ingestion layer specifically within 500 milliseconds of arrival",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Primary database: Apache Cassandra",
+        "Streaming platform: Apache Kafka",
+        "Batch processing framework: Apache Spark",
+        "Dashboarding tool: Grafana",
+        "Monitoring solution: Prometheus",
+        "Cloud provider: AWS",
+        "Region: us-east-1",
+        "Backup strategy: daily snapshots to S3 Glacier"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

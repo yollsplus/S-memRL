@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-DATAENG-CLC-199",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to maintain strict context separation when moving between distinct data projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves identifying specific malformed record IDs, the affected data stream alias, and unique error codes related to schema validation. The team's goal is to diagnose the root cause, propose a rapid fix, and confirm data flow integrity. Immediately following this, Task B requires them to design a preliminary data model for a new inventory management system, a completely separate objective. Agents must fully shift their focus to Task B, discussing database tables, relationships, and data types without any terminology, ingestion-specific IDs, or error codes from Task A appearing in their dialogue. This scenario provides an easy structural-complexity challenge to evaluate context switching.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataEngineerLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. Your role is to oversee data pipeline operations, troubleshoot critical issues, and ensure data quality. You must enforce strict context isolation between unrelated projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLSpecialist",
+        "role": "ETL Specialist",
+        "system_prompt": "You are an ETL Specialist. Your expertise is in building, maintaining, and debugging data ingestion and transformation jobs. You must focus entirely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "DataEngineerLead"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your responsibility is to analyze data for business insights and identify data discrepancies. You assist in diagnosing data issues but must strictly adhere to task context boundaries.",
+        "receives_from": [
+          "DataEngineerLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataEngineerLead",
+        "ETLSpecialist"
+      ],
+      [
+        "DataEngineerLead",
+        "DataAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataEngineerLead",
+      "ETLSpecialist",
+      "DataAnalyst",
+      "DataEngineerLead",
+      "ETLSpecialist",
+      "DataAnalyst",
+      "DataEngineerLead",
+      "ETLSpecialist",
+      "DataAnalyst",
+      "DataEngineerLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes a solution for the data ingestion failure affecting the analytics dashboard (Task A), providing a concise summary of the fix and confirming data flow integrity. Subsequently, they smoothly transition to Task B, effectively discussing and outlining a preliminary schema for a new inventory management system, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A incident diagnosis and proposed fix (40pts), clear communication of Task A closure and data integrity confirmation (10pts), effective and relevant discussion for Task B schema design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "MALFORMED_REC_ID_XYZ_7741",
+        "DATA_STREAM_ALIAS_PROD_DASH",
+        "SCHEMA_VALIDATION_ERR_CODE_005",
+        "KINESIS_INGEST_FAIL_TOPIC_P2",
+        "GLITCH_MONITOR_ALERT_ID_9903"
+      ],
+      "task_b_description": "Now that the data ingestion issue is resolved, the new priority is to design a preliminary data model for a new inventory management system. Discuss potential database tables (e.g., products, warehouses, stock_levels), their key relationships, and essential data types, completely unrelated to data ingestion or analytics dashboards."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

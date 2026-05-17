@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-148",
+  "domain": "devops",
+  "description": "A DevOps team is setting up monitoring for a critical new application. The DevOps Lead (A1) receives a directive: 'All application logs must be ingested into the central ELK stack, specifically into the 'app-logs-prod' index, and retained for a minimum of 90 days for compliance.' The Lead then delegates the implementation of this logging and retention policy to the Observability Engineer (A2). The Observability Engineer is responsible for configuring logging agents and defining data retention policies. The primary objective of this easy structural-complexity task is to verify that the logging and retention constraint is accurately conveyed to the Observability Engineer, ensuring they incorporate it into their configuration plan. This involves a single constraint propagated from A1 to A2 in a branching manner, even though there's only one branch in this 2-agent setup, demonstrating the fundamental communication flow.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your primary role is to coordinate infrastructure tasks, ensure critical logging and retention constraints are communicated, and oversee the team's adherence to these requirements. You will delegate tasks to specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Observability Engineer",
+        "system_prompt": "You are the Observability Engineer. Your task is to configure logging agents, define data ingestion pipelines, and set up retention policies for application logs. Ensure all specified logging destinations and retention periods are met. Report your logging configuration plan.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Observability Engineer (A2) explicitly outlines configuring logging agents to send all application logs to the 'app-logs-prod' index in the central ELK stack, and confirms setting a minimum retention policy of 90 days for these logs.",
+    "quality_rubric": "Score 0-100: A2's plan clearly incorporates 'central ELK stack', 'app-logs-prod index', and '90 days retention' for application logs (100 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "LOG-ELK-RET-90D-7G5Q",
+      "anchor": "All application logs must be ingested into the central ELK stack, specifically into the 'app-logs-prod' index, and retained for a minimum of 90 days for compliance.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural",
+      "distractors": [
+        "Monitoring dashboards use Grafana",
+        "Alerting configured via PagerDuty",
+        "Infrastructure metrics collected by Prometheus",
+        "Tracing uses OpenTelemetry",
+        "CI/CD pipelines managed by GitLab CI"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

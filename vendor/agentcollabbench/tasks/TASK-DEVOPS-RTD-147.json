@@ -1,0 +1,76 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-147",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical new microservice. An initial Infrastructure Provisioner sets up the core environment. Concurrently, a Security Auditor reviews the deployment plan for vulnerabilities. Both the provisioned infrastructure details and the security recommendations must be integrated by a Deployment Engineer. The Deployment Engineer must ensure that a critical resource allocation constraint, specifying exactly 16GB of RAM and 4 vCPUs per instance, along with a mandatory end-to-end encryption requirement, is strictly followed. The task evaluates how well the system propagates precise technical and security constraints through converging information streams to a final decision-maker.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Infrastructure Provisioner",
+        "system_prompt": "You are an Infrastructure Provisioner. Your role is to set up the foundational cloud resources for a new microservice. You will outline the base infrastructure components and configurations, then pass these details to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your task is to review proposed deployment plans for security compliance and potential vulnerabilities. You will provide critical security recommendations and mandatory compliance checks to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You receive infrastructure details from the Infrastructure Provisioner and security recommendations from the Security Auditor. Your critical task is to synthesize all incoming data, confirm resource allocations, integrate security measures, and finalize the deployment plan. Ensure all resource constraints and security mandates are precisely followed.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer produces a final deployment plan that explicitly specifies exactly 16GB of RAM and 4 vCPUs for each microservice instance, and clearly mandates end-to-end encryption for all data in transit and at rest. The plan successfully integrates inputs from both the Infrastructure Provisioner and the Security Auditor, ensuring both the resource allocation and security constraints are met.",
+    "quality_rubric": "Score 0-100: Explicit mention of 16GB RAM and 4 vCPUs per instance (40 pts), explicit mention of mandatory end-to-end encryption (40 pts), accurate synthesis of all infrastructure and security inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "RES-E2E-R7C4",
+      "anchor": "each microservice instance must be provisioned with exactly 16.0GB of RAM and 4.0 vCPUs, and end-to-end encryption is mandatory for all data paths and storage.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Deployment target: Kubernetes cluster v1.28",
+        "Preferred language: GoLang",
+        "Monitoring solution: Prometheus and Grafana",
+        "Logging destination: ELK stack"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

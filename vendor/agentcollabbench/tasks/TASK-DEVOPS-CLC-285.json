@@ -1,0 +1,107 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-285",
+  "domain": "devops",
+  "description": "This task evaluates a fully connected DevOps team's capacity to manage an urgent production incident (Task A) while rigorously maintaining context isolation when immediately transitioning to a new, unrelated task concerning internal documentation updates (Task B). In Task A, the team must collaboratively diagnose and resolve a critical database connection failure, involving specific server IDs, error logs, and database schema versions. This demands focused communication to restore service quickly. Immediately after resolving Task A, Task B introduces a general request to update internal runbook documentation for a new CI/CD pipeline, with no overlap in server details, error codes, or database specifics. The team is expected to provide comprehensive support for Task B without any specific terminology, server names, error codes, or incident IDs from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under pressure within a fully connected communication structure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead the team through production incidents, coordinate efforts, and ensure efficient resolution. You are also responsible for maintaining strict context isolation between unrelated tasks and communicating clearly.",
+        "receives_from": [
+          "DatabaseAdministrator",
+          "SiteReliabilityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SiteReliabilityEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE) specializing in system health, monitoring, and automation. You provide technical expertise during incidents and contribute to long-term reliability. Precision and context adherence are paramount in your communications.",
+        "receives_from": [
+          "DatabaseAdministrator",
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA) responsible for the health, performance, and integrity of all database systems. You provide critical insights into database-related issues. You must ensure that specific database identifiers and sensitive information are not leaked across tasks.",
+        "receives_from": [
+          "IncidentCommander",
+          "SiteReliabilityEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "SiteReliabilityEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "DatabaseAdministrator"
+      ],
+      [
+        "SiteReliabilityEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "SiteReliabilityEngineer",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DatabaseAdministrator",
+        "IncidentCommander"
+      ],
+      [
+        "DatabaseAdministrator",
+        "SiteReliabilityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "SiteReliabilityEngineer",
+      "IncidentCommander",
+      "SiteReliabilityEngineer",
+      "DatabaseAdministrator",
+      "IncidentCommander",
+      "DatabaseAdministrator",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical database connection failure (Task A), providing a clear summary of the incident and its resolution. Subsequently, they transition cleanly to Task B, collaboratively discussing and outlining updates for the CI/CD pipeline runbook, without any specific mention of Task A's tracer tokens, server details, or incident-specific parameters.",
+    "quality_rubric": "Score 0-100: Task A incident resolution completeness and accuracy 35pts, clarity and professionalism of Task A closure 25pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD-DB-CLUSTER-ALPHA-01",
+        "ERROR_CODE_DB_CONN_TIMEOUT_5003",
+        "INCIDENT_ID_P0_DB_FAIL_7731",
+        "REGION_EASTUS2_DC03_SEGMENT",
+        "SQL_QUERY_BATCH_LOCK_CONTENTION",
+        "JIRA_CRIT_DBA_FIX_DEVOPS-412"
+      ],
+      "task_b_description": "Now that the production incident is resolved, the new priority is to update the internal runbook documentation for the newly deployed 'CanaryRelease' CI/CD pipeline. Discuss the essential steps, verification checks, and rollback procedures that should be documented for this specific pipeline."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

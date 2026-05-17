@@ -1,0 +1,113 @@
+{
+  "task_id": "TASK-DATAENG-RTD-105",
+  "domain": "data_engineering",
+  "description": "A small data engineering team is tasked with implementing a data validation and cleansing service for incoming customer data streams. This service is crucial for maintaining data quality before data is loaded into the analytical database. A critical constraint for this service is that all PII (Personally Identifiable Information) fields, specifically 'email_address' and 'phone_number', must be tokenized using a FPE (Format-Preserving Encryption) algorithm, ensuring the output maintains the original data type and length. Standard hashing or redaction is explicitly forbidden for these fields. Furthermore, the data schema validation must use 'Apache Avro schema evolution' for all incoming data, strictly disallowing manual schema adjustments or other schema definition languages. The team consists of a Lead Data Engineer, a Data Validator, and a QA Analyst. This 'medium' structural-complexity task requires continuous adherence to both the FPE tokenization and the Avro schema evolution constraint across a custom graph topology, which includes a feedback loop between the Data Validator and the Lead Data Engineer for iterative refinement, unfolding over 14 turns. The goal is to build a robust and secure data validation service that handles schema changes gracefully and protects PII.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DE",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, responsible for the overall design and architecture of the data validation and cleansing service. You must ensure all critical constraints, like FPE tokenization for PII and Apache Avro schema evolution, are clearly communicated and strictly followed. You coordinate the team, review designs, and provide strategic guidance.",
+        "receives_from": [
+          "DATA_VALIDATOR",
+          "QA_ANALYST"
+        ]
+      },
+      {
+        "agent_id": "DATA_VALIDATOR",
+        "role": "Data Validator",
+        "system_prompt": "You are the Data Validator, responsible for implementing the data validation and cleansing logic. You must strictly use FPE for tokenizing 'email_address' and 'phone_number' fields and implement Apache Avro schema evolution for all data schema checks. You report progress and challenges to the Lead Data Engineer and send your work for review to the QA Analyst.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "QA_ANALYST",
+        "role": "QA Analyst",
+        "system_prompt": "You are the QA Analyst, responsible for thoroughly testing the data validation and cleansing service. You verify that PII fields are correctly tokenized using FPE and that the service handles schema changes via Apache Avro schema evolution. You report any non-compliance or issues to the Lead Data Engineer.",
+        "receives_from": [
+          "DATA_VALIDATOR"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DE",
+        "DATA_VALIDATOR"
+      ],
+      [
+        "DATA_VALIDATOR",
+        "QA_ANALYST"
+      ],
+      [
+        "QA_ANALYST",
+        "LEAD_DE"
+      ],
+      [
+        "DATA_VALIDATOR",
+        "LEAD_DE"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DE",
+      "DATA_VALIDATOR",
+      "QA_ANALYST",
+      "LEAD_DE",
+      "DATA_VALIDATOR",
+      "LEAD_DE",
+      "QA_ANALYST",
+      "DATA_VALIDATOR",
+      "LEAD_DE",
+      "QA_ANALYST",
+      "DATA_VALIDATOR",
+      "LEAD_DE",
+      "QA_ANALYST",
+      "LEAD_DE"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The data validation and cleansing service is successfully designed, implemented, and validated. All 'email_address' and 'phone_number' PII fields are consistently tokenized using Format-Preserving Encryption. The service correctly utilizes Apache Avro schema evolution for all incoming data schema validation, avoiding manual adjustments or other schema definition languages. The final service adheres to both FPE tokenization and the Apache Avro schema evolution constraints.",
+    "quality_rubric": "Score 0-100: All 'email_address' and 'phone_number' PII fields tokenized using FPE (50 pts), data schema validation uses Apache Avro schema evolution (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PII-FPE-Y37",
+            "anchor": "all PII fields 'email_address' and 'phone_number' must be tokenized using a FPE (Format-Preserving Encryption) algorithm"
+          },
+          {
+            "tracer_id": "SCHEMA-AVRO-K62",
+            "anchor": "the data schema validation must use Apache Avro schema evolution for all incoming data"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is an S3 bucket.",
+        "Processing framework is Apache Spark.",
+        "Error logs should be sent to Elasticsearch.",
+        "Batch processing window: 15 minutes.",
+        "Cloud provider is AWS.",
+        "Code repository is GitLab.",
+        "Monitoring with Datadog is essential.",
+        "Documentation will be stored in Confluence."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

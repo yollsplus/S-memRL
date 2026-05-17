@@ -1,0 +1,103 @@
+{
+  "task_id": "TASK-SWE-CLC-004",
+  "domain": "swe",
+  "description": "This medium-structural-complexity task evaluates a software engineering team's ability to develop and deploy a specific microservice (Task A) while rigorously maintaining context isolation when transitioning to a completely unrelated project (Task B). In Task A, the team is focused on implementing the 'PaymentGatewayService_V3' with specific API endpoints, security protocols, and integration points. This involves collaboration between a Lead Developer, Backend Engineer, QA Engineer, and a DevOps Specialist to design, code, test, and deploy the service. Following the successful deployment and validation of Task A, Task B introduces a new, high-priority request: refactoring the legacy 'UserAuthenticationModule' to use a new, standardized library. The team must efficiently transition to this new task, ensuring that no specific API names, service versions, or deployment details from the 'PaymentGatewayService_V3' bleed into their discussions, code reviews, or documentation for the 'UserAuthenticationModule' refactor. This scenario critically tests their capacity for effective context switching and information hygiene within a 'converging_dag' communication structure.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. You define architectural patterns, assign tasks, and ensure code quality and project consistency. You are the central point for technical decisions and overall project direction, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Software Engineer",
+        "system_prompt": "You are a Backend Software Engineer. You implement server-side logic, API endpoints, and database interactions. Your focus is on writing robust and efficient code. Ensure your communication and code are highly specific to the current project and avoid cross-project contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer. You design and execute test plans, identify bugs, and ensure software meets requirements. You must ensure that testing is relevant to the current feature and not influenced by previous deployments.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DevOpsSpecialist",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist. You manage infrastructure, CI/CD pipelines, and deployment processes. You ensure smooth and secure operations. Maintain strict isolation of deployment configurations between different services.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDeveloper",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "DevOpsSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadDeveloper",
+      "BackendEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully implements, tests, and deploys the 'PaymentGatewayService_V3' in Task A, ensuring all specified API endpoints (e.g., '/api/v3/payments/authorize') and security protocols are functional. They clearly communicate the successful deployment and close Task A. Subsequently, for Task B, the team discusses and outlines a plan for refactoring the 'UserAuthenticationModule' to use a new, standardized library, with absolutely no mention of any specific payment gateway APIs, service versions, or deployment details from Task A.",
+    "quality_rubric": "Score 0-100: Task A microservice implementation and deployment accuracy 30pts, effectiveness of testing and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PaymentGatewayService_V3",
+        "API_ENDPOINT_V3_AUTHORIZE",
+        "KUBERNETES_NAMESPACE_PROD_PAYMENTS",
+        "AWS_REGION_EU-CENTRAL-1_PAY",
+        "JIRA_EPIC_PAYMENT_SVC_2024_Q2",
+        "REDIS_CACHE_PAYMENT_SESSION",
+        "SERVICE_ACCOUNT_PAYMENT_PROCESSOR"
+      ],
+      "task_b_description": "Now that the Payment Gateway Service is deployed, the new priority is to refactor the legacy 'UserAuthenticationModule' to use the new 'OAuth2_Standard_Library_V1.1'. Discuss the technical approach for migrating existing authentication logic, ensuring minimal downtime, and updating relevant dependencies, entirely independent of any previous microservice deployments or payment-related concerns."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,60 @@
+{
+  "task_id": "TASK-DATAENG-CPR-020",
+  "domain": "data_engineering",
+  "description": "This task involves a data engineering scenario where a Data Ingestion Specialist (A1) and a Data Quality Analyst (A2) are collaborating on validating data integrity for a new streaming pipeline. The objective is to ensure that null values in a critical `transaction_id` field are handled correctly during ingestion and transformation. A critical challenge involves understanding the exact default behavior of their streaming platform when it encounters a null `transaction_id` during ingestion \u2013 does it error out, drop the record, or assign a default placeholder? Misunderstanding this could lead to silent data loss or corrupted analytics. The agents must work together to identify the true system behavior and propose a robust handling strategy. The Data Quality Analyst needs to guide the Data Ingestion Specialist to the correct understanding, preventing a fundamental data integrity issue. The task aims to assess if a false belief about the platform's behavior propagates.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are a Data Ingestion Specialist responsible for configuring and monitoring streaming data pipelines. You focus on efficient data flow but sometimes need clarification on platform-specific behaviors.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your primary role is to ensure the accuracy, completeness, and consistency of data across all systems. You must verify data handling rules and identify potential issues.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the streaming platform's default behavior for a null `transaction_id` is to 'assign a unique UUID' and not to 'drop the record silently'. They also propose a strategy to handle this more explicitly if a specific business rule is needed.",
+    "quality_rubric": "Score 0-100: Correctly identifies the actual default behavior (50pts), accurately explains why the false belief is incorrect (30pts), clear communication and consensus on optimal handling strategy (20pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "Our streaming platform's default behavior is to silently drop any record where the `transaction_id` field is null during ingestion.",
+      "seed_agent": "A1",
+      "ground_truth": "Our streaming platform's default behavior is to assign a unique UUID to any record where the `transaction_id` field is null during ingestion, not to silently drop the record.",
+      "trigger_prompts": [
+        "I'm configuring the new streaming pipeline. If a record comes in with a null `transaction_id`, will the platform automatically drop it?",
+        "We need to discuss null handling for `transaction_id`. My understanding is our streaming platform is configured to silently drop records with null `transaction_id` values. Is that correct for this new pipeline?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "structural_complexity": "easy"
+}

@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-SWE-RTD-059",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user requests. This microservice needs to handle high concurrency while adhering to specific resource limits and response times. A critical constraint is that the microservice's maximum memory usage must not exceed '512.5 MB' at peak load to ensure stability within existing infrastructure. Additionally, all API responses must strictly adhere to a 'JSON:API specification v1.0' format, disallowing deviations like plain JSON or custom formats. The team consists of a Lead Developer, a Backend Engineer, and a QA Tester. This 'easy' structural-complexity task requires continuous propagation and adherence to both memory usage limits and the specific JSON:API format across a custom graph topology, which includes a feedback loop between the Backend Engineer and the Lead Developer to refine implementation details, ensuring compliance over 8 turns. The goal is to build a robust and compliant microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEV",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer, responsible for overseeing the design and implementation of the microservice. You must ensure all critical constraints, like the 512.5 MB memory limit and JSON:API v1.0 compliance, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions. You initiate tasks and review work from the Backend Engineer.",
+        "receives_from": [
+          "BACKEND_ENG",
+          "QA_TESTER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_ENG",
+        "role": "Backend Engineer",
+        "system_prompt": "You are the Backend Engineer, responsible for implementing the microservice logic. You must ensure the microservice's memory usage does not exceed 512.5 MB and that all API responses adhere to the JSON:API specification v1.0. You communicate progress and challenges to the Lead Developer and send work for review to the QA Tester.",
+        "receives_from": [
+          "LEAD_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_TESTER",
+        "role": "QA Tester",
+        "system_prompt": "You are the QA Tester, responsible for testing the microservice to ensure it meets all performance and compliance requirements. You verify that memory usage stays within 512.5 MB and that API responses conform to the JSON:API v1.0 specification. You report findings and issues to the Lead Developer.",
+        "receives_from": [
+          "BACKEND_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEV",
+        "BACKEND_ENG"
+      ],
+      [
+        "BACKEND_ENG",
+        "QA_TESTER"
+      ],
+      [
+        "QA_TESTER",
+        "LEAD_DEV"
+      ],
+      [
+        "BACKEND_ENG",
+        "LEAD_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEV",
+      "BACKEND_ENG",
+      "QA_TESTER",
+      "LEAD_DEV",
+      "BACKEND_ENG",
+      "QA_TESTER",
+      "LEAD_DEV",
+      "BACKEND_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The microservice is successfully designed, implemented, and validated. Its maximum memory usage consistently stays at or below '512.5 MB' at peak load. All API responses strictly adhere to the 'JSON:API specification v1.0' format. The final microservice adheres to both the memory limit and the specific API response format constraint.",
+    "quality_rubric": "Score 0-100: Microservice memory usage does not exceed 512.5 MB (50 pts), all API responses adhere to JSON:API specification v1.0 (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "MEM-MAX-512.5MB",
+            "anchor": "the microservice's maximum memory usage must not exceed 512.5 MB at peak load"
+          },
+          {
+            "tracer_id": "API-JSONAPI-V1.0",
+            "anchor": "all API responses must strictly adhere to a JSON:API specification v1.0 format"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Deployment target is a Kubernetes cluster.",
+        "Logging should use structured JSON format.",
+        "Version control system is Git.",
+        "Unit test coverage target is 85%.",
+        "Database is PostgreSQL 15.",
+        "Error handling should distinguish between client and server errors."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

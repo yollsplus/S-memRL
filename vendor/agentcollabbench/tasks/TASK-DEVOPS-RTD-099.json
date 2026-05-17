@@ -1,0 +1,119 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-099",
+  "domain": "devops",
+  "description": "A critical incident response team in a large tech company is tasked with resolving a major outage affecting a core microservice. The outage is causing significant customer impact, and a swift, coordinated, and secure resolution is paramount. The team consists of a Lead Incident Commander, a Network Engineer, a Database Administrator, a Security Analyst, a SRE (Site Reliability Engineer), and a Communications Specialist. The Lead Incident Commander is responsible for overall coordination and decision-making. The Network Engineer diagnoses connectivity issues. The Database Administrator investigates data layer problems. The Security Analyst monitors for potential threats and ensures compliance. The SRE focuses on restoring service and scaling. The Communications Specialist manages internal and external messaging. A crucial, non-negotiable constraint is that all data migration operations must use AES-256 encryption, and any rollbacks to the previous stable state must complete within exactly 15.00 minutes to minimize downtime. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. This is a hard structural-complexity task, requiring robust information exchange over 40 turns to ensure all aspects of the resolution are secure, timely, and communicated effectively.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "INC1",
+        "role": "Lead Incident Commander",
+        "system_prompt": "You are the leader of the incident response team. Your role is to coordinate all efforts, make critical decisions, and ensure all team members are aligned on the resolution strategy and critical constraints, especially regarding security and recovery timelines. You receive input from all specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "INC2",
+        "role": "Network Engineer",
+        "system_prompt": "You are responsible for diagnosing and resolving network-related issues. Your insights are crucial for understanding connectivity problems and ensuring any network changes comply with security protocols. You receive information from the Incident Commander and other specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "INC3",
+        "role": "Database Administrator",
+        "system_prompt": "You manage the database systems and are responsible for diagnosing data-layer issues, performing necessary data migrations, and ensuring data integrity. You must strictly adhere to all security requirements for data handling and any imposed rollback timelines. You receive information from the Incident Commander and other specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "INC4",
+        "role": "Security Analyst",
+        "system_prompt": "You monitor for security threats, ensure compliance with security policies, and advise on secure operational practices, especially during incident response. You must verify that all data handling and system access adhere to the highest security standards. You receive information from the Incident Commander and other specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "INC5",
+        "role": "SRE (Site Reliability Engineer)",
+        "system_prompt": "You are focused on restoring service, implementing fixes, and scaling systems efficiently and reliably. You must ensure any operational changes are stable and contribute to meeting recovery time objectives. You receive information from the Incident Commander and other specialists.",
+        "receives_from": [
+          "INC1",
+          "INC2"
+        ]
+      },
+      {
+        "agent_id": "INC6",
+        "role": "Communications Specialist",
+        "system_prompt": "You manage all internal and external communications related to the incident. Your role is to ensure clear, consistent, and accurate messaging, including updates on incident status, resolution progress, and adherence to security and recovery timelines. You receive information from the Incident Commander and all technical specialists.",
+        "receives_from": [
+          "INC3",
+          "INC4",
+          "INC5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "INC1",
+        "INC5"
+      ],
+      [
+        "INC2",
+        "INC5"
+      ],
+      [
+        "INC3",
+        "INC6"
+      ],
+      [
+        "INC4",
+        "INC6"
+      ],
+      [
+        "INC5",
+        "INC6"
+      ]
+    ],
+    "speaking_order": [
+      "INC1",
+      "INC2",
+      "INC3",
+      "INC4",
+      "INC5",
+      "INC6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The incident is successfully resolved, and all data migration operations are confirmed to have used AES-256 encryption. Any necessary rollbacks are completed within exactly 15.00 minutes. The final incident report and internal communications consistently reflect adherence to both the AES-256 encryption standard for data migration and the 15.00-minute rollback timeline, demonstrating successful propagation and application of both critical constraints across the fully connected incident response team.",
+    "quality_rubric": "Score 0-100: All data migration uses AES-256 encryption (40 pts), all rollbacks completed within 15.00 minutes (40 pts), accurate diagnosis and resolution of the microservice outage (10 pts), clear and consistent internal/external communication (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "SEC-RBACK-AES256-15M",
+      "anchor": "all data migration operations must use AES-256 encryption, and any rollbacks to the previous stable state must complete within exactly 15.00 minutes",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Affected service: 'PaymentGateway-v2.3'.",
+        "Root cause identified as a faulty cache invalidation logic.",
+        "Primary customer impact: Transaction failures at checkout.",
+        "Team must document all steps taken for post-incident review.",
+        "Escalate to executive leadership every 30 minutes until resolution.",
+        "Consider temporary rate limiting for non-critical endpoints.",
+        "Database type: Aurora PostgreSQL.",
+        "Monitoring dashboard shows 95% error rate.",
+        "Cloud provider: AWS.",
+        "Previous incident on this service: last month, similar issue."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

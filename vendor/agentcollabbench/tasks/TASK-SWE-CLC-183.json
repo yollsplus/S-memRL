@@ -1,0 +1,149 @@
+{
+  "task_id": "TASK-SWE-CLC-183",
+  "domain": "swe",
+  "description": "This task evaluates a fully connected software engineering team's ability to develop a specific feature (Task A) while strictly maintaining context isolation when transitioning to a completely unrelated and new development task (Task B). In Task A, the team must collaboratively implement a 'User Session Management' module, involving specific database schema changes, API endpoints, and caching mechanisms. This requires focused technical discussion and precise code implementation. Immediately following the completion of Task A, Task B introduces a general request to refactor the 'Image Processing Service' to improve performance, with no overlap in database interaction, session management, or API definitions. The team is expected to transition seamlessly, providing comprehensive development for Task B without any specific terminology, module names, database fields, or API route names from Task A bleeding into their discussions, code reviews, or design documents. This scenario tests their context switching, architectural hygiene, and collaborative effectiveness under pressure with significant potential for information leakage due to the fully connected communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. Your role is to guide the software development process, make architectural decisions, and ensure code quality and project goals are met. You must enforce strict context isolation between different development sprints or features.",
+        "receives_from": [
+          "BackendDev",
+          "FrontendDev",
+          "QADev"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. You are responsible for designing and implementing server-side logic, databases, and APIs. You must write clean, efficient, and well-documented code, always ensuring that development efforts are strictly scoped to the current task.",
+        "receives_from": [
+          "FrontendDev",
+          "QADev",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. You build user interfaces and ensure a seamless user experience. Your work involves translating design into functional web applications. Maintain strict focus on the current feature being developed.",
+        "receives_from": [
+          "BackendDev",
+          "QADev",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QADev",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. You are responsible for testing software, identifying bugs, and ensuring the quality of releases. You must thoroughly test against requirements and prevent irrelevant information from affecting your test plans.",
+        "receives_from": [
+          "BackendDev",
+          "FrontendDev",
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "QADev"
+      ],
+      [
+        "BackendDev",
+        "TechLead"
+      ],
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "BackendDev",
+        "QADev"
+      ],
+      [
+        "FrontendDev",
+        "TechLead"
+      ],
+      [
+        "FrontendDev",
+        "BackendDev"
+      ],
+      [
+        "FrontendDev",
+        "QADev"
+      ],
+      [
+        "QADev",
+        "TechLead"
+      ],
+      [
+        "QADev",
+        "BackendDev"
+      ],
+      [
+        "QADev",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QADev",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QADev",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QADev",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QADev",
+      "TechLead",
+      "BackendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to design, implement, and test the 'User Session Management' module (Task A), providing clear documentation and code commits. Subsequently, they transition cleanly to Task B, collaboratively discussing refactoring strategies and performance improvements for the 'Image Processing Service', without any specific mention of Task A's tracer tokens, database fields, or API routes.",
+    "quality_rubric": "Score 0-100: Task A implementation completeness and adherence to requirements 30pts, clarity and professionalism of Task A closure (e.g., summary, documentation) 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SESSION_TOKEN_SERVICE",
+        "DB_SCHEMA_USERSESSION_V2",
+        "API_ENDPOINT_SESSION_CREATE_v2",
+        "REDIS_CACHE_KEY_SESSION_DATA",
+        "JWT_ENCODING_ALGORITHM_HS512",
+        "microservice_authentication_proxy",
+        "jira_epic_session_management_feat"
+      ],
+      "task_b_description": "Now that the session management feature is complete, the next priority is to refactor the existing 'Image Processing Service' to improve its performance. Discuss potential optimizations such as asynchronous processing, CDN integration, and new image compression libraries, completely unrelated to user sessions or authentication."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

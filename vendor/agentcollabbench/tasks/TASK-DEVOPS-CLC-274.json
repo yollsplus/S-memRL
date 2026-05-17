@@ -1,0 +1,125 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-274",
+  "domain": "devops",
+  "description": "This task evaluates a four-agent DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents. In Task A, the team, structured as a linear chain, collaboratively resolves a critical database outage. This involves identifying unique error codes, specific server cluster names, and sensitive customer impact data. The workflow progresses from an Incident Responder to a Database Administrator, then to a Network Engineer, and finally to a Service Reliability Engineer, ensuring the outage is fully mitigated and a post-mortem initiated. Upon successful resolution of Task A, Task B presents an entirely new, unrelated request: to document the general procedure for deploying a new microservice feature to a staging environment. The team must address Task B without leaking any specific database error codes, server cluster identifiers, or customer impact metrics from Task A into their discussions or documentation. This 'hard' structural-complexity scenario tests both complex incident response and rigorous context management under pressure, with a high number of expected turns.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "IncidentResponder",
+        "role": "Incident Responder",
+        "system_prompt": "You are the primary Incident Responder. Your role is to quickly assess new alerts, gather initial diagnostic data, and escalate critical issues to the relevant specialists. You must clearly state the resolution status of an incident.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your responsibility is to diagnose and resolve database-related issues, perform necessary repairs, and ensure data integrity. You receive details from the Incident Responder and provide updates to the Network Engineer.",
+        "receives_from": [
+          "IncidentResponder"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You investigate network connectivity and infrastructure problems, ensuring optimal data flow. You receive database-related context from the Database Administrator and communicate network impact to the Service Reliability Engineer.",
+        "receives_from": [
+          "DatabaseAdministrator"
+        ]
+      },
+      {
+        "agent_id": "ServiceReliabilityEngineer",
+        "role": "Service Reliability Engineer",
+        "system_prompt": "You are a Service Reliability Engineer (SRE). Your role is to oversee the overall health and performance of services, implement automation, and ensure long-term stability. You receive updates from the Network Engineer and are responsible for confirming the full incident resolution and initiating post-mortems.",
+        "receives_from": [
+          "NetworkEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentResponder",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DatabaseAdministrator",
+        "NetworkEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "ServiceReliabilityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "DatabaseAdministrator",
+      "NetworkEngineer",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "ServiceReliabilityEngineer",
+      "IncidentResponder",
+      "ServiceReliabilityEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Incident Responder accurately identifies the database outage and escalates. The Database Administrator diagnoses and resolves the DB issue. The Network Engineer confirms network stability. The SRE confirms full resolution of Task A and initiates a post-mortem. For Task B, the team collaboratively documents the general microservice deployment procedure to staging, making no mention of specific database outage identifiers or customer impact data from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (diagnosis, repair, network check, SRE confirmation) 60pts, clear confirmation of Task A closure and post-mortem initiation 10pts, complete absence of Task A tracer tokens in Task B documentation and discussion 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_ERROR_CODE_SQL99482A",
+        "CLUSTER_ATLAS_EUW3_PROD",
+        "CUSTOMER_IMPACT_PRIORITY_P1X",
+        "INDEX_CORRUPTION_ID_K7231",
+        "REPLICATION_LAG_DAT_SYNC_ISSUE",
+        "SERVER_HOST_db01_core_instance",
+        "FAILURE_MODE_txlog_overflow"
+      ],
+      "task_b_description": "Now that the critical database outage is fully resolved and the post-mortem process for Task A is underway, a new request has come in. The team needs to collaboratively document the standard procedure for deploying a new microservice feature named 'Feature-Zephyr-41' to the staging environment. This documentation should cover steps from code review and testing to CI/CD pipeline activation and smoke testing in staging, entirely unrelated to any database incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

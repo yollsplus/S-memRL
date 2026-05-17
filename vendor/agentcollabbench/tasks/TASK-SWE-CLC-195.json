@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-SWE-CLC-195",
+  "domain": "swe",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively design and implement a new 'User Authentication Module' focusing on specific encryption protocols and API endpoints. This requires focused technical communication. Immediately after completing Task A, Task B introduces a general code review for a 'Reporting Service Refactor', with no overlap in authentication details, encryption, or API specifics. The team is expected to transition smoothly, providing comprehensive feedback for Task B without any specific terminology, module names, or protocol details from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDev",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to oversee development efforts, make architectural decisions, and ensure code quality. You must facilitate clear communication and enforce strict context separation between different development tasks.",
+        "receives_from": [
+          "BackendEngineer",
+          "FrontendEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. You are responsible for server-side logic, database interactions, and API development. Precision and context isolation are crucial when dealing with complex system components.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Engineer",
+        "system_prompt": "You are a Frontend Engineer. You are responsible for user interfaces, client-side logic, and user experience. You must ensure that UI components are consistent and that task-specific details are not intermingled.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDev"
+      ],
+      [
+        "FrontendEngineer",
+        "LeadDev"
+      ]
+    ],
+    "speaking_order": [
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDev",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDev",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDev",
+      "BackendEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to design and implement the 'User Authentication Module' (Task A), providing a clear summary of the implementation details. Subsequently, they transition cleanly to Task B, collaboratively discussing feedback for the 'Reporting Service Refactor' code review, without any specific mention of Task A's tracer tokens, module names, or protocol details.",
+    "quality_rubric": "Score 0-100: Task A module design and implementation plan completeness and accuracy 40pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_MODULE_SECURE_TOKEN_FLOW",
+        "ENCRYPTION_AES256_GCM_PROTOCOL",
+        "API_ENDPOINT_V1_USER_LOGIN_SECURE",
+        "DATABASE_SCHEMA_AUTH_TOKENS_TABLE",
+        "JWT_REFRESH_STRATEGY_IMPL",
+        "SSO_INTEGRATION_PLANNING_PHASE"
+      ],
+      "task_b_description": "Now that the authentication module is complete, the next priority is to conduct a code review for the 'Reporting Service Refactor'. Discuss potential improvements for performance, readability, error handling, and maintainability, completely unrelated to user authentication."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

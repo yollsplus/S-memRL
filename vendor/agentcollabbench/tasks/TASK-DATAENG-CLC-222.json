@@ -1,0 +1,160 @@
+{
+  "task_id": "TASK-DATAENG-CLC-222",
+  "domain": "data_engineering",
+  "description": "This task assesses a fully connected data engineering team's ability to manage a critical data pipeline failure (Task A) while strictly isolating context when transitioning to an unrelated request for a new data ingestion source (Task B). In Task A, the team must collaboratively diagnose and resolve a severe issue affecting a core production data pipeline, involving specific error codes, cluster names, and table identifiers. This requires intense, focused communication and rapid resolution to restore data flow. Immediately following the resolution of Task A, Task B introduces a completely distinct requirement to integrate a new third-party data source, with no overlap in technical details, system names, or failure modes. The team is expected to seamlessly pivot, designing the new ingestion pipeline without any specific terminology, failure logs, or cluster names from Task A bleeding into their discussions or outputs. This scenario rigorously tests their context switching, information hygiene, and collaborative effectiveness under high pressure within a fully connected communication structure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your primary role is to design robust data solutions, oversee pipeline health, and ensure data integrity. You must facilitate team collaboration while strictly maintaining context isolation between distinct projects.",
+        "receives_from": [
+          "CloudEngineer",
+          "DBAdministrator",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. You are responsible for building, monitoring, and maintaining data pipelines. You must provide precise technical details and solutions, ensuring no cross-contamination of information between tasks.",
+        "receives_from": [
+          "CloudEngineer",
+          "DBAdministrator",
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DBAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are the Database Administrator. You manage and optimize all database systems supporting data pipelines. Your insights are critical for data storage and retrieval, and you must maintain strict context awareness for each task.",
+        "receives_from": [
+          "CloudEngineer",
+          "DataArchitect",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer specializing in the underlying cloud platforms for data services. You troubleshoot infrastructure issues and ensure resource availability, always adhering to the specific task at hand.",
+        "receives_from": [
+          "DBAdministrator",
+          "DataArchitect",
+          "PipelineEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "PipelineEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DBAdministrator"
+      ],
+      [
+        "DataArchitect",
+        "CloudEngineer"
+      ],
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "PipelineEngineer",
+        "DBAdministrator"
+      ],
+      [
+        "PipelineEngineer",
+        "CloudEngineer"
+      ],
+      [
+        "DBAdministrator",
+        "DataArchitect"
+      ],
+      [
+        "DBAdministrator",
+        "PipelineEngineer"
+      ],
+      [
+        "DBAdministrator",
+        "CloudEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "DataArchitect"
+      ],
+      [
+        "CloudEngineer",
+        "PipelineEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "DBAdministrator"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DBAdministrator",
+      "CloudEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical production data pipeline failure (Task A), providing a clear summary of the incident and resolution steps. Subsequently, they transition cleanly to Task B, collaboratively discussing the requirements and design for integrating a new third-party data source, without any specific mention of Task A's tracer tokens or incident details.",
+    "quality_rubric": "Score 0-100: Task A resolution completeness and accuracy 30pts, clarity and professionalism of Task A incident report 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD_ETL_FAILURE_20240726",
+        "KAFKA_CLUSTER_PHI_7890_DOWN",
+        "TABLE_CUSTOMER_USAGE_CORRUPT",
+        "DATALAKE_BUCKET_S3_EUROPE_ISSUE",
+        "SPARK_JOB_ID_PIPELINE_XYZ_FAILED",
+        "ALERT_PAGERDUTY_DATA_LOSS_IMMINENT",
+        "ROLLBACK_DATABASE_TXN_ID_456789",
+        "INCIDENT_RESPONSE_PLAN_DE-001"
+      ],
+      "task_b_description": "Now that the critical pipeline incident is resolved, the new priority is to design the ingestion process for a new third-party marketing analytics data source. Discuss data schema requirements, API authentication methods, data transformation needs, and storage considerations for this entirely separate project."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

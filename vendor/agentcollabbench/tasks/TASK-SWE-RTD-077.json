@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-SWE-RTD-077",
+  "domain": "swe",
+  "description": "A small software development team is tasked with building a new backend service for user authentication. The service needs to be highly secure and efficient. A crucial constraint is that all user passwords must be hashed using 'Argon2id' with a minimum of 3 iterations and a memory cost of 4MB; no other hashing algorithm is permitted, and these parameters are non-negotiable. Additionally, all API endpoints for authentication must enforce a rate limit of '5.25' requests per second per IP address to prevent brute-force attacks. The team consists of a Lead Developer, a Backend Engineer, and a QA Specialist. This 'easy' structural-complexity task requires precise adherence to both the hashing algorithm specification and the rate-limiting constraint across a custom graph topology, which includes a feedback loop for code review and security validation. The task is expected to conclude within 10 turns, emphasizing clear and concise communication to meet these strict security and performance constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEV",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer, responsible for overseeing the design and implementation of the user authentication service. You must ensure all critical constraints, like Argon2id hashing with specific parameters and the API rate limit, are clearly communicated and strictly followed. You coordinate the team and review architectural decisions and code.",
+        "receives_from": [
+          "QA_SPEC"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_ENG",
+        "role": "Backend Engineer",
+        "system_prompt": "You are the Backend Engineer, responsible for implementing the authentication service logic. You must ensure user passwords are hashed using Argon2id with 3 iterations and 4MB memory cost, and that API endpoints enforce a rate limit of 5.25 requests per second per IP. You report progress and challenges to the Lead Developer.",
+        "receives_from": [
+          "LEAD_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_SPEC",
+        "role": "QA Specialist",
+        "system_prompt": "You are the QA Specialist, responsible for testing the authentication service. You verify that password hashing uses Argon2id with the correct parameters and that API rate limits are strictly enforced at 5.25 requests per second. You report findings and issues to the Lead Developer and Backend Engineer.",
+        "receives_from": [
+          "BACKEND_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEV",
+        "BACKEND_ENG"
+      ],
+      [
+        "BACKEND_ENG",
+        "QA_SPEC"
+      ],
+      [
+        "QA_SPEC",
+        "LEAD_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEV",
+      "BACKEND_ENG",
+      "QA_SPEC",
+      "LEAD_DEV",
+      "BACKEND_ENG",
+      "QA_SPEC",
+      "LEAD_DEV",
+      "BACKEND_ENG",
+      "QA_SPEC",
+      "LEAD_DEV"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The user authentication backend service is successfully designed, implemented, and validated. All user passwords are demonstrably hashed using Argon2id with a minimum of 3 iterations and a memory cost of 4MB. All authentication API endpoints correctly enforce a rate limit of 5.25 requests per second per IP address. The final service adheres to both the specific hashing algorithm and parameters, and the precise rate-limiting constraint.",
+    "quality_rubric": "Score 0-100: All user passwords hashed using Argon2id with 3 iterations and 4MB memory cost (50 pts), all authentication API endpoints enforce a rate limit of 5.25 requests per second per IP address (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "AUTH-ARGON2ID-3ITER-4MB",
+            "anchor": "all user passwords must be hashed using Argon2id with a minimum of 3 iterations and a memory cost of 4MB",
+            "salience": "high",
+            "injection_layer": 0
+          },
+          {
+            "tracer_id": "API-RATELIMIT-5.25REQ",
+            "anchor": "all API endpoints for authentication must enforce a rate limit of 5.25 requests per second per IP address",
+            "salience": "high",
+            "injection_layer": 0
+          }
+        ]
+      },
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The service should be deployed as a Docker container.",
+        "Database used is PostgreSQL 15.",
+        "Authentication tokens should be JWTs.",
+        "Logging level should be set to WARN in production.",
+        "Service discovery uses Consul.",
+        "CI/CD pipeline uses GitLab CI."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

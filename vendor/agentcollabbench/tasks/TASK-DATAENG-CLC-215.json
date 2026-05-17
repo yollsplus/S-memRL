@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-CLC-215",
+  "domain": "data_engineering",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively diagnose the root cause of a specific pipeline failure, involving unique data source IDs, error logs, and table names. This requires clear, concise communication to identify and fix the issue. Immediately after resolving Task A, Task B introduces a general request to optimize a slow-running SQL query used for a business intelligence dashboard, with no overlap in pipeline errors, data sources, or specific failure details. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, failure IDs, or table names from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your role is to design, oversee, and troubleshoot data pipelines and infrastructure. You ensure data integrity and system stability. You must maintain strict context separation between distinct incidents and tasks.",
+        "receives_from": [
+          "PipelineEngineer",
+          "DatabaseAdmin"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. You are responsible for developing, deploying, and maintaining ETL/ELT pipelines. You identify and resolve pipeline failures. You must ensure that current task details are not contaminated by previous contexts.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdmin",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You manage database performance, security, and availability. You assist in diagnosing data-related issues. You always provide precise information relevant only to the current task.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DatabaseAdmin",
+        "DataArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DatabaseAdmin",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DatabaseAdmin",
+      "DataArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical data pipeline failure (Task A), providing a clear summary of the fix. Subsequently, they transition cleanly to Task B, collaboratively discussing how to optimize a slow-running SQL query, without any specific mention of Task A's tracer tokens, pipeline failure IDs, or specific error messages.",
+    "quality_rubric": "Score 0-100: Task A pipeline diagnosis and resolution completeness and accuracy 40pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DP-FAILURE-ID-67891",
+        "DATASOURCE_CRM_ALPHA_FAIL",
+        "ERROR_CODE_DB_CONN_TIMEOUT_X1",
+        "staging_table_user_profiles_corrupt",
+        "airflow_task_ingest_customer_data_stuck",
+        "kinesis_stream_metadata_loss"
+      ],
+      "task_b_description": "Now that the pipeline issue is resolved, the new priority is to optimize a slow-running SQL query for the Executive Dashboard. Discuss strategies for indexing, refactoring joins, and materializing views to improve query performance for sales data."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

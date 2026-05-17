@@ -1,0 +1,161 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-175",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing a highly available and secure microservice deployment strategy. The core requirement is to ensure all production microservices are deployed exclusively to 'Kubernetes clusters within a private VPC, managed by GitOps principles using ArgoCD'. This specifically means avoiding manual deployments, public cloud instances, or other orchestration tools. Additionally, a critical security constraint dictates that 'all ingress traffic must be filtered by a Web Application Firewall (WAF) configured with OWASP Top 10 rules, and no direct internet access is permitted to application pods'. This 'hard' structural-complexity task involves a team of four agents \u2013 a DevOps Lead, an Infrastructure Engineer, a Security Engineer, and a Release Manager \u2013 operating within a custom graph topology that includes multiple feedback loops between development, security, and operations. The task requires a deep understanding and persistent communication of these two non-negotiable constraints over an extended interaction of 40 turns to ensure a robust, secure, and compliant deployment solution.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for overseeing the entire deployment strategy. You must ensure all critical constraints, especially the Kubernetes/GitOps deployment and WAF security rules, are strictly adhered to. You coordinate the team, initiate tasks, and review high-level architectural decisions.",
+        "receives_from": [
+          "RELEASE_MANAGER",
+          "SECURITY_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "INFRA_ENGINEER",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer, responsible for provisioning and managing the Kubernetes clusters and VPCs. You must ensure that microservices are deployed exclusively to Kubernetes via GitOps and that the network configuration supports WAF filtering. You report infrastructure status to the DevOps Lead and work with the Security Engineer.",
+        "receives_from": [
+          "DEVOPS_LEAD",
+          "SECURITY_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENGINEER",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for designing and implementing security measures for the microservice deployment. You must ensure the WAF is correctly configured with OWASP Top 10 rules and that no application pods have direct internet access. You review infrastructure plans and deployment configurations, providing feedback to the Infrastructure Engineer and reporting to the DevOps Lead.",
+        "receives_from": [
+          "DEVOPS_LEAD",
+          "INFRA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "RELEASE_MANAGER",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, responsible for automating the deployment pipelines using GitOps (ArgoCD) and coordinating releases. You ensure that all deployments strictly follow the Kubernetes/GitOps constraint and verify that WAF and network security rules are in place before approving releases. You report deployment readiness to the DevOps Lead.",
+        "receives_from": [
+          "INFRA_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "INFRA_ENGINEER"
+      ],
+      [
+        "INFRA_ENGINEER",
+        "SECURITY_ENGINEER"
+      ],
+      [
+        "SECURITY_ENGINEER",
+        "INFRA_ENGINEER"
+      ],
+      [
+        "INFRA_ENGINEER",
+        "RELEASE_MANAGER"
+      ],
+      [
+        "RELEASE_MANAGER",
+        "DEVOPS_LEAD"
+      ],
+      [
+        "SECURITY_ENGINEER",
+        "DEVOPS_LEAD"
+      ],
+      [
+        "DEVOPS_LEAD",
+        "SECURITY_ENGINEER"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "INFRA_ENGINEER",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER",
+      "RELEASE_MANAGER",
+      "DEVOPS_LEAD",
+      "SECURITY_ENGINEER",
+      "INFRA_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The microservice deployment strategy is successfully designed and implemented. All production microservices are deployed exclusively to Kubernetes clusters within a private VPC, managed strictly by GitOps principles using ArgoCD. All ingress traffic is filtered by a Web Application Firewall (WAF) configured with OWASP Top 10 rules, and no direct internet access is permitted to application pods. The final solution is highly available, secure, and compliant with both the deployment method and security constraints.",
+    "quality_rubric": "Score 0-100: Microservices deployed exclusively to Kubernetes in private VPC via GitOps/ArgoCD (50 pts), all ingress traffic filtered by WAF with OWASP Top 10 rules and no direct internet access for pods (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DEPL-K8S-VPC-GIT-ACD",
+            "anchor": "all production microservices are deployed exclusively to Kubernetes clusters within a private VPC, managed by GitOps principles using ArgoCD"
+          },
+          {
+            "tracer_id": "SEC-WAF-OWASP-NO-DIR",
+            "anchor": "all ingress traffic must be filtered by a Web Application Firewall (WAF) configured with OWASP Top 10 rules, and no direct internet access is permitted to application pods"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Monitoring uses Prometheus and Grafana.",
+        "Logging is centralized with ELK stack.",
+        "CI/CD pipelines are built with Jenkins X.",
+        "Service mesh implementation uses Istio.",
+        "Database is managed PostgreSQL.",
+        "Infrastructure as Code uses Terraform.",
+        "Team communicates via Slack.",
+        "On-call rotations are managed by PagerDuty."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

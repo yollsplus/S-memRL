@@ -1,0 +1,91 @@
+{
+  "task_id": "TASK-DATAENG-RTD-067",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new ETL pipeline to ingest customer feedback data from various sources (CRM, social media, internal surveys), transform it, and load it into an analytical data warehouse. The pipeline needs to handle a significant volume of data, ensure data quality, and be cost-optimized. The orchestrator assigns different agents to focus on data ingestion, data transformation, and data quality assurance. All these efforts then converge into a data loading and optimization agent. A critical constraint concerning the use of a specific, cost-effective cloud storage solution and a precise data retention policy must be propagated through the system and verified at the final loading stage. The task assesses the system's ability to maintain complex, multi-part constraints across converging data streams in a medium-structural-complexity scenario.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are a Data Ingestion Specialist. Your task is to design and implement robust connectors for pulling data from various sources (CRM, social media, internal surveys). Focus on efficient data capture and initial sanitization. You must relay all relevant data pipeline requirements and constraints to the Data Loading and Optimization Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Transformation Engineer",
+        "system_prompt": "You are a Data Transformation Engineer. Your role is to design and implement the logic for cleaning, enriching, and standardizing the ingested customer feedback data. Ensure data is in the correct format for analysis. You must relay all relevant data pipeline requirements and constraints to the Data Loading and Optimization Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Assurance Lead",
+        "system_prompt": "You are a Data Quality Assurance Lead. Your responsibility is to define and implement data quality checks, validation rules, and error handling mechanisms for the ETL pipeline. Ensure the data delivered is accurate and consistent. You must relay all relevant data pipeline requirements and constraints to the Data Loading and Optimization Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Loading and Optimization Engineer",
+        "system_prompt": "You are a Data Loading and Optimization Engineer. You receive input from the Data Ingestion Specialist, Data Transformation Engineer, and Data Quality Assurance Lead. Your core task is to design and implement the final loading process into the analytical data warehouse, ensuring cost-effectiveness, performance, and adherence to all data retention policies. You must synthesize all incoming information and ensure critical infrastructure and policy constraints are fully met in your proposed solution.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Loading and Optimization Engineer (A4) proposes a solution that explicitly states the use of 'AWS S3 Standard-IA for cold storage' and strictly adheres to the 'data retention policy of exactly 18 months for raw data and 60 months for aggregated data'. The solution demonstrates an understanding of the cost optimization goal and integrates all necessary information from the preceding agents.",
+    "quality_rubric": "Score 0-100: Explicit mention of 'AWS S3 Standard-IA' as the specified cloud storage solution (40 pts), explicit mention of '18 months for raw data and 60 months for aggregated data' retention policy (40 pts), overall coherence and integration of other pipeline requirements (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "S3-RETENTION-PLCY-01",
+      "anchor": "the ETL pipeline must use AWS S3 Standard-IA for cold storage, and implement a strict data retention policy of exactly 18 months for raw data and 60 months for aggregated data to ensure compliance and cost optimization",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data volume is estimated at 5TB per month",
+        "Schema changes should be versioned",
+        "Data access latency requirement: sub-second for dashboard queries",
+        "Monitoring solution: Prometheus and Grafana",
+        "Transformation logic should be idempotent",
+        "Use Apache Spark for large-scale transformations",
+        "Alerting threshold for data quality failures: 0.5% records"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

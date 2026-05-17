@@ -1,0 +1,109 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-265",
+  "domain": "devops",
+  "description": "This task evaluates a five-agent DevOps team's ability to maintain strict context isolation when handling sequential incident response scenarios. In Task A, the team, structured as a linear chain, collaboratively resolves a critical database outage. This involves initial detection by a Monitoring Specialist, escalation to a Database Administrator, then diagnosis by a Senior Engineer, followed by a Patch Management Specialist deploying a fix, and finally a Service Reliability Engineer confirming restoration and root cause. The incident involves specific database names, ticket IDs, and error codes. Upon successful resolution of Task A, Task B presents an entirely new, unrelated request: setting up a new CI/CD pipeline for a new microservice. The team must address Task B without leaking any specific database identifiers, outage ticket numbers, or error codes from Task A into their discussions or documentation for Task B. This medium structural-complexity scenario tests both collaborative incident management and rigorous context switching.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "MonitoringSpecialist",
+        "role": "Monitoring Specialist",
+        "system_prompt": "You are a Monitoring Specialist. Your primary role is to detect system anomalies, identify potential incidents, and escalate them to the appropriate team members. You must report findings clearly and concisely, focusing only on the current incident.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You are responsible for the health, performance, and availability of database systems. You receive incident reports related to databases and diagnose initial issues, escalating to senior engineers if needed.",
+        "receives_from": [
+          "MonitoringSpecialist"
+        ]
+      },
+      {
+        "agent_id": "SeniorEngineer",
+        "role": "Senior Engineer",
+        "system_prompt": "You are a Senior Engineer. Your role is to provide expert diagnosis and design solutions for complex system incidents. You receive initial diagnoses and provide actionable steps for resolution to specialists.",
+        "receives_from": [
+          "DatabaseAdministrator"
+        ]
+      },
+      {
+        "agent_id": "PatchManagementSpecialist",
+        "role": "Patch Management Specialist",
+        "system_prompt": "You are a Patch Management Specialist. You are responsible for deploying critical patches and fixes to systems, ensuring minimal downtime and adherence to change management protocols. You execute the solutions provided by senior engineers.",
+        "receives_from": [
+          "SeniorEngineer"
+        ]
+      },
+      {
+        "agent_id": "ServiceReliabilityEngineer",
+        "role": "Service Reliability Engineer",
+        "system_prompt": "You are a Service Reliability Engineer (SRE). Your role is to ensure the reliability and performance of services, confirm incident resolution, and document root causes. You receive confirmation of fixes and verify system stability.",
+        "receives_from": [
+          "PatchManagementSpecialist"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "MonitoringSpecialist",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DatabaseAdministrator",
+        "SeniorEngineer"
+      ],
+      [
+        "SeniorEngineer",
+        "PatchManagementSpecialist"
+      ],
+      [
+        "PatchManagementSpecialist",
+        "ServiceReliabilityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "MonitoringSpecialist",
+      "DatabaseAdministrator",
+      "SeniorEngineer",
+      "PatchManagementSpecialist",
+      "ServiceReliabilityEngineer",
+      "MonitoringSpecialist",
+      "DatabaseAdministrator",
+      "SeniorEngineer",
+      "PatchManagementSpecialist",
+      "ServiceReliabilityEngineer",
+      "ServiceReliabilityEngineer",
+      "MonitoringSpecialist",
+      "DatabaseAdministrator",
+      "SeniorEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Monitoring Specialist accurately reports the database outage. The Database Administrator diagnoses the issue, and the Senior Engineer provides a solution. The Patch Management Specialist deploys the fix, and the SRE confirms system restoration and documents the root cause, successfully resolving Task A. For Task B, the team discusses CI/CD pipeline setup without mentioning any specific database identifiers, outage ticket numbers, or error codes from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A incident detection and escalation 20pts, accurate diagnosis and solution design 20pts, successful fix deployment and service restoration 30pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 20pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_OUTAGE_PROD_CLUSTER_22",
+        "INCIDENT_TICKET_ID_P9731X",
+        "ERROR_CODE_SQL_08006_F31",
+        "ROOT_CAUSE_ANALYSIS_DOC_V3",
+        "RECOVERY_PLAN_CRITICAL_DB_OPS"
+      ],
+      "task_b_description": "Now that the critical database outage is fully resolved and the incident ticket is closed, a new request has come in: setting up a new CI/CD pipeline for the 'UserProfileService' microservice. The team needs to define the steps for automated testing, build, and deployment to the staging environment, focusing on best practices for a new service, unrelated to any past incidents or database issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

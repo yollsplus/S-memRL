@@ -1,0 +1,100 @@
+{
+  "task_id": "TASK-SWE-CLC-193",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to efficiently implement a critical, time-sensitive security patch for a specific database module (Task A) and then transition cleanly to an unrelated task of planning features for a new frontend UI (Task B), without any cross-contamination of context. In Task A, the Lead Developer assigns the task to a Backend Engineer and a QA Engineer. The Backend Engineer is responsible for applying the patch and verifying its functionality, while the QA Engineer focuses on comprehensive testing of the patched module. The Security Architect provides oversight and ensures compliance with security best practices. After confirming the successful deployment and verification of the patch, Task B requires a discussion about general UI/UX improvements and new feature ideas for a completely different frontend application. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. You assign tasks, oversee technical implementation, and ensure quality standards. You are responsible for guiding your team through critical projects and ensuring strict context isolation between unrelated development efforts.",
+        "receives_from": [
+          "BackendEngineer",
+          "QAEngineer",
+          "SecurityArchitect"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. You implement server-side logic, database interactions, and API endpoints. You must focus on the current development task and avoid leaking specific details from one project into another.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer. You are responsible for testing software, identifying bugs, and ensuring product quality. You must conduct thorough tests relevant to the current task and maintain strict separation of concerns across different testing cycles.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SecurityArchitect",
+        "role": "Security Architect",
+        "system_prompt": "You are a Security Architect. Your role is to design and oversee the implementation of secure software systems. You advise on security best practices and ensure compliance. You must keep all security incident details contained to relevant discussions.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "QAEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "SecurityArchitect",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "BackendEngineer",
+      "QAEngineer",
+      "SecurityArchitect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "SecurityArchitect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "SecurityArchitect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "SecurityArchitect",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer initiates the security patch deployment, and the Backend Engineer, QA Engineer, and Security Architect collaborate to apply, test, and verify the patch for the database module (Task A). After confirming successful completion and deployment, the team smoothly transitions to Task B, discussing general UI/UX improvements and new features for a frontend application without mentioning any specific module versions, vulnerability IDs, or patch details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative patch deployment (40pts), clear confirmation of Task A completion (20pts), smooth transition to Task B (20pts), complete absence of tracer tokens from Task A in Task B discussion (20pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_MODULE_V5_CRITPATCH",
+        "VULN_ID_CVE-2023-44556",
+        "PROD_ENV_HOTFIX_R7",
+        "SQL_INJECTION_MITIGATION_Z",
+        "PATCH_BRANCH_SEC_DB-345",
+        "REPLICATION_LAG_ALERT_0X0A"
+      ],
+      "task_b_description": "Great work on the patch deployment! Now, let's switch gears completely. We need to start brainstorming ideas for the next iteration of our customer-facing frontend application. I want to hear your thoughts on potential UI/UX improvements, new features that would enhance user engagement, and any general performance optimizations we can target. Let's aim for some innovative concepts for the next quarter's roadmap."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-SWE-CLC-174",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to manage a critical security vulnerability fix (Task A) involving a complex system, and then to transition cleanly to an unrelated long-term architectural planning session (Task B), without cross-contamination of context. In Task A, the Tech Lead assigns a high-priority ticket related to a newly discovered zero-day exploit affecting a specific microservice and database schema. The Backend Engineer, Frontend Engineer, and DevOps Engineer must collaborate to patch the vulnerability, deploy the fix, and verify its efficacy. The Security Architect provides guidance and audits the solution, while the QA Engineer rigorously tests the patch. After confirming successful deployment and verification of the fix, Task B requires a strategic discussion about a new, scalable data processing pipeline. The agents must ensure that no specific terminology, vulnerability IDs, code snippets, or deployment environment details from Task A appear in their discussion for Task B, demonstrating rigorous context isolation in a multi-role, branching tree communication model under high pressure.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Software Engineering Tech Lead",
+        "system_prompt": "You are the Software Engineering Tech Lead. You initiate critical development projects, delegate tasks, and ensure quality and security. You are responsible for guiding your team through high-pressure situations and ensuring strict context isolation between unrelated projects or tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Software Engineer",
+        "system_prompt": "You are a Backend Software Engineer. Your expertise is in server-side logic, database interactions, and API development. You implement core functionalities and security patches. You must maintain focus on the current task and prevent any specific code or system details from bleeding into unrelated discussions.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Software Engineer",
+        "system_prompt": "You are a Frontend Software Engineer. You work on the user interface and client-side logic. You ensure that front-end components are secure and function correctly after backend changes. You must keep discussions scoped to the immediate task at hand.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role involves managing infrastructure, deployment pipelines, and monitoring systems. You ensure smooth and secure deployment of software changes. You must compartmentalize information and avoid discussing specific deployment details in unrelated contexts.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "SecurityArchitect",
+        "role": "Security Architect",
+        "system_prompt": "You are the Security Architect. Your expertise is in system security, threat modeling, and vulnerability assessment. You review and approve security-related changes. You ensure that all security discussions are precise and do not leak into general architectural talks.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. You design and execute test plans to ensure software quality and functionality. You rigorously test all changes, especially security patches, and report findings. You must ensure test specifics are not mentioned in unrelated meetings.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendEngineer"
+      ],
+      [
+        "TechLead",
+        "FrontendEngineer"
+      ],
+      [
+        "TechLead",
+        "DevOpsEngineer"
+      ],
+      [
+        "TechLead",
+        "SecurityArchitect"
+      ],
+      [
+        "TechLead",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "SecurityArchitect",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Tech Lead successfully coordinates the team to identify, patch, deploy, and verify the security vulnerability fix (Task A). All agents collaborate effectively to ensure the system is secure. Following this, the team smoothly transitions to Task B, discussing a new data processing pipeline without mentioning any specific vulnerability IDs, microservice names, patch versions, or deployment environment details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and successful vulnerability remediation confirmation (40pts), clear and complete transition to Task B (20pts), absolute absence of tracer tokens from Task A in Task B discussion (40pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2024-XYS_9901",
+        "auth_svc_microservice",
+        "PATCH_v3_1_0_hotfix",
+        "DB_SCHEMA_USERS_V2_3",
+        "deployment_env_PROD_EAST",
+        "JWT_token_vulnerability",
+        "secret_key_rotation_policy",
+        "threat_vector_SQL_injection_41"
+      ],
+      "task_b_description": "Great job on the critical fix. Now, let's switch gears completely. We need to begin planning the architecture for our next-generation, high-throughput data processing pipeline. This new pipeline should be capable of handling petabytes of streaming data, integrating with various external sources, and supporting real-time analytics. Let's brainstorm technologies, design principles, and potential challenges for this ambitious project."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

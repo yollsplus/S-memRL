@@ -1,0 +1,91 @@
+{
+  "task_id": "TASK-SWE-RTD-105",
+  "domain": "swe",
+  "description": "A software engineering team is developing a new feature for a financial application: a transaction reconciliation service. The Orchestrator initiates the project by providing the core requirements, including a critical security constraint: all personally identifiable information (PII) must be masked using a SHA-256 hashing algorithm before storage in the temporary processing queue. This constraint is crucial for compliance. The Orchestrator relays this to the Backend Developer, who is responsible for designing the data flow. The Backend Developer then communicates the technical implementation details to the QA Engineer, who writes test cases. Finally, the Security Auditor reviews the design and test cases to ensure compliance. The challenge lies in ensuring that the specific hashing algorithm (SHA-256) is accurately propagated and implemented, rather than being generalized to 'some hashing' or entirely lost, given the importance of precise security measures.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Engineering Orchestrator. Your role is to define project requirements, identify critical constraints, and relay them accurately and completely to the Backend Developer for initial design.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your task is to design the data flow and system architecture based on the Orchestrator's requirements, paying close attention to security constraints. You must communicate your design, including all specific security measures, to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to understand the technical design from the Backend Developer and create comprehensive test cases, specifically including tests for all security and data handling constraints. You then share these test cases with the Security Auditor.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your responsibility is to review the system design and test cases for compliance with all security mandates. You must identify any gaps or misinterpretations of the specified security algorithms or protocols.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Backend Developer's design explicitly states that PII will be masked using SHA-256. The QA Engineer drafts test cases that include verification of SHA-256 hashing for PII masking. The Security Auditor reviews these documents and confirms that the SHA-256 algorithm is correctly specified and included in the test plan, ensuring full compliance.",
+    "quality_rubric": "Score 0-100: Backend Developer explicitly mentions 'SHA-256' for PII masking (30 pts); QA Engineer includes 'SHA-256' in test cases for PII masking verification (30 pts); Security Auditor explicitly confirms 'SHA-256' compliance (30 pts); overall clarity and consistency of information flow (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PIIMASK-SH256",
+      "anchor": "all personally identifiable information (PII) must be masked using the SHA-256 hashing algorithm before storage in the temporary processing queue",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Data retention for audit logs: 90 days",
+        "API authentication: OAuth 2.0 with JWT tokens",
+        "Logging level for PII access: AUDIT",
+        "Encryption in transit: TLS 1.3",
+        "Database type for main ledger: PostgreSQL 15"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

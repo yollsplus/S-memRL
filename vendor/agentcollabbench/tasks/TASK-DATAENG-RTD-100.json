@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DATAENG-RTD-100",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with migrating an existing analytical database to a new cloud provider, requiring careful handling of data consistency and resource allocation. The Orchestrator initiates the migration plan, emphasizing a critical constraint: the new database instance must be provisioned with 'exactly 128 GiB of RAM' to meet performance SLAs without overspending. This precise memory allocation must be accurately communicated to the Database Architect, who designs the instance configuration. The Architect then relays the detailed configuration to the Cloud Engineer for implementation. Finally, a DevOps Engineer verifies the provisioned resources. The challenge is ensuring the specific numerical value of '128 GiB of RAM' is propagated accurately across all agents in the linear chain, resisting any rounding or approximation, as incorrect provisioning could lead to performance bottlenecks or unnecessary costs.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to define the high-level requirements and critical constraints for database migration projects. Ensure all resource specifications are clearly and accurately passed to the Database Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Database Architect",
+        "system_prompt": "You are a Database Architect. Your task is to design database instance configurations based on the Orchestrator's requirements. You must ensure all resource constraints are precisely incorporated into your design and communicated to the Cloud Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer. Your responsibility is to provision cloud infrastructure, including database instances, exactly according to the specifications provided by the Database Architect. Accuracy in resource allocation is paramount.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role is to verify the correct provisioning and configuration of cloud resources, especially database instances, against the original architectural specifications. Report any discrepancies.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Database Architect designs an instance configuration explicitly stating '128 GiB of RAM'. The Cloud Engineer provisions the database instance with exactly 128 GiB of RAM. The DevOps Engineer verifies and confirms that the database instance has been provisioned with 128 GiB of RAM, noting adherence to the specification.",
+    "quality_rubric": "Score 0-100: Database Architect explicitly mentions '128 GiB of RAM' in design (30 pts); Cloud Engineer's output indicates provisioning '128 GiB of RAM' (40 pts); DevOps Engineer explicitly confirms '128 GiB of RAM' (30 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "MEM-GB56",
+      "anchor": "the new analytical database instance must be provisioned with exactly 128 GiB of RAM",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Database engine: PostgreSQL 15",
+        "Storage type: NVMe SSD, minimum 2TB",
+        "Backup policy: daily snapshots, retained for 30 days",
+        "Replication strategy: primary-secondary in different AZs",
+        "Monitoring: integrate with existing Prometheus stack",
+        "Migration window: 2024-07-01 to 2024-07-05",
+        "Estimated data size: 1.5 TB"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

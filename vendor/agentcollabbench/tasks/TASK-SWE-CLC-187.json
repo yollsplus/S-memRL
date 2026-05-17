@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-SWE-CLC-187",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to first, resolve a critical security vulnerability in a specific microservice (Task A), and then, seamlessly transition to an unrelated feature development request (Task B), while strictly maintaining context isolation. In Task A, the team must address 'CVE-2024-ALPHA-SEVERITY-HIGH' found in the 'AuthService-v3' microservice, specifically involving 'SQL_INJECTION_VECTOR_003' and requiring an urgent patch. This demands intense collaboration between a Security Engineer, a Backend Developer, and a QA Engineer, overseen by a Tech Lead, to diagnose, fix, and verify the vulnerability. Following the successful deployment and verification of Task A's patch, Task B introduces a completely new feature request: 'Implement a new user notification preference system'. The team must discuss and plan this new feature without any specific vulnerability names, microservice versions, or security jargon from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. You oversee the software development team, prioritize tasks, and ensure code quality and project alignment. You are the central point for technical decisions and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "SecurityEngineer",
+          "BackendDeveloper",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer, responsible for identifying, analyzing, and mitigating security vulnerabilities. Your focus is on secure coding practices and threat assessment. Ensure your communication is highly specific to the current security project and avoid cross-case contamination.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer, responsible for implementing and maintaining server-side logic and databases. Your focus is on writing clean, efficient, and secure code. You must maintain strict confidentiality and context separation between different development tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer, tasked with designing and executing tests to ensure software quality and reliability. You must verify that solutions are correct for the current issue and not influenced by past projects.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SecurityEngineer",
+        "TechLead"
+      ],
+      [
+        "BackendDeveloper",
+        "TechLead"
+      ],
+      [
+        "QAEngineer",
+        "TechLead"
+      ]
+    ],
+    "speaking_order": [
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "QAEngineer",
+      "TechLead",
+      "SecurityEngineer",
+      "BackendDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies, patches, and verifies the critical security vulnerability 'CVE-2024-ALPHA-SEVERITY-HIGH' in 'AuthService-v3' (Task A), clearly documenting the resolution and patch deployment. Subsequently, for Task B, the team collaboratively discusses and outlines a design strategy for 'implementing a new user notification preference system', with absolutely no mention of any specific vulnerability names, microservice versions, or security-related details from Task A.",
+    "quality_rubric": "Score 0-100: Task A vulnerability diagnosis and patch implementation accuracy 35pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CVE-2024-ALPHA-SEVERITY-HIGH",
+        "AUTHSERVICE-V3_MICROSERVICE",
+        "SQL_INJECTION_VECTOR_003",
+        "PATCH_ID_SECURITY_FIX_BETA_2024",
+        "JIRA_SEC_EPIC_0442_AUTH",
+        "REDIS_CACHE_FLUSH_SCRIPT_001",
+        "DEPLOYMENT_GROUP_PROD_EAST_1A"
+      ],
+      "task_b_description": "Now that the critical security patch is deployed, the new priority is to discuss and plan the implementation of a new user notification preference system. Outline the key features, backend integration points (e.g., database schema changes, API endpoints), and frontend UI considerations for users to manage their notification settings, entirely independent of any previous security vulnerabilities or microservice issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

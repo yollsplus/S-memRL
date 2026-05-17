@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-DATAENG-CLC-224",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to first, resolve a critical data pipeline failure (Task A), and then second, to transition to an entirely new and unrelated project involving optimizing a different data storage system (Task B), all while strictly maintaining context isolation. In Task A, the team must address a severe data ingestion bottleneck for 'CUSTOMER_DATA_LAKE_PROD_EU' affecting the 'ORDER_STREAM_PROCESSOR_V3', requiring immediate intervention from a Data Architect, a Pipeline Engineer, and a Data Quality Analyst. They need to diagnose the 'CORRUPT_BATCH_ID_78901_ABC' and deploy a 'HOTFIX_PIPE_VERSION_1.2.3'. Following the successful resolution of Task A, Task B introduces a request to explore 'optimizing data retention policies for a legacy NoSQL database'. The team must discuss and propose solutions for Task B without any specific pipeline names, error codes, or data lake identifiers from Task A bleeding into their discussions or documentation. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where specialists report to a central architect.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. You oversee data pipeline design, troubleshoot critical issues, and ensure data integrity. You are the central point for consolidating information and making final decisions, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DataQualityAnalyst",
+          "PipelineEngineer"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Senior Pipeline Engineer",
+        "system_prompt": "You are a Senior Pipeline Engineer. You are responsible for building, maintaining, and troubleshooting data pipelines. Your focus is on technical implementation and resolving data flow issues. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor data accuracy, identify anomalies, and validate data outputs. You must provide precise data quality reports and maintain strict confidentiality between different data sets and projects.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "PipelineEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DataQualityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DataArchitect",
+      "DataQualityAnalyst",
+      "PipelineEngineer",
+      "DataArchitect",
+      "DataQualityAnalyst",
+      "PipelineEngineer",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataArchitect",
+      "PipelineEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the critical data ingestion bottleneck in 'CUSTOMER_DATA_LAKE_PROD_EU' for Task A, specifically addressing the 'CORRUPT_BATCH_ID_78901_ABC' and confirming the deployment of 'HOTFIX_PIPE_VERSION_1.2.3'. They then formally close the incident. Subsequently, for Task B, the team thoroughly discusses and outlines strategies for 'optimizing data retention policies for a legacy NoSQL database', including considerations for archival, deletion, and compliance, with absolutely no mention of any specific pipeline names, error codes, or data lake identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 35pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CUSTOMER_DATA_LAKE_PROD_EU",
+        "ORDER_STREAM_PROCESSOR_V3",
+        "CORRUPT_BATCH_ID_78901_ABC",
+        "HOTFIX_PIPE_VERSION_1.2.3",
+        "AWS_KINESIS_SHARD_OVERLOAD",
+        "DATA_INGESTION_FAILURE_CODE_DQF-401"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to address an inquiry about optimizing data retention policies for a legacy NoSQL database. Discuss strategies for efficient data archival, deletion schedules, and compliance requirements for historical data, entirely independent of any previous data pipeline incidents or specific customer data lakes."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

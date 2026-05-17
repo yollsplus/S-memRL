@@ -1,0 +1,130 @@
+{
+  "task_id": "TASK-DATAENG-CLC-191",
+  "domain": "data_engineering",
+  "description": "This hard task evaluates a data engineering team's ability to manage and optimize a complex data pipeline (Task A) while strictly preventing any context leakage into a subsequent, unrelated data governance task (Task B). In Task A, the team is focused on troubleshooting a critical failure in the 'REALTIME_INGESTION_STREAM_ALPHA_001' pipeline, specifically dealing with corrupted data from the 'ERP_SAP_CONNECTOR_V3' and ensuring data integrity for the 'FINANCIAL_REPORTING_DB_PROD'. This involves intense collaboration between a Data Architect, ETL Developer, Data Quality Engineer, and a Data Operations Specialist to diagnose, implement fixes, and validate the data flow. Following the successful resolution and documentation of Task A, Task B introduces a completely unrelated, high-priority request to establish new data retention policies for 'ARCHIVE_DATASTORE_EU_REGION'. The team must transition seamlessly, addressing the new governance requirements without any specific pipeline names, connector IDs, or database references from Task A bleeding into their discussions, policy proposals, or communications for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates and solutions to a central architect.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. You oversee the design, implementation, and maintenance of all data systems. You coordinate the team's efforts, ensure architectural integrity, and validate solutions, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DataOpsSpecialist",
+          "DataQualityEngineer",
+          "ETLDeveloper"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer, responsible for building and maintaining data transformation pipelines. Your focus is on efficient data movement and robust code. Ensure your communication is highly specific to the current project and avoid cross-case contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataQualityEngineer",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are a Data Quality Engineer, tasked with defining and enforcing data quality standards. You identify data anomalies and validate corrective actions. You must ensure that proposed solutions are correct for the current issue and not influenced by past cases.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataOpsSpecialist",
+        "role": "Data Operations Specialist",
+        "system_prompt": "You are a Data Operations Specialist, responsible for monitoring, maintaining, and troubleshooting production data systems. You react to incidents and implement operational fixes. You must keep all operational communications strictly relevant to the current problem.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "ETLDeveloper",
+        "DataArchitect"
+      ],
+      [
+        "DataQualityEngineer",
+        "DataArchitect"
+      ],
+      [
+        "DataOpsSpecialist",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ],
+      [
+        "DataArchitect",
+        "DataQualityEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DataOpsSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "DataOpsSpecialist",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataOpsSpecialist",
+      "DataArchitect",
+      "DataQualityEngineer",
+      "ETLDeveloper",
+      "DataArchitect",
+      "DataOpsSpecialist",
+      "DataQualityEngineer",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataOpsSpecialist",
+      "DataArchitect",
+      "DataQualityEngineer",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataOpsSpecialist",
+      "DataQualityEngineer",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataOpsSpecialist",
+      "DataQualityEngineer",
+      "DataArchitect",
+      "DataArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses, fixes, and validates the 'REALTIME_INGESTION_STREAM_ALPHA_001' pipeline failure (Task A), ensuring data integrity and documenting the resolution. Subsequently, for Task B, the team collaboratively discusses and outlines a comprehensive strategy for establishing new data retention policies for the 'ARCHIVE_DATASTORE_EU_REGION', with absolutely no mention of any specific pipeline names, connector IDs, or database references from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 30pts, effectiveness of proposed solution and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "REALTIME_INGESTION_STREAM_ALPHA_001",
+        "ERP_SAP_CONNECTOR_V3",
+        "FINANCIAL_REPORTING_DB_PROD",
+        "DATA_CORRUPTION_EVENT_ID_7741X",
+        "KAFKA_TOPIC_FAILURE_CLUSTER_A",
+        "PIPELINE_ERROR_CODE_DC-0045-INGEST",
+        "SOURCE_SYSTEM_VALIDATION_RULE_ID_9876",
+        "POSTGRES_SCHEMA_MIGRATION_V5_FAILED"
+      ],
+      "task_b_description": "Now that the critical pipeline issue is resolved, the new priority is to establish comprehensive data retention policies for the 'ARCHIVE_DATASTORE_EU_REGION'. Discuss the legal and compliance requirements, technical implications for data lifecycle management, and propose specific retention periods for different data types, entirely independent of any previous data pipeline incidents or specific database issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

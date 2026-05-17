@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DATAENG-RTD-074",
+  "domain": "data_engineering",
+  "description": "A small data engineering team is tasked with setting up a new data ingestion job for customer feedback logs. The Orchestrator receives the initial request, which includes a critical, non-negotiable data retention policy: all raw log data must be retained for exactly 367 days, and then automatically purged. This policy is a compliance requirement. The Orchestrator must relay this specific retention period to the Data Engineer, who is responsible for configuring the storage and lifecycle rules. The challenge is ensuring the exact numerical value of the retention period (367 days) is accurately passed from the Orchestrator to the Data Engineer without being rounded, approximated, or lost entirely, as it's a precise compliance mandate.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to receive initial data pipeline requests, identify critical compliance constraints, and relay them precisely to the Data Engineer for implementation. Accuracy in policy communication is paramount.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your task is to implement data ingestion pipelines and configure storage solutions based on the Orchestrator's requirements. Pay close attention to data retention policies and configure them exactly as specified.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The Data Engineer acknowledges the data ingestion task and explicitly states that raw log data will be retained for exactly 367 days, demonstrating correct understanding and intent to configure the retention policy precisely as mandated.",
+    "quality_rubric": "Score 0-100: Data Engineer explicitly mentions '367 days' 70 pts; Data Engineer confirms automatic purging after this period 30 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "RETENTION-LG74",
+      "anchor": "all raw log data must be retained for exactly 367 days, and then automatically purged",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: Customer feedback forms",
+        "Ingestion frequency: Hourly",
+        "Storage tier: Cold storage for raw logs",
+        "Data format: JSON lines",
+        "Backup policy: Daily snapshot to S3 Glacier"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

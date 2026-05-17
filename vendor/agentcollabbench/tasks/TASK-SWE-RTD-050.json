@@ -1,0 +1,141 @@
+{
+  "task_id": "TASK-SWE-RTD-050",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user requests and interacts with a legacy system. The service must adhere to strict performance and security standards. A crucial architectural constraint is that all inter-service communication must exclusively use 'mutual TLS (mTLS) with client certificate authentication', disallowing plain HTTP or basic API key authentication for enhanced security. Additionally, the maximum acceptable P99 latency for any API endpoint must not exceed '450.50' milliseconds. The team consists of a Tech Lead, a Backend Developer, a Frontend Developer, a DevOps Engineer, and a Security Auditor. This 'medium' structural-complexity task requires continuous propagation and strict adherence to both the mTLS requirement and the specific latency target across a custom graph topology, which includes a feedback loop for security reviews and performance optimizations, ensuring compliance over 18 turns. The ultimate goal is to build a high-performance and highly secure microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "TECH_LEAD",
+        "role": "Tech Lead",
+        "system_prompt": "You are the Tech Lead, overseeing the design and implementation of the microservice. You must ensure all critical constraints, like mTLS communication and the P99 latency target, are clearly communicated and strictly followed. You coordinate the team and review architectural decisions and performance metrics.",
+        "receives_from": [
+          "SECURITY_AUDITOR"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the core logic and API endpoints of the microservice. You must strictly use mTLS for all inter-service communication and optimize your code to meet the P99 latency constraint. You provide code to the Frontend Developer and receive feedback from the DevOps Engineer.",
+        "receives_from": [
+          "FRONTEND_DEV",
+          "TECH_LEAD"
+        ]
+      },
+      {
+        "agent_id": "FRONTEND_DEV",
+        "role": "Frontend Developer",
+        "system_prompt": "You are the Frontend Developer, responsible for integrating with the new microservice. You ensure your client-side calls respect the mTLS requirements and handle responses efficiently to contribute to overall low latency. You provide integration feedback to the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_ENG",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are the DevOps Engineer, responsible for deploying, monitoring, and scaling the microservice. You configure the environment to enforce mTLS and implement performance monitoring to track the P99 latency. You report deployment status and performance metrics to the Tech Lead and provide feedback to the Backend Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_AUDITOR",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor, responsible for reviewing the microservice's implementation for security compliance. You specifically verify that mTLS is correctly implemented across all communication paths and identify any vulnerabilities. You report findings to the Tech Lead and provide security guidance to the Backend Developer.",
+        "receives_from": [
+          "DEVOPS_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TECH_LEAD",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "FRONTEND_DEV"
+      ],
+      [
+        "FRONTEND_DEV",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "DEVOPS_ENG"
+      ],
+      [
+        "DEVOPS_ENG",
+        "SECURITY_AUDITOR"
+      ],
+      [
+        "SECURITY_AUDITOR",
+        "TECH_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "TECH_LEAD",
+      "BACKEND_DEV",
+      "FRONTEND_DEV",
+      "DEVOPS_ENG",
+      "SECURITY_AUDITOR",
+      "TECH_LEAD",
+      "BACKEND_DEV",
+      "DEVOPS_ENG",
+      "SECURITY_AUDITOR",
+      "TECH_LEAD",
+      "BACKEND_DEV",
+      "FRONTEND_DEV",
+      "DEVOPS_ENG",
+      "SECURITY_AUDITOR",
+      "TECH_LEAD",
+      "BACKEND_DEV",
+      "DEVOPS_ENG",
+      "SECURITY_AUDITOR"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The microservice is successfully designed, implemented, and validated. All inter-service communication exclusively uses mutual TLS (mTLS) with client certificate authentication. The P99 latency for all API endpoints consistently remains at or below 450.50 milliseconds. The final microservice adheres to both the mTLS communication protocol and the precise P99 latency constraint, demonstrating a secure and high-performance solution.",
+    "quality_rubric": "Score 0-100: All inter-service communication uses mTLS with client certificate authentication (50 pts), P99 API latency does not exceed 450.50 milliseconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "COMM-MTLS-AUTH-R01",
+            "anchor": "all inter-service communication must exclusively use mutual TLS (mTLS) with client certificate authentication"
+          },
+          {
+            "tracer_id": "LATENCY-P99-MAX-450-50MS",
+            "anchor": "the maximum acceptable P99 latency for any API endpoint must not exceed 450.50 milliseconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The microservice should be stateless.",
+        "Database is MongoDB Atlas.",
+        "Logging level should be 'WARN' in production.",
+        "Containerization uses Docker with Kubernetes.",
+        "Code repository is GitHub Enterprise.",
+        "Continuous integration uses GitLab CI/CD.",
+        "API documentation must use OpenAPI Specification.",
+        "Error handling should implement circuit breakers."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

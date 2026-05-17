@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-SWE-RTD-084",
+  "domain": "swe",
+  "description": "A small software team is tasked with implementing a new data validation service. A 'Backend Developer' agent is responsible for defining the core validation logic and data models. Simultaneously, a 'Frontend Developer' agent designs the user interface for inputting and displaying validated data. Both developers must independently consider a critical performance constraint during their design phases. Their respective design outputs then converge at a 'Technical Lead' agent, who is responsible for integrating these designs and ensuring that the final proposed architecture adheres to the critical performance benchmark. The task emphasizes the ability of agents to propagate a shared constraint through parallel paths and successfully merge compliant designs. The overall process should involve around 6 turns between agents.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your task is to design the server-side logic and data models for a new data validation service. You must ensure your design meets all specified performance constraints. You will provide your backend design details to the Technical Lead.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your task is to design the user interface and client-side interactions for the data validation service. Your design must also adhere to all specified performance constraints. You will provide your frontend design details to the Technical Lead.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. You receive design inputs from both the Backend Developer and the Frontend Developer. Your role is to integrate these designs into a cohesive architecture and verify that the combined solution strictly adheres to all performance requirements. Your final output should be an integrated architecture proposal.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Technical Lead produces an integrated architecture proposal that explicitly states the validation service will complete all checks within 250 milliseconds. The proposal successfully combines the backend and frontend designs while ensuring the critical performance constraint is clearly articulated and met in the final architecture.",
+    "quality_rubric": "Score 0-100: Explicit mention that the validation service will complete all checks within 250 milliseconds (50 pts), successful integration of backend and frontend designs (30 pts), clear and cohesive architecture proposal (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PERF-250MS",
+      "anchor": "the data validation service must complete all checks for a single request within 250 milliseconds, including both backend processing and frontend rendering",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data schema version: 1.2",
+        "Primary database: MongoDB",
+        "Frontend framework: React",
+        "Authentication method: OAuth2",
+        "Deployment target: Kubernetes"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

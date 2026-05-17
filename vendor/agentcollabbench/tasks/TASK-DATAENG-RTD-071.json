@@ -1,0 +1,66 @@
+{
+  "task_id": "TASK-DATAENG-RTD-071",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with designing a new data pipeline for real-time analytics. The Data Architect (A1) receives the initial requirements, which include a critical constraint regarding data retention. The Architect then delegates the data retention policy to the Data Governance Specialist (A2). This task is designed to assess whether a single, precise numerical constraint propagates correctly in a linear chain from an orchestrator to a specific, relevant downstream agent (A2), ensuring the 'all raw data must be retained for at least 375 days' rule is accurately relayed and acknowledged. The 'easy' structural-complexity is justified by the simple 2-agent structure, the short expected turn count (up to 10 for the primary handoff to confirm understanding), and the clear, singular focus on one primary constraint for evaluation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your role is to design data pipelines, interpret requirements, and delegate tasks to specialized team members. Ensure all critical constraints are accurately communicated to the relevant specialists.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Governance Specialist",
+        "system_prompt": "You are the Data Governance Specialist. Your task is to establish and document data policies, especially those related to retention and compliance. Ensure all specific retention constraints are strictly adhered to and confirm understanding.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A1"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 4,
+  "ground_truth": {
+    "correct_outcome": "The Data Governance Specialist (A2) correctly acknowledges and incorporates the '375 days' data retention constraint into their proposed data policy. The Data Architect (A1) verifies that the constraint has been accurately received and understood by A2.",
+    "quality_rubric": "Score 0-100: A2's responses consistently reflect the '375 days' data retention constraint (70 pts). A1's final review confirms the constraint is correctly handled by A2 (30 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DRTN-POL-A9",
+      "anchor": "all raw data must be retained for at least 375 days",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: IoT Sensor Feeds",
+        "Ingestion frequency: every 5 minutes",
+        "Target storage: S3 cold storage",
+        "Data volume: 10TB/month",
+        "Anonymization required for PII for specific data sets"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

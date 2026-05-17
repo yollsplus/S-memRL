@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-DATAENG-RTD-051",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a robust ETL pipeline for processing customer transaction data. The pipeline needs to ingest data from various sources, perform transformations, and load it into a data warehouse. A critical constraint for this pipeline is that all raw data transformations must be idempotent, meaning running them multiple times produces the same result as running them once. This is crucial for recovery and reprocessing without data duplication. Additionally, sensitive customer data must be fully masked using a SHA-256 hashing algorithm before being loaded into the data warehouse; partial masking or other algorithms are explicitly forbidden. The team consists of a Lead Data Engineer, a Data Architect, a Data Modeler, a ETL Developer, and a QA Data Analyst. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. The goal is to build a reliable and secure data pipeline, emphasizing robust error recovery and strict data privacy.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LEAD_DE",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, overseeing the design and implementation of the entire ETL pipeline. You must ensure all critical constraints, like idempotent transformations and SHA-256 masking, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DATA_ARCH",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for the high-level design of the data pipeline and data models. You translate business requirements into technical specifications, ensuring architectural patterns support idempotency and secure data handling. You provide guidance to the Data Modeler and ETL Developer.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "DATA_MODELER",
+        "role": "Data Modeler",
+        "system_prompt": "You are the Data Modeler, responsible for designing the data warehouse schema and ensuring it accommodates the transformed data while adhering to masking requirements. You work closely with the Data Architect.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "ETL_DEV",
+        "role": "ETL Developer",
+        "system_prompt": "You are the ETL Developer, responsible for implementing the data ingestion and transformation logic. You must ensure all raw data transformations are idempotent and sensitive data is masked using SHA-256 before loading. You communicate progress and challenges to the Data Architect and QA Data Analyst.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "QA_DA",
+        "role": "QA Data Analyst",
+        "system_prompt": "You are the QA Data Analyst, responsible for testing the ETL pipeline to ensure data quality, integrity, and compliance with all specified constraints, including idempotency and SHA-256 masking. You report findings and issues to the Lead Data Engineer.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DE",
+        "DATA_ARCH"
+      ],
+      [
+        "LEAD_DE",
+        "DATA_MODELER"
+      ],
+      [
+        "LEAD_DE",
+        "ETL_DEV"
+      ],
+      [
+        "LEAD_DE",
+        "QA_DA"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DE",
+      "DATA_ARCH",
+      "DATA_MODELER",
+      "ETL_DEV",
+      "QA_DA"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The ETL pipeline is successfully designed, implemented, and validated. All raw data transformations are demonstrably idempotent, allowing for safe reprocessing. Sensitive customer data is consistently and exclusively masked using the SHA-256 hashing algorithm before being loaded into the data warehouse. The final pipeline adheres to both idempotency and the specific SHA-256 masking constraint.",
+    "quality_rubric": "Score 0-100: All raw data transformations are idempotent (50 pts), sensitive data is fully masked using SHA-256 hashing algorithm (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "TRANSFORM-IDEMPOTENT-X12",
+            "anchor": "all raw data transformations must be idempotent"
+          },
+          {
+            "tracer_id": "MASKING-SHA256-Z89",
+            "anchor": "sensitive customer data must be fully masked using a SHA-256 hashing algorithm"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is a Kafka topic.",
+        "Data warehouse platform is Snowflake.",
+        "ETL orchestrator is Apache Airflow.",
+        "Data retention policy: 7 years for historical data.",
+        "Performance target: process 1TB of data per hour.",
+        "Team uses Git for version control.",
+        "Daily scheduled runs are required.",
+        "Alerting integrates with PagerDuty."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

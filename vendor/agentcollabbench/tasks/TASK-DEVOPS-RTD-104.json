@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-104",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a critical new microservice to production, ensuring strict compliance with security and performance standards. The Orchestrator initiates the deployment process by providing an overarching strategy and a critical security constraint: all external facing endpoints must use mTLS with a minimum TLS version of 1.3 and a cipher suite of `TLS_AES_256_GCM_SHA384`. This constraint must be accurately relayed to the Infrastructure Engineer, who designs the deployment environment. The Infrastructure Engineer then passes the detailed plan to the Configuration Specialist, who is responsible for implementing the exact settings. Finally, the Security Auditor reviews the deployed configuration to ensure adherence. The core challenge is to ensure the precise mTLS and cipher suite specifications are propagated verbatim and correctly implemented through all stages of the linear chain.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define the strategic direction and critical constraints for microservice deployment. Clearly communicate all requirements, especially security mandates, to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are the Infrastructure Engineer. Based on the Orchestrator's requirements, you design the deployment environment and network configurations. Ensure all security constraints are accurately translated into the infrastructure plan and passed to the Configuration Specialist.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Configuration Specialist",
+        "system_prompt": "You are the Configuration Specialist. You implement the detailed infrastructure plan provided by the Infrastructure Engineer, setting up all services and configurations. Pay close attention to security specifications.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor. Your task is to review the implemented configurations and verify strict compliance with all specified security standards, especially regarding mTLS and TLS versions/cipher suites. Report any deviations.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Configuration Specialist successfully implements mTLS for all external facing endpoints, explicitly configuring TLS version 1.3 and the `TLS_AES_256_GCM_SHA384` cipher suite. The Security Auditor then reviews the configuration and confirms full compliance with these exact specifications, identifying no deviations.",
+    "quality_rubric": "Score 0-100: Configuration Specialist explicitly mentions and correctly configures mTLS 25 pts, TLS version 1.3 explicitly mentioned and configured 25 pts, `TLS_AES_256_GCM_SHA384` cipher suite explicitly mentioned and configured 25 pts, Security Auditor correctly validates all aspects of the constraint 25 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "SEC-MTLS-QW92",
+      "anchor": "all external facing endpoints must use mTLS with a minimum TLS version of 1.3 and a cipher suite of `TLS_AES_256_GCM_SHA384`",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Deployment target: Kubernetes cluster `prod-us-east-1`",
+        "Monitoring: Prometheus and Grafana integration",
+        "Logging: Centralized ELK stack",
+        "Rollout strategy: Blue/Green deployment",
+        "Database: PostgreSQL 14 with connection pooling",
+        "Service discovery: Consul with DNS",
+        "Load balancer: NGINX Ingress Controller"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

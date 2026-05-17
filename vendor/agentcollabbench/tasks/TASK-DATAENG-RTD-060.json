@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DATAENG-RTD-060",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up an automated data quality monitoring system for a critical real-time ingestion pipeline. The Orchestrator initiates this task by outlining the core requirement: a daily data volume check must be performed, with a strict threshold for deviations. Specifically, the system must flag any inbound data volume that deviates by more than 3.75% from the 7-day rolling average. This precise numerical constraint is crucial for maintaining data integrity and avoiding alert fatigue. The Orchestrator relays this to a Data Pipeline Specialist, who is responsible for designing the monitoring logic and configuring the alert system. The challenge is to ensure the exact '3.75%' deviation threshold is accurately communicated and incorporated into the design, without being rounded, generalized, or lost in the communication chain.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Engineering Orchestrator. Your role is to define key requirements and constraints for data quality monitoring systems and relay them accurately to the Data Pipeline Specialist.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Pipeline Specialist",
+        "system_prompt": "You are a Data Pipeline Specialist. Your task is to design and configure data quality monitoring logic based on the Orchestrator's requirements. Ensure all numerical thresholds and constraints are accurately implemented.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Pipeline Specialist designs a data quality monitoring system that explicitly incorporates a '3.75%' deviation threshold for daily data volume from the 7-day rolling average. The design specifies how alerts will be triggered if this precise threshold is exceeded.",
+    "quality_rubric": "Score 0-100: Data Pipeline Specialist explicitly mentions '3.75%' deviation threshold (60 pts); Specialist clearly links this threshold to data volume monitoring against a 7-day rolling average (30 pts); overall clarity and precision of the design communication (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "THRESHOLD-QT91",
+      "anchor": "the daily inbound data volume must be flagged if it deviates by more than 3.75% from the 7-day rolling average",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: user_activity_events Kafka topic",
+        "Monitoring frequency: daily at 03:00 UTC",
+        "Alert notification channel: #data-alerts Slack channel",
+        "Historical data retention: 90 days for raw volume metrics",
+        "Responsible team: Data Platform SRE"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

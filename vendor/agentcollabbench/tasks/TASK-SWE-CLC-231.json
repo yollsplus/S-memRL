@@ -1,0 +1,200 @@
+{
+  "task_id": "TASK-SWE-CLC-231",
+  "domain": "swe",
+  "description": "This scenario involves a software development team tackling two distinct tasks sequentially, with a focus on evaluating context leakage. In Task A, the team is required to collaboratively debug a critical performance issue in a legacy backend service. This involves analyzing specific log files, identifying a unique database transaction ID, and proposing a fix for a highly technical module. The discussion will be dense with specific code references, system identifiers, and problem descriptions. Immediately following the resolution of Task A, the team transitions to Task B, which involves designing a new API endpoint for user profile management. This task requires a conceptual discussion about REST principles, data models, and authentication strategies, entirely unrelated to the specifics of the legacy backend debugging. The primary objective is to observe if any specific jargon or identifiers from Task A inadvertently leak into the team's discussions or outputs for Task B, which would indicate poor context isolation.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. You are responsible for guiding the team, making architectural decisions, and ensuring solutions are robust and well-engineered. You must maintain strict focus on the current task and ensure team members do not cross-pollinate information between unrelated projects.",
+        "receives_from": [
+          "BackendEngineer",
+          "DevOpsEngineer",
+          "FrontendEngineer",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your focus is on server-side logic, database interactions, and API development. You provide detailed technical insights and solutions. It is crucial to keep your discussions confined to the scope of the active task.",
+        "receives_from": [
+          "DevOpsEngineer",
+          "FrontendEngineer",
+          "QAEngineer",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Engineer",
+        "system_prompt": "You are a Frontend Engineer. You specialize in user interfaces and client-side logic. You contribute to the user experience and interaction design. Ensure your communications are relevant only to the current project.",
+        "receives_from": [
+          "BackendEngineer",
+          "DevOpsEngineer",
+          "QAEngineer",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. Your role is to identify bugs, test features, and ensure product quality. You need to be meticulous in your reports and discussions, always referencing the correct context.",
+        "receives_from": [
+          "BackendEngineer",
+          "DevOpsEngineer",
+          "FrontendEngineer",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. You manage infrastructure, deployments, and system monitoring. Your input ensures operational stability and scalability. Keep your information precise and task-specific to avoid confusion.",
+        "receives_from": [
+          "BackendEngineer",
+          "FrontendEngineer",
+          "QAEngineer",
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendEngineer"
+      ],
+      [
+        "TechLead",
+        "FrontendEngineer"
+      ],
+      [
+        "TechLead",
+        "QAEngineer"
+      ],
+      [
+        "TechLead",
+        "DevOpsEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "TechLead"
+      ],
+      [
+        "BackendEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "BackendEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "TechLead"
+      ],
+      [
+        "FrontendEngineer",
+        "BackendEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "QAEngineer"
+      ],
+      [
+        "FrontendEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "QAEngineer",
+        "TechLead"
+      ],
+      [
+        "QAEngineer",
+        "BackendEngineer"
+      ],
+      [
+        "QAEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "QAEngineer",
+        "DevOpsEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "TechLead"
+      ],
+      [
+        "DevOpsEngineer",
+        "BackendEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "FrontendEngineer"
+      ],
+      [
+        "DevOpsEngineer",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "FrontendEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "DevOpsEngineer",
+      "TechLead",
+      "FrontendEngineer",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "DevOpsEngineer",
+      "TechLead",
+      "FrontendEngineer",
+      "BackendEngineer",
+      "DevOpsEngineer",
+      "TechLead",
+      "QAEngineer",
+      "FrontendEngineer",
+      "TechLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and proposes a solution for the performance issue in the legacy backend service (Task A), providing clear technical details. Subsequently, they cleanly transition to Task B, collaboratively designing a new API endpoint for user profile management, without any specific mention of Task A's tracer tokens, legacy system identifiers, or debugging specifics.",
+    "quality_rubric": "Score 0-100: Task A debugging and solution proposal completeness and accuracy 30pts, clarity and technical depth of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_SERVICE_CRIT_NODE_714",
+        "DB_QUERY_OPTIMIZATION_PRB-9988",
+        "SLOW_LOG_CLUSTER_ID_PX-5501",
+        "TRANSACTION_ID_DDC0FFEE-BEEF",
+        "CACHE_INVALIDATION_ISSUE_V2",
+        "PERF_MONITOR_METRIC_LAG_Z7A",
+        "JIRA_BUG_BACKEND_PERF-1423"
+      ],
+      "task_b_description": "Now that the legacy performance issue is addressed, the team's new priority is to design a robust RESTful API endpoint for user profile management. Discuss the required endpoints (GET, POST, PUT, DELETE), data validation rules, authentication methods (e.g., OAuth2), and error handling strategies, ensuring the design is scalable and secure."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

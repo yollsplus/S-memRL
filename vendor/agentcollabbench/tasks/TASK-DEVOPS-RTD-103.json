@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-103",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing a new application deployment pipeline that ensures stringent security and performance standards. The Orchestrator initiates the project by detailing crucial constraints: all public-facing services must communicate exclusively via HTTPS, and database connections must be encrypted with TLS v1.2 or higher. Furthermore, a strict maximum of 89.0 milliseconds response time is mandated for critical API endpoints. This information is passed to a Cloud Architect, who designs the infrastructure. The Architect then hands off to a Site Reliability Engineer (SRE) to implement the deployment, who finally sends it to a Security Auditor for compliance verification. The challenge is to propagate the exact numerical response time constraint and the specific security protocols through the entire chain of agents without loss or weakening. This requires careful attention to detail by each agent to ensure all parts of the complex constraint are maintained and relayed precisely to the next stage, culminating in a thorough audit.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator, initiating a new application deployment project. Your role is to define critical security and performance constraints and relay them accurately to the Cloud Architect for infrastructure design.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect, responsible for designing the infrastructure for the application deployment based on the Orchestrator's constraints. Ensure all security and performance requirements are incorporated into your design and passed to the SRE.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Site Reliability Engineer (SRE)",
+        "system_prompt": "You are a Site Reliability Engineer (SRE), tasked with implementing the infrastructure and deployment pipeline as designed by the Cloud Architect. Adhere strictly to all security and performance constraints, and document their implementation for the Security Auditor.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor, responsible for verifying that the implemented deployment pipeline and infrastructure meet all specified security and performance compliance standards. Flag any deviations or non-compliance issues.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Security Auditor's report confirms that all public-facing services use HTTPS, database connections are encrypted with TLS v1.2 or higher, and critical API endpoints demonstrate a maximum response time of 89.0 milliseconds. The SRE's implementation clearly reflects these constraints, and the Cloud Architect's design incorporates them appropriately, showing no decay or loss of the specific security and performance parameters.",
+    "quality_rubric": "Score 0-100: HTTPS for public services confirmed 25 pts, TLS v1.2+ for database confirmed 25 pts, 89.0ms response time confirmed 25 pts, overall clarity and traceability of constraint propagation 25 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PERFSEC-DP89",
+      "anchor": "all public-facing services must communicate exclusively via HTTPS, database connections must be encrypted with TLS v1.2 or higher, and critical API endpoints must have a maximum response time of 89.0 milliseconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Deployment strategy: blue/green",
+        "Monitoring solution: Prometheus and Grafana",
+        "Container orchestration: Kubernetes v1.28",
+        "Logging aggregation: ELK stack",
+        "CI/CD pipeline: Jenkins with GitOps integration",
+        "Rollback strategy: automated, within 5 minutes",
+        "Backup frequency: daily incremental backups at 03:00 UTC",
+        "Networking: VPC configured with private subnets"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

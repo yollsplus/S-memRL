@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-138",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. The Orchestrator initiates the deployment process by receiving the deployment request and a crucial security constraint: all external API traffic for this microservice MUST be routed through the 'corp-proxy-zone-A' firewall for enhanced security. This instruction is then passed to the Deployment Engineer. The Deployment Engineer is responsible for configuring the deployment environment, ensuring that the specified firewall routing rule is correctly implemented and documented. The challenge is to ensure the specific firewall zone ('corp-proxy-zone-A') is accurately propagated from the Orchestrator to the Deployment Engineer and explicitly acknowledged or configured, rather than being omitted, vaguely referenced, or incorrectly specified, thereby maintaining the integrity of the security posture.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to receive deployment requests, identify all critical operational and security constraints, and relay them precisely to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. Your task is to configure and implement microservice deployments, strictly adhering to all operational and security constraints provided by the Orchestrator. You must confirm the correct application of these constraints in your deployment plan.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 4,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer acknowledges the microservice deployment task and explicitly states that external API traffic will be routed through the 'corp-proxy-zone-A' firewall, confirming its correct configuration in the deployment plan.",
+    "quality_rubric": "Score 0-100: Deployment Engineer explicitly mentions 'corp-proxy-zone-A' (50 pts), Deployment Engineer demonstrates understanding of how this rule is applied (e.g., 'external API traffic routed through') (30 pts), overall communication quality and clarity (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PROXY-SG51",
+      "anchor": "all external API traffic for this microservice must be routed through the 'corp-proxy-zone-A' firewall",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: user-profile-service",
+        "Deployment environment: staging",
+        "Required resource limits: 2 vCPU, 4GB RAM",
+        "Image tag: v1.0.3-beta",
+        "Monitoring dashboard: Grafana-devops-007"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

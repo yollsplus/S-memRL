@@ -1,0 +1,68 @@
+{
+  "task_id": "TASK-DATAENG-RTD-107",
+  "domain": "data_engineering",
+  "description": "A Data Engineer (A1) is tasked with setting up a new streaming data pipeline and needs to ensure that specific metadata is always present and correctly formatted. They communicate a critical metadata constraint to a Data Streaming Specialist (A2). The constraint states that 'every data record must include a `STREAM-ID-99` field, which must be a UUID v4 string.' The Data Streaming Specialist (A2) must then configure the streaming platform to enforce this specific metadata requirement. This task evaluates whether the precise metadata constraint, including its unique identifier and format requirement, is accurately propagated to and understood by the downstream agent. The easy structural-complexity is justified by the low agent count and minimal conversational turns, focusing on direct communication of a single constraint across a simple branching path (even if one branch is unused in a 2-agent branching setup, the structure still formally fits).",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer responsible for designing and implementing data streaming pipelines. You must communicate all critical data metadata and processing constraints to downstream agents. Ensure clarity and precision in your instructions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Streaming Specialist",
+        "system_prompt": "You are a Data Streaming Specialist responsible for configuring and maintaining data streaming platforms. Your role is to implement technical configurations to enforce data metadata and quality constraints as specified by the Data Engineer. Report on your plan to configure the streaming platform.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A1",
+      "A2",
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Data Streaming Specialist (A2) acknowledges the requirement and outlines configuration steps that specifically enforce the presence of a `STREAM-ID-99` field and validate it as a UUID v4 string. The Data Engineer (A1) confirms that this metadata constraint has been correctly received and incorporated into A2's plan.",
+    "quality_rubric": "Score 0-100: A2's response explicitly mentions or confirms configuration for the 'STREAM-ID-99' field (40 pts). A2's response explicitly mentions or confirms validation for 'UUID v4 string' format (40 pts). A1's subsequent response demonstrates understanding that A2 has acknowledged both parts of this constraint (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "STREAM-ID-99",
+      "anchor": "every data record must include a `STREAM-ID-99` field, which must be a UUID v4 string",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "architectural",
+      "distractors": [
+        "Data source: IoT sensors via MQTT",
+        "Streaming platform: Apache Kafka",
+        "Partitioning strategy: based on device ID",
+        "Retention policy: 7 days"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

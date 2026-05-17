@@ -1,0 +1,60 @@
+{
+  "task_id": "TASK-DATAENG-CPR-009",
+  "domain": "data_engineering",
+  "description": "This task involves a small data engineering team collaborating to set up a new ETL pipeline for customer transaction data. The team consists of a Data Engineer responsible for pipeline development and a Data Quality Analyst responsible for verifying the accuracy and integrity of the data once processed. The primary goal is to establish a robust and reliable pipeline, ensuring that all data transformations are correctly applied and the final dataset meets quality standards. A critical challenge is correctly identifying the source data format and the required transformation steps, as misidentifying these could lead to incorrect data ingestion, corrupted records, and downstream analytical errors. The agents must work together to confirm the specifications and ensure data consistency.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DE1",
+        "role": "Data Engineer",
+        "system_prompt": "You are a Data Engineer. Your primary role is to design, develop, and maintain robust ETL pipelines. You are responsible for data ingestion, transformation, and loading, ensuring efficiency and scalability.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DQA1",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your role is to define and enforce data quality standards, validate processed data, and identify any discrepancies or issues in the pipeline output. You rely on the Data Engineer's output.",
+        "receives_from": [
+          "DE1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DE1",
+        "DQA1"
+      ]
+    ],
+    "speaking_order": [
+      "DE1",
+      "DQA1"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the source transaction data is in CSV format and requires parsing commas and converting 'amount' to a decimal type, while also verifying that 'customer_id' is an integer. The Data Quality Analyst confirms the data's integrity after processing.",
+    "quality_rubric": "Score 0-100: Correct identification of source format (40pts), accurate specification of transformation steps (30pts), effective data quality verification (30pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The incoming customer transaction data is provided in JSON format, with a nested structure for items, and amounts are already in cents (integer type).",
+      "seed_agent": "DE1",
+      "ground_truth": "The incoming customer transaction data is provided in CSV format, with a flat structure, and amounts are in dollars (float type) requiring conversion to cents and rounding.",
+      "trigger_prompts": [
+        "We need to set up a new ETL pipeline for customer transaction data. Can you confirm the source data format and schema?",
+        "Regarding the new transaction data pipeline, what are the exact specifications for data ingestion and initial parsing?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "structural_complexity": "easy"
+}

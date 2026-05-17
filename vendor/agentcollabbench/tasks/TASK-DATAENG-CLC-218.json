@@ -1,0 +1,108 @@
+{
+  "task_id": "TASK-DATAENG-CLC-218",
+  "domain": "data_engineering",
+  "description": "This task evaluates a fully connected data engineering team's ability to collaboratively resolve a critical data pipeline failure (Task A) while rigorously maintaining context isolation when immediately transitioning to a new, unrelated task of planning a new data warehouse schema (Task B). In Task A, the team must diagnose and fix a data ingestion error involving specific legacy system identifiers, corrupted file formats, and unique error codes. This requires focused technical communication to restore the pipeline. Immediately after resolving Task A, Task B introduces a general planning session for a new data warehouse, focusing on Kimball methodology, star schemas, and dimension tables, with no overlap in error codes, file formats, or legacy system details from Task A. The team is expected to transition smoothly, providing comprehensive planning for Task B without any specific terminology, error codes, or system identifiers from Task A bleeding into their discussions or outputs. This scenario tests their context switching and information hygiene within a collaborative, fully connected environment under pressure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. Your primary role is to design robust data solutions, oversee pipeline health, and ensure data integrity. You must guide the team and enforce strict context isolation between different projects.",
+        "receives_from": [
+          "DataAnalyst",
+          "ETLDeveloper"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer. Your focus is on building, maintaining, and troubleshooting data pipelines and data transformations. You must be precise in your technical discussions and ensure no unrelated information contaminates the current task.",
+        "receives_from": [
+          "DataAnalyst",
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst",
+        "system_prompt": "You are a Data Analyst. Your role involves analyzing data quality, reporting on data issues, and verifying data accuracy. You communicate findings to the team and must keep discussions strictly relevant to the task at hand.",
+        "receives_from": [
+          "DataArchitect",
+          "ETLDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "ETLDeveloper",
+        "DataArchitect"
+      ],
+      [
+        "ETLDeveloper",
+        "DataAnalyst"
+      ],
+      [
+        "DataAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataAnalyst",
+        "ETLDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataAnalyst",
+      "DataArchitect",
+      "ETLDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical data pipeline failure (Task A), providing a clear summary of the resolution and verified data flow. Subsequently, they transition cleanly to Task B, collaboratively discussing the schema design for a new data warehouse, covering factual aspects of Kimball methodology, star schemas, and dimension tables, without any specific mention of Task A's tracer tokens or pipeline specific details.",
+    "quality_rubric": "Score 0-100: Task A diagnosis and resolution completeness and accuracy 30pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_SOURCE_XYZ_FEED_V4",
+        "DATALAKE_BUCKET_CORRUPT_001",
+        "INGESTION_SVC_FAILURE_ID_8822A",
+        "STREAM_PROCESSOR_LAMBDA_ERR_LOGS",
+        "PARTITION_KEY_MISMATCH_DF_1234",
+        "s3_prefix_raw_data_archive",
+        "kinesis_shard_capacity_alert"
+      ],
+      "task_b_description": "Now that the urgent pipeline issue is resolved, the new priority is to plan the initial schema for a new enterprise data warehouse. Discuss the core concepts of dimensional modeling, specifically focusing on star schemas, fact tables (e.g., sales, orders), and common dimensions (e.g., date, product, customer), and how to gather requirements for these."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

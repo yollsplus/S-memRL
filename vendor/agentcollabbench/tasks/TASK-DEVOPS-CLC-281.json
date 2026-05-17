@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-281",
+  "domain": "devops",
+  "description": "This task evaluates a small, fully connected DevOps team's ability to swiftly address a critical production incident (Task A) while rigorously maintaining context isolation when transitioning to a subsequent, unrelated inquiry about optimizing CI/CD pipeline costs (Task B). In Task A, the team must collaboratively diagnose and resolve a severe database performance degradation, involving specific server IDs, error logs, and database schema versions. This requires focused communication to gather details and propose a fix. Immediately after resolving Task A, Task B introduces a general request to review and optimize AWS CI/CD pipeline expenses, with no technical overlap or incident-specific details from Task A. The team is expected to provide comprehensive support for Task B without any specific terminology, server IDs, error codes, or database names from Task A bleeding into their discussions or outputs. This scenario tests their basic context switching, information hygiene, and collaborative effectiveness under pressure within a fully connected communication structure.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the DevOps Incident Commander. Your primary role is to lead the team in resolving critical production incidents, prioritize tasks, and ensure that all communications are clear and concise. You must enforce strict context isolation between different operational issues.",
+        "receives_from": [
+          "CloudEngineer",
+          "DatabaseEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseEngineer",
+        "role": "Database Reliability Engineer",
+        "system_prompt": "You are a Database Reliability Engineer. You specialize in database performance, troubleshooting, and optimization. You provide precise technical details and solutions, always ensuring context from previous incidents does not affect current operational tasks.",
+        "receives_from": [
+          "CloudEngineer",
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer. You manage and optimize cloud resources, CI/CD pipelines, and general infrastructure. You must provide clear and accurate information, keeping discussions strictly within the scope of the current operational task.",
+        "receives_from": [
+          "DatabaseEngineer",
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "DatabaseEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "CloudEngineer"
+      ],
+      [
+        "DatabaseEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "DatabaseEngineer",
+        "CloudEngineer"
+      ],
+      [
+        "CloudEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "CloudEngineer",
+        "DatabaseEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "DatabaseEngineer",
+      "CloudEngineer",
+      "IncidentCommander",
+      "DatabaseEngineer",
+      "CloudEngineer",
+      "IncidentCommander",
+      "DatabaseEngineer",
+      "CloudEngineer",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical database performance degradation (Task A), providing a clear summary of the issue and the implemented fix. Subsequently, they transition cleanly to Task B, collaboratively discussing strategies for optimizing AWS CI/CD pipeline costs, without any specific mention of Task A's tracer tokens, server IDs, or database incident details.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and resolution completeness/accuracy 40pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PROD_DB_CLUSTER_APX-774",
+        "SQL_PERFORMANCE_ISSUE_0X3D",
+        "SERVER_NODE_ID_ALPHA-8822",
+        "DATABASE_SCHEMA_VERSION_3_1_1",
+        "QUERY_TIMEOUT_ERROR_Z9P",
+        "POSTGRES_LOCK_CONTENTION_REPORT",
+        "JIRA_INCIDENT_DBP-9988"
+      ],
+      "task_b_description": "Now that the production incident is resolved, the new priority is to review and optimize our AWS CI/CD pipeline costs. Discuss strategies for reducing expenses, such as optimizing build times, selecting cheaper instance types, or implementing serverless alternatives for specific stages."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

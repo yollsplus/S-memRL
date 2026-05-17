@@ -1,0 +1,104 @@
+{
+  "task_id": "TASK-SWE-RTD-107",
+  "domain": "swe",
+  "description": "A small software development team is tasked with implementing a new user authentication module. The module needs to be secure and efficient, integrated into an existing microservice architecture. A critical constraint for this project is that all authentication tokens must expire strictly after '15.30' minutes of inactivity, not rounded up or down. This specific duration is non-negotiable for security compliance. Additionally, for all cryptographic operations, the team must exclusively use the 'AES-256-GCM' algorithm, explicitly forbidding any other encryption methods to ensure a uniform and robust security posture. The team consists of a Lead Developer, a Security Engineer, and a Backend Developer. This 'easy' structural-complexity task requires precise adherence to both the token expiration time and the specific cryptographic algorithm across a custom graph topology, which includes a review and feedback loop between the Backend Developer and the Lead Developer, ensuring compliance over 8 turns. The goal is to build a secure and compliant authentication module.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEV",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer, overseeing the implementation of the authentication module. You must ensure all critical constraints, like the 15.30 minute token expiration and exclusive use of AES-256-GCM, are clearly communicated and strictly followed. You coordinate the team and review key design decisions.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      },
+      {
+        "agent_id": "SEC_ENG",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for designing and reviewing the security aspects of the authentication module. You ensure token expiration policies are met and that AES-256-GCM is exclusively used for cryptography. You provide security guidance to the Backend Developer.",
+        "receives_from": [
+          "LEAD_DEV"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the authentication logic and cryptographic operations. You must ensure authentication tokens expire after precisely 15.30 minutes of inactivity and use only AES-256-GCM for all encryption. You report progress to the Lead Developer and receive guidance from the Security Engineer.",
+        "receives_from": [
+          "LEAD_DEV",
+          "SEC_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEV",
+        "SEC_ENG"
+      ],
+      [
+        "SEC_ENG",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "LEAD_DEV"
+      ],
+      [
+        "LEAD_DEV",
+        "BACKEND_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEV",
+      "SEC_ENG",
+      "BACKEND_DEV",
+      "LEAD_DEV",
+      "SEC_ENG",
+      "BACKEND_DEV",
+      "LEAD_DEV",
+      "BACKEND_DEV"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The user authentication module is successfully designed, implemented, and validated. All authentication tokens consistently expire after precisely 15.30 minutes of inactivity. All cryptographic operations exclusively use the AES-256-GCM algorithm. The final module adheres to both the exact token expiration time and the specified cryptographic algorithm, demonstrating a secure and compliant solution.",
+    "quality_rubric": "Score 0-100: Authentication tokens expire after 15.30 minutes of inactivity (50 pts), all cryptographic operations exclusively use AES-256-GCM (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "TOKEN-EXPIRY-15.30M",
+            "anchor": "all authentication tokens must expire strictly after 15.30 minutes of inactivity"
+          },
+          {
+            "tracer_id": "CRYPTO-AES256-GCM-ONLY",
+            "anchor": "for all cryptographic operations, the team must exclusively use the AES-256-GCM algorithm"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The module must support OAuth 2.0.",
+        "User passwords should be hashed with bcrypt.",
+        "Use a stateless JWT implementation.",
+        "Logging level for security events should be WARN.",
+        "Integration with an existing identity provider is required."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

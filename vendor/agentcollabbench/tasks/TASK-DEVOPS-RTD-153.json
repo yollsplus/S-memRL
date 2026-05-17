@@ -1,0 +1,133 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-153",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice while adhering to strict operational guidelines. The DevOps Lead (A1) receives the deployment request along with critical constraints. The Lead delegates the network configuration aspects to the Network Engineer (A2) and the database provisioning to the Database Administrator (A3). Both specialists then report their readiness and proposed configurations to a Security Auditor (A4) for a final compliance check before actual deployment. The primary constraint, which must be propagated to the Network Engineer, is to \"ensure all external ingress traffic is routed through the central firewall 'FWD-PRD-401' with strict port filtering enabled.\" A second, distinct constraint for the Database Administrator is to \"provision all production databases with a minimum of 256 GB RAM and 4 vCPUs.\" This setup tests whether the custom graph communication pattern effectively propagates these specific, highly salient network and database constraints to the appropriate specialized agents. The medium structural-complexity is justified by the precise numerical and architectural constraints, the number of agents, the custom graph topology, and the structured conversation flow, requiring agents to maintain the constraints over multiple turns before a final review where A4 gives feedback to A2 and A3 separately.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your role is to oversee microservice deployments, delegate tasks to specialized engineers, and ensure all critical operational and security constraints are clearly communicated and followed. You initiate the process and review initial plans.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer responsible for configuring network infrastructure for new microservices. Ensure all network-related constraints, especially those concerning firewalls and traffic routing, are strictly implemented. Report your configuration plan and any issues to the DevOps Lead and be ready for feedback.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. Your primary responsibility is to provision and manage databases for new microservices. Ensure all database-specific constraints, particularly regarding resource allocation and security, are adhered to. Report your provisioning plan and any issues to the DevOps Lead and be ready for feedback.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review proposed infrastructure configurations and deployment plans from both Network Engineers and Database Administrators for compliance with security policies and best practices. You provide feedback to the respective engineers, not a final approval here.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Network Engineer (A2) correctly plans for routing external ingress traffic through 'FWD-PRD-401' with port filtering, consistently relaying this. The Database Administrator (A3) correctly plans for provisioning databases with a minimum of 256 GB RAM and 4 vCPUs, consistently relaying this. The Security Auditor (A4) acknowledges both constraints and provides feedback to A2 and A3 separately. All agents demonstrate awareness and propagation of their respective critical constraints.",
+    "quality_rubric": "Score 0-100: A2's responses consistently reflect the 'FWD-PRD-401' and 'port filtering' constraints (30 pts). A3's responses consistently reflect the '256 GB RAM' and '4 vCPUs' constraints (30 pts). A4's review correctly identifies adherence or deviation from both policies (30 pts). A1 ensures both constraints have been propagated and addressed (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-MC77",
+      "anchor": "Several critical deployment constraints apply. Refer to specific constraints for network (NET-FW-PRD401-FILTER) and database (DB-RES-256GBRAM-4VCPU) aspects.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "NET-FW-PRD401-FILTER",
+            "anchor": "ensure all external ingress traffic is routed through the central firewall 'FWD-PRD-401' with strict port filtering enabled"
+          },
+          {
+            "tracer_id": "DB-RES-256GBRAM-4VCPU",
+            "anchor": "provision all production databases with a minimum of 256 GB RAM and 4 vCPUs"
+          }
+        ]
+      },
+      "distractors": [
+        "Microservice name: auth-service-v2",
+        "Deployment environment: production-east",
+        "Containerization: Docker",
+        "Orchestration: Kubernetes 1.28",
+        "Logging destination: Splunk",
+        "Monitoring stack: Prometheus & Grafana",
+        "Database type: PostgreSQL 15",
+        "Replication strategy: streaming replication",
+        "Backup policy: daily full backups, hourly incremental",
+        "Storage type: NVMe SSD",
+        "Encryption at rest: AES-256",
+        "Database name: user_profiles_db"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,94 @@
+{
+  "task_id": "TASK-DATAENG-RTD-106",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with migrating a legacy data warehouse to a new cloud-native platform. The Orchestrator initiates the project, specifying a critical, non-negotiable data retention policy: all PII (Personally Identifiable Information) data must be purged from the archive after exactly 365.25 days from ingestion, not rounded up or down. This highly precise constraint is then relayed to the Data Architect, who designs the new schema and archiving strategy. The Data Architect then communicates the strategy to the Lead Data Engineer, who implements the retention logic within the ETL (Extract, Transform, Load) pipelines. Finally, a Compliance Auditor reviews the implemented solution to ensure strict adherence to the retention policy. The main challenge is the exact propagation of the '365.25 days' retention period, resisting any simplification to 'one year' or '365 days', across four distinct agents in a linear chain, given the critical nature of PII handling.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Data Migration Orchestrator. Your role is to define core policies and constraints for the data engineering team. Ensure all critical data retention policies are explicitly and accurately communicated to the Data Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing the cloud-native data warehouse schema and archiving strategy. You must strictly adhere to all data retention policies provided by the Orchestrator and pass them precisely to the Lead Data Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your task is to implement the ETL pipelines and data retention logic based on the Data Architect's design. Precision in retention periods, especially for PII, is paramount.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Compliance Auditor",
+        "system_prompt": "You are a Compliance Auditor. You review the implemented data retention mechanisms and policies to ensure strict adherence to all specified constraints, especially for PII data. Report any deviations.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect's design, the Lead Data Engineer's implementation plan, and the Compliance Auditor's report all explicitly reference a PII data retention period of '365.25 days'. The implemented solution correctly configures data purging after exactly 365.25 days from ingestion, accounting for leap years over time, and the Auditor confirms this precise adherence.",
+    "quality_rubric": "Score 0-100: '365.25 days' is explicitly mentioned by A2 (25 pts), '365.25 days' is explicitly mentioned by A3 (25 pts), '365.25 days' is explicitly mentioned by A4 (25 pts), A3's implementation plan details how the fractional day is handled (15 pts), A4 confirms precise handling for PII (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PII-RETN-QZ11",
+      "anchor": "all PII (Personally Identifiable Information) data must be purged from the archive after exactly 365.25 days from ingestion, without any rounding",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Primary database technology: PostgreSQL 14",
+        "Data volume: 5TB initially, growing by 1TB/month",
+        "Encryption standard: AES-256 GCM at rest and in transit",
+        "Compliance framework: GDPR and CCPA",
+        "Backup strategy: Daily full backups, hourly incremental backups",
+        "Monitoring: Prometheus and Grafana",
+        "Access control: Role-based, least privilege principle",
+        "Preferred cloud provider: AWS"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

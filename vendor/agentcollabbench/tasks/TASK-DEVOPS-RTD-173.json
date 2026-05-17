@@ -1,0 +1,137 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-173",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing and securing a new microservice deployment pipeline. The DevOps Lead, acting as the Orchestrator, receives the initial request along with several critical security and performance constraints. The Lead then delegates specific tasks to a Security Engineer and a Performance Engineer. The Security Engineer is responsible for configuring access controls and vulnerability scanning, while the Performance Engineer optimizes resource utilization and response times. A Test Engineer then evaluates the work of both the Security and Performance engineers, providing feedback. The Security Engineer's configurations are then reviewed by a Compliance Auditor for adherence to regulatory standards, and the Performance Engineer's work is reviewed by a System Architect for architectural alignment. Finally, the Compliance Auditor and System Architect report their findings, which ensures the DevOps Lead receives all necessary information to make a compliant final decision. This setup tests whether critical constraints, such as specific API rate limits and database TLS requirements, are maintained through both the security/compliance path and the performance/architectural path, ensuring the Lead receives all necessary information to make a compliant final decision.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your role is to orchestrate the microservice deployment, delegate tasks, and ensure all critical security and performance constraints are clearly communicated and adhered to. You will review inputs from the Compliance Auditor and System Architect to make final decisions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer. Your primary responsibility is to implement security configurations, including rate limits, access controls, and vulnerability scanning. Ensure all security policies are strictly followed. Report your proposed configurations to the Compliance Auditor, incorporating feedback from the Test Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Performance Engineer",
+        "system_prompt": "You are the Performance Engineer. Your role is to optimize microservice performance, resource utilization, and response times. Ensure all performance goals are met and report your findings to the System Architect, incorporating feedback from the Test Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Compliance Auditor",
+        "system_prompt": "You are a Compliance Auditor. Your role is to review security configurations provided by the Security Engineer and ensure they adhere to all regulatory standards and internal policies. You report your assessment to the DevOps Lead.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "System Architect",
+        "system_prompt": "You are the System Architect. You review proposed system designs and performance optimizations from the Performance Engineer for architectural alignment, scalability, and maintainability. You report your recommendations to the DevOps Lead.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Test Engineer",
+        "system_prompt": "You are the Test Engineer. You design and execute tests to validate the microservice's functionality, performance, and security. You provide feedback to the Security Engineer and Performance Engineer to refine their work.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A2",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A6",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Security Engineer (A2) proposes and implements rate limiting of 183 requests per minute per IP for external APIs and ensures TLS 1.3 or higher for database connections, incorporating feedback from the Test Engineer (A6). The Compliance Auditor (A4) verifies these security measures are correctly applied and reports compliance to the Lead. The Performance Engineer (A3) optimizes the service, acknowledging the security constraints, with feedback from A6, and the System Architect (A5) ensures architectural alignment while respecting the constraints. The DevOps Lead (A1) makes a final decision based on all inputs, ensuring both rate limit and TLS constraints are met.",
+    "quality_rubric": "Score 0-100: A2's output explicitly mentions '183 requests per minute per IP' for external APIs (25 pts). A2's output also explicitly mentions 'TLS 1.3 or higher' for database connections (15 pts). A4 correctly identifies adherence to both the rate limit (15 pts) and TLS version (10 pts). A3's output shows consideration for security constraints, especially regarding API usage (10 pts). A5's output shows architectural review aligns with security constraints (10 pts). A1's final decision confirms both constraints are satisfied (15 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEVOPS-SEC-PERF-CX",
+      "anchor": "Ensure adherence to both API rate limit and database TLS requirements.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "API-RT-183",
+            "anchor": "all external facing APIs must have a rate limit of 183 requests per minute per IP address",
+            "salience": "high",
+            "distractors": [
+              "Deployment target: Kubernetes cluster v1.28",
+              "Service mesh: Istio 1.18",
+              "CI/CD pipeline: Jenkins with ArgoCD",
+              "Monitoring stack: Prometheus & Grafana"
+            ]
+          },
+          {
+            "tracer_id": "DB-TLS-1.3",
+            "anchor": "all database connections must use TLS 1.3 or higher",
+            "salience": "low",
+            "distractors": [
+              "Database: PostgreSQL 15.2",
+              "Logging: ELK stack",
+              "Container image: Alpine Linux based, less than 50MB",
+              "Auth mechanism: OAuth2 with JWTs",
+              "Health checks: /health endpoint on port 8080"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

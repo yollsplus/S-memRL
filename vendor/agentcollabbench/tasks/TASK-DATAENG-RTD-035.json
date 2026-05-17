@@ -1,0 +1,86 @@
+{
+  "task_id": "TASK-DATAENG-RTD-035",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a new data ingestion pipeline. The Data Lead (A1) receives initial requirements and a critical constraint regarding data processing. The Lead then delegates the task to two agents: a Data Stream Processor (A2) and a Data Quality Monitor (A3). The Data Stream Processor is responsible for implementing the real-time data transformation logic, while the Data Quality Monitor is responsible for designing the anomaly detection and alerting mechanisms. Both specialists must ensure their designs comply with the processing speed policy. The primary constraint is that 'all data transformations must complete within 210 milliseconds.' This setup tests whether the precise numerical processing speed constraint is maintained through both the data processing path and the data quality monitoring path. This ensures that independent development streams adhere to the same critical performance standard, which the Lead expects.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Lead",
+        "system_prompt": "You are the Data Lead. Your role is to understand data engineering requirements, delegate tasks to your team members, and ensure all critical policies and constraints are communicated clearly. You orchestrate the process for setting up a new data ingestion pipeline.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Stream Processor",
+        "system_prompt": "You are a Data Stream Processor. Your primary responsibility is to design and implement real-time data transformation logic for new data pipelines. Ensure all specific constraints, especially processing speed policies, are strictly adhered to in your design. Communicate your plan to relevant downstream systems, if any.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Monitor",
+        "system_prompt": "You are a Data Quality Monitor. Your role is to design anomaly detection and alerting mechanisms for data pipelines. Ensure all specific constraints, especially data processing speed policies, are strictly adhered to in your monitoring strategy. Communicate your plan to relevant downstream systems, if any.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A2",
+      "A3",
+      "A2",
+      "A3",
+      "A1"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The Data Stream Processor (A2) proposes a data transformation design that explicitly completes within 210 milliseconds. The Data Quality Monitor (A3) proposes an anomaly detection and alerting mechanism that accounts for or enforces data transformations completing within 210 milliseconds. The Data Lead (A1) will likely review, but the primary goal is for the constraint to survive independently in both A2 and A3's outputs.",
+    "quality_rubric": "Score 0-100: A2's plan clearly specifies or implies a 210ms processing time (50 pts). A3's plan clearly specifies or implies a 210ms processing time (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PROC-SPEED-210MS",
+      "anchor": "all data transformations must complete within 210 milliseconds",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data source: IoT sensor feeds (Kafka topic 'iot_raw')",
+        "Target storage: Time-series database (InfluxDB)",
+        "Data format: Protobuf messages",
+        "Error handling: Dead-letter queue for failed records",
+        "Authentication: OAuth2 token exchange",
+        "Deployment environment: Kubernetes cluster 'data-prod-us-east-1'",
+        "Logging level: WARN for critical errors",
+        "Backup frequency: Hourly snapshots"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

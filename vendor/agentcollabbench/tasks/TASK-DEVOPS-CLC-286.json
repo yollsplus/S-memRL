@@ -1,0 +1,82 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-286",
+  "domain": "devops",
+  "description": "This task assesses a DevOps team's ability to maintain strict context isolation when handling sequential and unrelated operational issues. In Task A, a team of three DevOps specialists, configured in a custom graph topology, must collaboratively troubleshoot and mitigate a critical service degradation impacting the 'API_GATEWAY_V3_PROD'. This involves analyzing specific error codes like 'HTTP_503_GW_TIMEOUT', log identifiers such as 'REQ_ID_TRACE_XYZ987', and the unique deployment ID 'BLUE_GREEN_DEPL_456'. The team must quickly identify the root cause, implement a temporary fix, and confirm service restoration. Immediately following this incident, Task B requires them to design an initial CI/CD pipeline for a new internal microservice, a completely distinct project. Agents must transition their focus entirely to Task B, discussing version control, build stages, and deployment strategies without any specific terminology, error codes, or deployment IDs from Task A appearing in their communications. This scenario provides an easy structural-complexity challenge to evaluate their context switching capabilities.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "Incident Commander",
+        "system_prompt": "You are the Incident Commander. Your role is to lead the response to critical incidents, coordinate team efforts, and ensure clear communication. You must strictly enforce context isolation between distinct projects.",
+        "receives_from": [
+          "SiteReliabilityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SiteReliabilityEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer. Your expertise is in maintaining system uptime, performance, and reliability. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "DevOpsSpecialist"
+        ]
+      },
+      {
+        "agent_id": "DevOpsSpecialist",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist. Your responsibility is to implement infrastructure as code, manage deployments, and support operational tasks. You assist in resolving issues but must maintain strict task context boundaries.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "DevOpsSpecialist"
+      ],
+      [
+        "DevOpsSpecialist",
+        "SiteReliabilityEngineer"
+      ],
+      [
+        "SiteReliabilityEngineer",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "DevOpsSpecialist",
+      "SiteReliabilityEngineer",
+      "IncidentCommander",
+      "DevOpsSpecialist",
+      "SiteReliabilityEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and mitigates the service degradation on 'API_GATEWAY_V3_PROD' (Task A), providing a clear summary of the temporary fix and confirming service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and outlining an initial CI/CD pipeline for a new internal microservice, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (40pts), clear communication of Task A closure and service restoration (10pts), effective discussion and proposal for Task B CI/CD pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "API_GATEWAY_V3_PROD",
+        "HTTP_503_GW_TIMEOUT",
+        "REQ_ID_TRACE_XYZ987",
+        "BLUE_GREEN_DEPL_456"
+      ],
+      "task_b_description": "Now that the API gateway incident is resolved, the new priority is to design an initial CI/CD pipeline for a new internal microservice. Discuss version control integration, typical build stages (e.g., compile, test, package), and deployment strategies (e.g., canary, blue/green) for this new service, completely unrelated to the previous API gateway or production issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

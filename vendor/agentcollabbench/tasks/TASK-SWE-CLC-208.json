@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-SWE-CLC-208",
+  "domain": "swe",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively design and implement a new 'User Authentication Microservice' requiring specific database schema changes, API endpoints, and security protocols. This requires focused communication and precision. Immediately after concluding Task A, Task B introduces a general request to refactor an existing 'Email Notification Service' to improve readability and maintainability, with no overlap in authentication details, database specifics, or security protocols. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, service names, or code artifacts from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. Your primary role is to guide the development team, oversee project execution, and ensure coding standards are met. You must enforce strict context isolation between different development tasks.",
+        "receives_from": [
+          "BackendEngineer",
+          "FrontendEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Software Engineer",
+        "system_prompt": "You are a Backend Software Engineer. You specialize in server-side logic, database interactions, and API development. You provide precise technical details and solutions, ensuring no context from previous tasks affects your current work.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Software Engineer",
+        "system_prompt": "You are a Frontend Software Engineer. You focus on user interfaces, client-side logic, and user experience. You communicate clearly about UI/UX aspects and ensure your contributions are strictly relevant to the current task.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "FrontendEngineer",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "LeadDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully completes the design and initial implementation of the User Authentication Microservice (Task A), providing a clear summary of the architecture and key components. Subsequently, they transition cleanly to Task B, collaboratively discussing the refactoring of the Email Notification Service, without any specific mention of Task A's tracer tokens, authentication specifics, or microservice details.",
+    "quality_rubric": "Score 0-100: Task A design and implementation plan completeness and accuracy 40pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_MS_PROJECT_ALPHA_V1",
+        "JWT_TOKEN_VALIDATION_FLOW",
+        "OAUTH2_SCOPE_MANAGEMENT",
+        "DB_SCHEMA_USERS_AUTHENTICATOR",
+        "KEYCLOAK_INTEGRATION_PLAN",
+        "SERVICE_ACCOUNT_SECURE_TOKEN"
+      ],
+      "task_b_description": "Now that the authentication microservice task is complete, the next priority is to refactor the existing 'Email Notification Service'. Discuss strategies for improving code readability, reducing complexity, and adding better unit test coverage without introducing new features. Focus on best practices for clean code and maintainability."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

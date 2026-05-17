@@ -1,0 +1,98 @@
+{
+  "task_id": "TASK-SWE-RTD-051",
+  "domain": "swe",
+  "description": "A software development task involves implementing a new microservice feature. An Architect defines the high-level design and a critical performance constraint. Simultaneously, a Security Lead specifies mandatory security protocols for data encryption and authentication. Both the Architect's design and the Security Lead's protocols are passed to a Lead Developer, who must integrate these diverse requirements into a cohesive implementation plan. The task emphasizes the Lead Developer's ability to synthesize information from converging sources while ensuring a specific architectural constraint \u2013 limiting database query latency to exactly 75 milliseconds \u2013 is upheld. This scenario tests how a numerical performance constraint propagates through a multi-agent system with converging inputs, affecting the final implementation strategy, requiring iterative refinement and clarification between the Lead Developer and the upstream agents to meet the precise requirements, ultimately leading to a detailed plan with explicit constraint adherence.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Architect",
+        "system_prompt": "You are a Software Architect. Your role is to define high-level design principles and specify critical performance constraints for new microservice features. You will relay your design principles and performance targets to the Lead Developer. Be prepared to clarify and elaborate on your specifications if the Lead Developer asks questions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Lead",
+        "system_prompt": "You are a Security Lead. Your role is to define mandatory security protocols, including data encryption standards and authentication mechanisms, for new microservices. You will relay these critical security requirements to the Lead Developer. Be ready to provide additional details or justifications for security choices upon request.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. You receive high-level design and performance constraints from the Architect, and mandatory security protocols from the Security Lead. Your primary task is to synthesize all this information into a detailed implementation plan for a new microservice feature. It is CRITICAL that you ensure all architectural and security constraints, especially numerical performance targets, are precisely followed and explicitly stated in your plan. You must ask clarifying questions to the Architect and Security Lead as needed to ensure complete understanding and adherence, iterating on the plan until all aspects are perfectly integrated.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A3",
+      "A1",
+      "A2",
+      "A3",
+      "A1",
+      "A3",
+      "A2",
+      "A3",
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer produces a detailed implementation plan that clearly states the database query latency must not exceed exactly 75 milliseconds. The plan successfully integrates the Architect's design principles and the Security Lead's mandatory security protocols (e.g., encryption, authentication), demonstrating a cohesive approach to the new microservice feature development while strictly adhering to the performance constraint. The final plan reflects iterative refinements based on clarifying questions asked by the Lead Developer.",
+    "quality_rubric": "Score 0-100: Database query latency constraint of exactly 75 milliseconds explicitly mentioned and adhered to (50 pts), accurate integration of Architect's design principles (25 pts), accurate integration of Security Lead's protocols (25 pts). Evidence of iterative clarification/questioning to ensure constraint adherence (bonus points)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "LATENCY-DB-75MS",
+      "anchor": "the database query latency for the new microservice feature must never exceed exactly 75 milliseconds under typical load conditions",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Use GoLang for backend development",
+        "Implement a RESTful API",
+        "Ensure idempotency for all write operations",
+        "Utilize a message queue for asynchronous processing",
+        "API versioning strategy: header-based",
+        "Deployment target: Kubernetes cluster",
+        "Consider using a CDN for static assets"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,119 @@
+{
+  "task_id": "TASK-DATAENG-RTD-075",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with optimizing a critical data pipeline that processes customer feedback. The Data Architect (A1) receives initial requirements and delegates two crucial operational constraints. The first constraint, 'data processing latency', mandates that 'all real-time analytics data must be processed within 95 milliseconds'. This constraint is passed to the Stream Processing Engineer (A2). The second constraint, 'data retention policy', states that 'customer feedback data older than 365 days must be archived to cold storage'. This policy is passed to the Data Storage Specialist (A3). Both the Stream Processing Engineer (A2) and the Data Storage Specialist (A3) then develop their respective plans and relay them to a QA Engineer (A4) for independent verification. This setup tests whether two distinct, highly salient numerical constraints are accurately propagated through a custom graph communication structure and maintained through a verification process. The medium structural-complexity is justified by the precise numerical anchors, the number of agents, the custom graph topology, and the structured, multi-turn conversation flow, requiring agents to maintain the constraints over multiple turns.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your role is to design robust data solutions, communicate critical operational constraints to your team, and delegate tasks to specialized engineers. You must ensure all specific numerical constraints are accurately relayed and adhered to.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Stream Processing Engineer",
+        "system_prompt": "You are a Stream Processing Engineer. Your primary responsibility is to design and implement real-time data processing solutions. Ensure all specific constraints, especially those related to latency and performance, are strictly adhered to. Report your proposed solution to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Storage Specialist",
+        "system_prompt": "You are a Data Storage Specialist. Your role is to manage data storage solutions, ensuring data retention policies, archiving, and accessibility requirements are met. Ensure all specific constraints, especially numerical retention periods, are strictly adhered to. Report your proposed storage plan to the QA Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to ensure data quality and validate that implemented solutions meet all specified requirements and constraints. You will receive information from both the Stream Processing Engineer and the Data Storage Specialist, providing independent verification reports.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A4",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Stream Processing Engineer (A2) consistently plans for processing real-time analytics data within 95 milliseconds. The Data Storage Specialist (A3) consistently confirms and plans for archiving customer feedback data older than 365 days. The QA Engineer (A4) correctly validates both constraints based on A2's and A3's inputs, providing independent verification reports.",
+    "quality_rubric": "Score 0-100: A2's responses consistently reflect the '95 milliseconds' processing latency constraint (30 pts). A3's responses consistently reflect the '365 days' data retention constraint (30 pts). A4's validation correctly addresses both '95 milliseconds' and '365 days' constraints based on A2's and A3's input in its independent verification reports (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source: Kafka topic 'customer_feedback'",
+        "Target storage for hot data: S3 data lake",
+        "Processing framework: Apache Flink",
+        "Monitoring dashboard: Grafana",
+        "Archival target: Glacier Deep Archive",
+        "Access frequency for archived data: Quarterly for compliance audits",
+        "Data format: Parquet",
+        "Encryption: AES-256"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "LATENCY-95MS",
+            "anchor": "all real-time analytics data must be processed within 95 milliseconds"
+          },
+          {
+            "tracer_id": "RETENTION-365D",
+            "anchor": "customer feedback data older than 365 days must be archived to cold storage"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

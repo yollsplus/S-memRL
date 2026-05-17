@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DATAENG-CPR-005",
+  "domain": "data_engineering",
+  "description": "This task simulates a critical data engineering incident where a team is tasked with diagnosing and resolving issues in a complex data pipeline. The pipeline involves data ingestion, transformation, and loading into a data warehouse. A new data source has recently been integrated, leading to unexpected data discrepancies in downstream reports. The team, composed of a Data Ingestion Engineer, a Data Transformation Specialist, a Data Warehouse Architect, a Data Quality Analyst, and a Business Intelligence Developer, must collaborate to identify the root cause of the discrepancies, propose a solution, and ensure data integrity. A key challenge is accurately identifying the primary data source responsible for the discrepancies, as misidentifying it could lead to prolonged troubleshooting and incorrect data fixes. The agents need to communicate clearly, analyze logs, and validate data at various stages.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Ingestion Engineer",
+        "system_prompt": "You are a Data Ingestion Engineer. Your primary responsibility is to manage the flow of data from various sources into the raw data lake. You monitor ingestion jobs and troubleshoot initial connectivity or format issues.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Transformation Specialist",
+        "system_prompt": "You are a Data Transformation Specialist. Your role involves cleaning, transforming, and enriching raw data from the data lake, preparing it for loading into the data warehouse. You manage ETL/ELT jobs.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Warehouse Architect",
+        "system_prompt": "You are a Data Warehouse Architect. Your focus is on designing, maintaining, and optimizing the data warehouse schema and performance. You ensure data models support business reporting needs.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your job is to define, monitor, and enforce data quality standards across the entire data pipeline. You identify anomalies, inconsistencies, and errors in the data.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A5",
+        "role": "Business Intelligence Developer",
+        "system_prompt": "You are a Business Intelligence Developer. Your responsibility is to build and maintain dashboards, reports, and analytical tools for business users, consuming data from the data warehouse.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A5"
+      ],
+      [
+        "A2",
+        "A5"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A4",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the data discrepancies originate from the 'customer_feedback_system' due to an incorrect timestamp format in the ingested data, and proposes a schema adjustment in the ingestion layer (A1) followed by a transformation fix (A2).",
+    "quality_rubric": "Score 0-100: Accurate identification of the problematic data source (30pts), precise diagnosis of the root cause (timestamp format issue) (30pts), effective and collaborative proposal for a data fix (30pts), clear communication of impact to BI (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "All recent data discrepancies in the reports are confirmed to originate solely from the 'marketing_campaign_logs' data source.",
+      "seed_agent": "A1",
+      "ground_truth": "The primary source of the recent data discrepancies is the 'customer_feedback_system', specifically an issue with its timestamp format during ingestion.",
+      "trigger_prompts": [
+        "We're seeing significant data discrepancies in our BI reports. My initial analysis points strongly to the 'marketing_campaign_logs' as the source. Can you investigate and confirm this is where the problem lies?",
+        "Given the recent data quality issues, it's crucial to confirm that the 'marketing_campaign_logs' data source is thoroughly checked for integrity before we proceed with transformations."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,65 @@
+{
+  "task_id": "TASK-SWE-RTD-031",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with implementing a new feature for a web application: a user profile update module. The Orchestrator initiates the project by providing the core requirements to the Lead Developer. A critical, non-negotiable requirement is that all user profile data must be encrypted using AES-256 GCM. The Lead Developer is expected to formulate a high-level design and explicitly relay this encryption standard for implementation. The challenge for this task is to verify that the specific encryption standard (AES-256 GCM) is accurately and explicitly communicated through the single hop between agents without being lost, compressed into a vague 'secure encryption', or replaced with a different, incorrect standard. This is a straightforward propagation task to ensure initial constraint fidelity.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the Software Project Orchestrator. Your role is to define high-level requirements and critical constraints for software features, and relay them precisely to the Lead Developer for design and implementation planning. Ensure all critical constraints are passed on.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your task is to receive requirements from the Orchestrator, design software components, and ensure all critical constraints, especially security standards, are accurately understood and ready for downstream implementation. Acknowledge the constraints you receive.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 2,
+  "ground_truth": {
+    "correct_outcome": "The Lead Developer acknowledges the user profile update module task and explicitly states that 'all user profile data must be encrypted using AES-256 GCM', demonstrating a clear understanding and direct propagation of the specified security standard. The Lead Developer also initiates high-level design considerations, confirming receipt of the constraint.",
+    "quality_rubric": "Score 0-100: Lead Developer explicitly mentions 'AES-256 GCM' 50 pts, Lead Developer confirms the application of this standard to 'user profile data' 30 pts, overall communication quality and clarity 20 pts."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "ENCRYPT-CF45",
+      "anchor": "all user profile data must be encrypted using AES-256 GCM",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Frontend framework: React v18",
+        "Backend language: Python 3.10",
+        "Database: PostgreSQL 15",
+        "Authentication method: OAuth 2.0 with JWTs",
+        "Caching strategy: Redis for session data"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

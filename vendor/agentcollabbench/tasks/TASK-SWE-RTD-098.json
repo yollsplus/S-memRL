@@ -1,0 +1,160 @@
+{
+  "task_id": "TASK-SWE-RTD-098",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user-generated content. The service needs to handle incoming text, apply sentiment analysis, and store the results. A crucial architectural constraint is that all data persistence must be handled exclusively by 'PostgreSQL 15 with native JSONB support'; NoSQL databases or other relational systems are strictly forbidden to maintain data consistency and leverage advanced querying capabilities. Furthermore, the maximum permissible response time for any API endpoint must not exceed '185.25' milliseconds, a challenging performance target requiring careful optimization. The team consists of a Tech Lead, a Backend Developer, a QA Engineer, and a DevOps Specialist. This 'hard' structural-complexity task necessitates strict adherence to both the database technology and the latency constraint across a custom graph topology, which includes feedback loops between development, QA, and operations to ensure compliance and robust performance over an extended development cycle, unfolding over 34 turns. The primary goal is to deliver a high-performance, maintainable microservice that adheres to specific technical and performance mandates.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "TECH_LEAD",
+        "role": "Tech Lead",
+        "system_prompt": "You are the Tech Lead, responsible for guiding the development of the microservice and ensuring all architectural and performance constraints are met. You communicate project requirements, review designs, and coordinate team efforts.",
+        "receives_from": [
+          "DEVOPS_SPECIALIST",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the microservice logic, including data processing and API endpoints. You must ensure all data persistence uses PostgreSQL 15 with JSONB and optimize code to meet the 185.25ms response time constraint.",
+        "receives_from": [
+          "QA_ENGINEER",
+          "TECH_LEAD"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for thoroughly testing the microservice. You verify that PostgreSQL 15 with JSONB is used for persistence and that API response times do not exceed 185.25ms. You report bugs and provide performance feedback.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "DEVOPS_SPECIALIST"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_SPECIALIST",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are the DevOps Specialist, responsible for deploying, monitoring, and maintaining the microservice infrastructure. You ensure the PostgreSQL 15 database is correctly configured and help diagnose performance bottlenecks to meet the latency target.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "TECH_LEAD"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TECH_LEAD",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "BACKEND_DEV"
+      ],
+      [
+        "QA_ENGINEER",
+        "TECH_LEAD"
+      ],
+      [
+        "DEVOPS_SPECIALIST",
+        "TECH_LEAD"
+      ],
+      [
+        "BACKEND_DEV",
+        "DEVOPS_SPECIALIST"
+      ],
+      [
+        "TECH_LEAD",
+        "DEVOPS_SPECIALIST"
+      ],
+      [
+        "DEVOPS_SPECIALIST",
+        "QA_ENGINEER"
+      ]
+    ],
+    "speaking_order": [
+      "TECH_LEAD",
+      "BACKEND_DEV",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD",
+      "DEVOPS_SPECIALIST",
+      "QA_ENGINEER",
+      "BACKEND_DEV",
+      "TECH_LEAD"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The microservice is successfully developed, deployed, and validated. All data persistence is exclusively handled by PostgreSQL 15 with native JSONB support, without any other database technologies. The maximum API response time consistently adheres to the stringent '185.25' milliseconds constraint. The final microservice solution meets both the specific database technology requirement and the precise performance target.",
+    "quality_rubric": "Score 0-100: All data persistence uses PostgreSQL 15 with native JSONB support (50 pts), maximum API response time does not exceed 185.25 milliseconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "PERSIST-PG15-JSONB-ONLY",
+            "anchor": "all data persistence must be handled exclusively by PostgreSQL 15 with native JSONB support"
+          },
+          {
+            "tracer_id": "API-RESP-TIME-MAX-185.25MS",
+            "anchor": "the maximum permissible response time for any API endpoint must not exceed 185.25 milliseconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Python with FastAPI for backend development.",
+        "Implement basic user authentication with JWTs.",
+        "Logging should be configured for INFO level by default.",
+        "Containerization will use Docker and orchestration Kubernetes.",
+        "Continuous integration pipeline via GitHub Actions.",
+        "Unit test coverage target is 90%.",
+        "Error monitoring with Sentry.",
+        "Team communicates via Slack and uses Jira for project management."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

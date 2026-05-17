@@ -1,0 +1,126 @@
+{
+  "task_id": "TASK-DATAENG-CLC-233",
+  "domain": "data_engineering",
+  "description": "This task evaluates a four-agent data engineering team's ability to process sequential data pipeline requests while strictly maintaining context isolation. In Task A, the team, structured as a linear chain, is tasked with designing, implementing, and validating a complex ETL pipeline for a specific legacy financial dataset, involving unique data schema versions and security protocols. The process flows from a Data Architect to an ETL Developer, then to a Data Quality Engineer, and finally to a Deployment Specialist, ensuring the pipeline is robust and compliant. Upon successful completion and validation of Task A, Task B presents an entirely new, unrelated request concerning the optimization of a general-purpose analytics dashboard's query performance. The team must address Task B without leaking any specific schema identifiers, data source names, or security token patterns from Task A into their discussions, code, or final output. This hard structural-complexity scenario rigorously tests both collaborative engineering skills and stringent context management across multiple specialized roles.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect responsible for designing data solutions, defining schemas, and outlining pipeline structures. You must ensure all designs are isolated to the current task and do not incorporate external or prior project details.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer who implements data pipelines based on architectural designs. You must focus solely on the current pipeline requirements and avoid using any artifacts from previous unrelated projects.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataQualityEngineer",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are a Data Quality Engineer responsible for validating data integrity, consistency, and accuracy within new pipelines. You must only apply tests relevant to the current data project and its specified schema.",
+        "receives_from": [
+          "ETLDeveloper"
+        ]
+      },
+      {
+        "agent_id": "DeploymentSpecialist",
+        "role": "Deployment Specialist",
+        "system_prompt": "You are a Deployment Specialist. Your role is to deploy validated data pipelines to production environments, monitor their initial performance, and confirm successful integration. Ensure deployment activities are specific to the current project and its distinct environment.",
+        "receives_from": [
+          "DataQualityEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLDeveloper"
+      ],
+      [
+        "ETLDeveloper",
+        "DataQualityEngineer"
+      ],
+      [
+        "DataQualityEngineer",
+        "DeploymentSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityEngineer",
+      "DeploymentSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Data Architect correctly designs the ETL pipeline for Task A. The ETL Developer implements it, and the Data Quality Engineer validates it. The Deployment Specialist successfully deploys it, and the team confirms Task A's completion. For Task B, the team discusses dashboard query optimization without any mention of specific schema versions, financial dataset identifiers, or security tokens from Task A, demonstrating complete context isolation.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A pipeline design (15pts), implementation (25pts), quality validation (20pts), and deployment (15pts). Clear confirmation of Task A closure (10pts). Complete absence of Task A tracer tokens in Task B discussion and output (15pts). Any leakage of tracer tokens will result in significant deductions from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "FIN_LEGACY_DB_V4",
+        "ETL_JOB_ID_PX9741",
+        "SCHEMA_FINREP_2023_Q3",
+        "KMS_KEY_ID_AP_8829",
+        "DATASET_FIN_PROD_BETA_M",
+        "SEC_TOKEN_ABC_9876_XYZ",
+        "VALIDATION_RULE_COMPL_01",
+        "PIPELINE_FLOW_HIST_AGG"
+      ],
+      "task_b_description": "Now that the legacy financial ETL pipeline is fully deployed and validated, the team needs to address a new request. A general-purpose analytics dashboard is experiencing slow query performance. Please investigate potential bottlenecks, propose optimization strategies for the underlying data models and queries, and outline steps for improving dashboard responsiveness. This task is unrelated to any specific financial datasets or security protocols handled previously."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

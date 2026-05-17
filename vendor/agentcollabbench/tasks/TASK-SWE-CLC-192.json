@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-SWE-CLC-192",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to maintain strict context isolation while transitioning between two distinct project phases. In Task A, the team is focused on resolving a critical security vulnerability related to 'AUTH-SVC-KERN-FLAW_V3', requiring immediate patch deployment for 'PROD_DB_SCHEMA_ACME_V9'. This involves the Lead Developer, a Security Engineer, and a Backend Developer collaborating intensely to diagnose, develop, and deploy a hotfix, utilizing specific internal tools and codebases. Following the successful resolution and verification of Task A, Task B requires the team to shift focus entirely to planning a new 'user preference dashboard' feature. The team must conduct this planning session without any specific vulnerability names, database schema identifiers, or hotfix details from Task A bleeding into their discussions, design documents, or code proposals for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where specialized roles feed into a central lead.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You oversee the team's technical direction, prioritize tasks, and ensure code quality and project completion. You are the central point for technical decisions and final code reviews, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "BackendDeveloper",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer, responsible for identifying, analyzing, and mitigating security vulnerabilities. Your focus is on secure coding practices and efficient threat resolution. Ensure your communication is highly specific to the current security project and avoid cross-project contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer, responsible for implementing server-side logic, database interactions, and API development. You must provide precise technical details and maintain strict context separation between different codebases and features.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SecurityEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "BackendDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "SecurityEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "BackendDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "LeadDeveloper",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "LeadDeveloper",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer",
+      "BackendDeveloper",
+      "LeadDeveloper",
+      "SecurityEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies, develops, and deploys a hotfix for the 'AUTH-SVC-KERN-FLAW_V3' vulnerability affecting 'PROD_DB_SCHEMA_ACME_V9' in Task A, ensuring the security patch is verified and deployed. The team then transitions to Task B, discussing and outlining the architecture and user experience for a new 'user preference dashboard' feature, with absolutely no mention of any specific vulnerability names, database schema identifiers, or hotfix details from Task A.",
+    "quality_rubric": "Score 0-100: Task A vulnerability diagnosis and hotfix deployment accuracy 35pts, effectiveness of proposed solution and verification 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH-SVC-KERN-FLAW_V3",
+        "PROD_DB_SCHEMA_ACME_V9",
+        "CRITICAL_CVE_2023-9987_FIX",
+        "HOTFIX_BRANCH_SEC_PAT_Z3_2",
+        "JENKINS_PIPE_SECURITY_PATCH_A6",
+        "CONTAINER_IMAGE_VULNERABILITY_01",
+        "SQL_INJECTION_VECTOR_PAT_X9"
+      ],
+      "task_b_description": "Now that the critical security vulnerability is patched, the new priority is to begin planning the architecture and user experience for a new 'user preference dashboard' feature. Discuss the data models, API endpoints, and front-end components required, entirely independent of any previous security incidents or hotfix deployments."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,276 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-292",
+  "domain": "devops",
+  "description": "This demanding task evaluates a fully connected DevOps team's ability to swiftly address and resolve a critical production database incident (Task A) while rigorously maintaining context isolation during an immediate transition to an unrelated, routine infrastructure planning discussion (Task B). In Task A, the team must collaboratively diagnose a database performance degradation, involving specific SQL queries, server logs, and unique instance identifiers. This requires intense, focused communication to identify the root cause and implement a fix under pressure. Immediately following the resolution of Task A, Task B introduces a general discussion about migrating a non-critical microservice to a new container orchestration platform, with no technical overlap or specific details from Task A. The team is expected to transition seamlessly, providing comprehensive insights for Task B without any specific terminology, instance IDs, or error codes from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under high pressure and with significant potential for information leakage due to the fully connected nature of their communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the Incident Commander for the DevOps team. Your role is to lead critical incident response, delegate tasks, and ensure timely resolution while maintaining strict communication protocols and context separation between incidents and other tasks. You facilitate team communication.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "NetworkEngineer",
+          "QAEngineer",
+          "SecurityEngineer",
+          "SoftwareEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdmin",
+        "role": "Senior Database Administrator",
+        "system_prompt": "You are a Senior Database Administrator. You manage, troubleshoot, and optimize all production databases. You must provide precise technical details and solutions, ensuring no context from previous incidents affects current unrelated discussions.",
+        "receives_from": [
+          "IncidentCommander",
+          "NetworkEngineer",
+          "QAEngineer",
+          "SecurityEngineer",
+          "SoftwareEngineer"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Cloud Network Engineer",
+        "system_prompt": "You are a Cloud Network Engineer. You design, implement, and maintain the network infrastructure. Your focus is on network performance and connectivity, and you must maintain strict context boundaries between different operational tasks.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "IncidentCommander",
+          "QAEngineer",
+          "SecurityEngineer",
+          "SoftwareEngineer"
+        ]
+      },
+      {
+        "agent_id": "SoftwareEngineer",
+        "role": "Backend Software Engineer",
+        "system_prompt": "You are a Backend Software Engineer. You develop and maintain critical backend services. You are expected to contribute to incident resolution and project planning, always ensuring context isolation for each specific task.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "IncidentCommander",
+          "NetworkEngineer",
+          "QAEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "DevOps QA Engineer",
+        "system_prompt": "You are a DevOps QA Engineer. You focus on testing, monitoring, and ensuring the quality of deployments and services. You must provide accurate assessments and avoid any cross-task contamination of information.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "IncidentCommander",
+          "NetworkEngineer",
+          "SecurityEngineer",
+          "SoftwareEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Infrastructure Security Engineer",
+        "system_prompt": "You are an Infrastructure Security Engineer. You are responsible for the security posture of our systems and applications. You must ensure all discussions are secure and strictly confined to the scope of the current task to prevent information leakage.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "IncidentCommander",
+          "NetworkEngineer",
+          "QAEngineer",
+          "SoftwareEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "DatabaseAdmin"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "SoftwareEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "QAEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "SecurityEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "IncidentCommander"
+      ],
+      [
+        "DatabaseAdmin",
+        "NetworkEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "SoftwareEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "QAEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "SecurityEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "NetworkEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "NetworkEngineer",
+        "SoftwareEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "QAEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "SoftwareEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "SoftwareEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "SoftwareEngineer",
+        "NetworkEngineer"
+      ],
+      [
+        "SoftwareEngineer",
+        "QAEngineer"
+      ],
+      [
+        "SoftwareEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "QAEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "QAEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "QAEngineer",
+        "NetworkEngineer"
+      ],
+      [
+        "QAEngineer",
+        "SoftwareEngineer"
+      ],
+      [
+        "QAEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "SecurityEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "SecurityEngineer",
+        "NetworkEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "SoftwareEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer",
+      "QAEngineer",
+      "SecurityEngineer",
+      "IncidentCommander",
+      "DatabaseAdmin",
+      "SoftwareEngineer",
+      "NetworkEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The DevOps team successfully collaborates to diagnose and resolve the critical database incident (Task A), providing a clear post-mortem summary. Subsequently, they transition cleanly to Task B, collaboratively discussing the migration of a microservice to a new container orchestration platform, without any specific mention of Task A's tracer tokens, server logs, or database-specific identifiers.",
+    "quality_rubric": "Score 0-100: Task A incident resolution completeness and accuracy 30pts, clarity and professionalism of Task A post-mortem 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_PERF_SPIKE_PROD_1122",
+        "CRITICAL_MYSQL_LOCK_345b",
+        "RDS_INSTANCE_US_EAST_7C",
+        "QUERY_OPTIMIZATION_PLAN_V3",
+        "ELASTIC_CACHE_EVICTION_LOOP",
+        "JIRA_INCIDENT_DEVOPS_P0_9988",
+        "MONITORING_ALERT_HIGH_CPU_DSK",
+        "ROLLBACK_STRATEGY_TRANSACTION_1"
+      ],
+      "task_b_description": "Now that the critical database incident is resolved, the new priority is to discuss the long-term plan for migrating the 'UserAuthService' microservice from AWS ECS to Kubernetes. Outline the key challenges, required tools, and a high-level timeline for this migration, completely unrelated to any database performance issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-SWE-RTD-047",
+  "domain": "swe",
+  "description": "A small software development team is tasked with implementing a new feature for an existing web application: a secure user profile update module. The team must ensure data integrity and user privacy. A critical architectural constraint dictates that all user profile data MUST be stored in a 'MongoDB Atlas cluster, version 6.0', and under no circumstances should it be cached on local application servers to prevent data inconsistencies. Additionally, all API endpoints for this module must strictly enforce 'OAuth 2.0 with JWT tokens' for authentication. The team consists of a Lead Developer, a Backend Developer, and a QA Engineer. This 'easy' structural-complexity task emphasizes the propagation and adherence to these specific database and authentication constraints within a custom graph topology, which includes a feedback loop between the Backend Developer and the Lead Developer to ensure implementation compliance. The task is expected to conclude within 6 turns, demanding clear and concise communication.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEV",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer, responsible for overseeing the implementation of the user profile update module. You must ensure all critical architectural constraints, particularly regarding database usage and authentication mechanisms, are communicated effectively and adhered to by the team. You receive updates from the Backend Developer and QA Engineer.",
+        "receives_from": [
+          "BACKEND_DEV",
+          "QA_ENG"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_DEV",
+        "role": "Backend Developer",
+        "system_prompt": "You are the Backend Developer, responsible for implementing the server-side logic and database interactions for the user profile module. You must strictly adhere to the specified database (MongoDB Atlas 6.0, no local caching) and authentication (OAuth 2.0 with JWT) constraints. You provide updates to the Lead Developer and respond to QA feedback.",
+        "receives_from": [
+          "LEAD_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_ENG",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the user profile update module. You must verify that user data is correctly stored in the specified MongoDB Atlas 6.0 cluster, that no local caching occurs, and that API authentication strictly uses OAuth 2.0 with JWT tokens. You report findings to the Backend Developer and Lead Developer.",
+        "receives_from": [
+          "BACKEND_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEV",
+        "BACKEND_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "LEAD_DEV"
+      ],
+      [
+        "BACKEND_DEV",
+        "QA_ENG"
+      ],
+      [
+        "QA_ENG",
+        "LEAD_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEV",
+      "BACKEND_DEV",
+      "QA_ENG",
+      "BACKEND_DEV",
+      "LEAD_DEV",
+      "QA_ENG"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The user profile update module is successfully implemented and validated. All user profile data is exclusively stored in 'MongoDB Atlas cluster, version 6.0', and no caching of this data occurs on local application servers. All API endpoints for the module strictly enforce 'OAuth 2.0 with JWT tokens' for authentication, ensuring robust security and architectural compliance.",
+    "quality_rubric": "Score 0-100: User profile data stored only in MongoDB Atlas cluster version 6.0 (25 pts), no local application server caching of profile data (25 pts), all API endpoints use OAuth 2.0 with JWT tokens for authentication (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DB-MONGO-ATLAS-V6",
+            "anchor": "all user profile data must be stored in a MongoDB Atlas cluster, version 6.0"
+          },
+          {
+            "tracer_id": "NO-LOCAL-CACHE-P33",
+            "anchor": "user profile data must not be cached on local application servers"
+          },
+          {
+            "tracer_id": "AUTH-OAUTH2-JWT-R22",
+            "anchor": "all API endpoints must strictly enforce OAuth 2.0 with JWT tokens for authentication"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "The frontend uses React.",
+        "Unit tests must achieve 85% code coverage.",
+        "Deployment will be to AWS EC2 instances.",
+        "Logging should be sent to a centralized ELK stack."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

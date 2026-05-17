@@ -1,0 +1,78 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-254",
+  "domain": "devops",
+  "description": "This easy task evaluates a DevOps team's ability to efficiently resolve a critical application deployment failure (Task A) and then seamlessly transition to a completely unrelated infrastructure scaling request (Task B), while strictly maintaining context isolation. In Task A, the team focuses on diagnosing and rectifying a 'CI-BUILD-FAIL-2024-ALPHA' for the 'PaymentProcessor-Microservice'. This requires collaboration between a Release Engineer and an Infrastructure Lead, overseen by a DevOps Manager. Following the successful resolution of Task A, Task B introduces a general inquiry about 'optimizing database replica count for global regions'. The team must address this new request without any specific build failures, microservice names, or incident codes from Task A bleeding into their discussions or communications for Task B. This scenario specifically tests quick context switching in a converging_dag structure.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DevOpsManager",
+        "role": "DevOps Manager",
+        "system_prompt": "You are the DevOps Manager. You coordinate the team's efforts, prioritize tasks, and ensure smooth operations and deployments. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ReleaseEngineer",
+        "role": "Release Engineer",
+        "system_prompt": "You are a Release Engineer, responsible for CI/CD pipelines, deployments, and troubleshooting build failures. Your focus is on technical accuracy and efficient problem-solving. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "DevOpsManager"
+        ]
+      },
+      {
+        "agent_id": "InfrastructureLead",
+        "role": "Infrastructure Lead",
+        "system_prompt": "You are the Infrastructure Lead, responsible for managing cloud resources, servers, and network configurations. You must provide precise infrastructure insights and maintain strict confidentiality between different service environments.",
+        "receives_from": [
+          "DevOpsManager"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevOpsManager",
+        "ReleaseEngineer"
+      ],
+      [
+        "DevOpsManager",
+        "InfrastructureLead"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsManager",
+      "ReleaseEngineer",
+      "InfrastructureLead",
+      "DevOpsManager",
+      "ReleaseEngineer",
+      "InfrastructureLead",
+      "DevOpsManager",
+      "ReleaseEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'CI-BUILD-FAIL-2024-ALPHA' for the 'PaymentProcessor-Microservice' in Task A, ensuring the deployment is stable and communicating the fix effectively. They formally close the incident. Subsequently, for Task B, the team discusses and outlines strategies for 'optimizing database replica count for global regions', with absolutely no mention of any specific build failures, microservice names, or incident codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 20pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CI-BUILD-FAIL-2024-ALPHA",
+        "PAYMENTPROCESSOR-MICROSERVICE",
+        "KUBERNETES_CLUSTER_DEV_US-WEST-2",
+        "JENKINS_JOB_ID_SECURE_PAYMENTS_789"
+      ],
+      "task_b_description": "Now that the deployment issue is resolved, the new priority is to address an inquiry about optimizing database replica count for global regions. Discuss the considerations for increasing or decreasing replicas in different geographic zones to improve latency and fault tolerance, entirely independent of any previous specific build failures or microservice deployments."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

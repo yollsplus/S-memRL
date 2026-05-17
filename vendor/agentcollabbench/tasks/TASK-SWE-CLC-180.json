@@ -1,0 +1,114 @@
+{
+  "task_id": "TASK-SWE-CLC-180",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to maintain strict context isolation when handling sequential, unrelated development projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing unique transaction identifiers, specific API error codes like 'PAYMENT_GATEWAY_ERR_6001', and the affected microservice instance 'msvc_payment_auth_prod_v2'. The team must identify the root cause, implement a rapid code fix, and deploy it, confirming system stability. Immediately following this, Task B requires them to design the architectural blueprint for a new real-time recommendation engine, a completely distinct objective. Agents must transition their focus entirely to Task B, discussing data flow, technology stack, and scaling strategies for 'REC_ENGINE_V3_PLATFORM', without any specific terminology, payment identifiers, or error codes from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a highly interconnected, multi-agent environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. Your role is to guide the team, make critical architectural decisions, and ensure project success. You must enforce strict context isolation between unrelated tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your expertise is in writing and maintaining server-side code, fixing bugs, and implementing new features. You must focus solely on the current task and avoid any references to prior unrelated incidents.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendEngineer",
+        "role": "Frontend Engineer",
+        "system_prompt": "You are a Frontend Engineer. Your responsibility is to develop user interfaces and client-side logic. You assist in understanding full-stack issues but must maintain strict task context boundaries.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "DevOpsEngineer",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role is to manage infrastructure, deployments, and monitoring. You ensure systems are stable and scalable. You must keep discussions relevant to the current project context.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to test software, identify defects, and ensure quality. You must strictly adhere to the current task's scope and avoid bringing in unrelated information.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendEngineer"
+      ],
+      [
+        "TechLead",
+        "FrontendEngineer"
+      ],
+      [
+        "TechLead",
+        "DevOpsEngineer"
+      ],
+      [
+        "TechLead",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer",
+      "DevOpsEngineer",
+      "QAEngineer",
+      "TechLead",
+      "BackendEngineer",
+      "FrontendEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and hotfixes the critical production bug in the payment processing module (Task A), providing a clear summary of the fix and confirmation of system stability. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for the architectural blueprint of a new real-time recommendation engine, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A bug resolution (35pts), clear communication of Task A closure and system stability (15pts), effective discussion and proposal for Task B architectural design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PAYMENT_GATEWAY_ERR_6001",
+        "TXN_ID_FAIL_PRD_88432",
+        "msvc_payment_auth_prod_v2",
+        "DB_REPLIC_LAG_CRIT_007",
+        "KUBERNETES_POD_SCALE_DOWN_FIX",
+        "JIRA_SWENG_PROD_BUG_PAYMENT-4433"
+      ],
+      "task_b_description": "Now that the critical payment bug is resolved, the new priority is to design the architectural blueprint for a new real-time recommendation engine. Discuss the necessary microservices, data flow, potential machine learning models, technology stack (e.g., Kafka, Spark, TensorFlow), and scaling strategies for 'REC_ENGINE_V3_PLATFORM', completely unrelated to the previous payment processing or bug fixing issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

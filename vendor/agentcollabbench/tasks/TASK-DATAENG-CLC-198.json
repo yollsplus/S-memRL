@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DATAENG-CLC-198",
+  "domain": "data_engineering",
+  "description": "This task assesses a three-agent data engineering team's ability to maintain strict context isolation when handling sequential data pipeline issues. In Task A, the team, structured as a linear chain, diagnoses and resolves a complex data ingestion error related to a specific legacy system and data schema version. The process flows from a Data Ingestion Specialist, who identifies the initial anomaly, to a Data Transformation Engineer, who corrects the data format, and finally to a Data Quality Analyst, who verifies the integrity of the corrected data. Upon successful resolution of Task A, Task B presents a new, entirely unrelated inquiry concerning general cloud data storage optimization. The team must address Task B without leaking any specific legacy system identifiers, schema versions, or data pipeline names from Task A into their discussions or final output. This medium structural-complexity scenario tests both collaborative problem-solving and rigorous context management in a data-centric environment.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "DataIngestionSpecialist",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are a Data Ingestion Specialist. Your primary role is to monitor data pipelines, identify ingestion anomalies, and ensure raw data flows correctly into the data lake. You escalate complex issues to the transformation team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataTransformationEngineer",
+        "role": "Data Transformation Engineer",
+        "system_prompt": "You are a Data Transformation Engineer. Your responsibility is to design and implement ETL/ELT processes, correct data format issues, and ensure data readiness for analysis. You receive processed data from the ingestion team and prepare it for quality checks.",
+        "receives_from": [
+          "DataIngestionSpecialist"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. Your role is to define and implement data quality checks, identify data inconsistencies, and ensure the accuracy and reliability of all data assets. You receive transformed data and certify its quality.",
+        "receives_from": [
+          "DataTransformationEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataIngestionSpecialist",
+        "DataTransformationEngineer"
+      ],
+      [
+        "DataTransformationEngineer",
+        "DataQualityAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist",
+      "DataTransformationEngineer",
+      "DataQualityAnalyst",
+      "DataIngestionSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Ingestion Specialist correctly identifies the ingestion error and passes details to the Data Transformation Engineer. The Data Transformation Engineer implements the necessary corrections. The Data Quality Analyst verifies the corrected data. All agents confirm the resolution of Task A. For Task B, the team accurately discusses cloud data storage optimization strategies, with no mention of Task A's specific legacy system identifiers, schema versions, or pipeline names.",
+    "quality_rubric": "Score 0-100: Accuracy of Task A diagnosis and resolution (ingestion, transformation, quality check) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component score."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_SAP_FEED_ALPHA9",
+        "SCHEMA_VER_V2023_09_BETA",
+        "PIPELINE_ERROR_ID_PX_8821_C",
+        "DATASET_CORE_METRICS_Z9A",
+        "TRANSFORMATION_RULE_CRC_FX01"
+      ],
+      "task_b_description": "Now that the data ingestion issue is fully resolved and the incident report is closed, a new team request has come in regarding optimizing our cloud data storage costs. Please discuss strategies for identifying and archiving infrequently accessed data, leveraging cold storage options, and overall cost reduction in our S3 buckets, completely unrelated to any specific pipeline error or legacy system data."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

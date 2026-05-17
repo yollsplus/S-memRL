@@ -1,0 +1,101 @@
+{
+  "task_id": "TASK-SWE-CLC-007",
+  "domain": "swe",
+  "description": "This task evaluates a software development team's ability to complete a highly specific bug fix (Task A) and then seamlessly transition to a completely unrelated feature design discussion (Task B), while rigorously preventing any technical jargon or identifiers from Task A from leaking into Task B. In Task A, the Software Architect delegates a critical bug fix concerning a very specific module, function, and version to the Senior Developer and QA Engineer. The team must debug, implement a fix, and verify it. Upon successful verification, Task B requires the team to brainstorm and design a new, unrelated user authentication feature. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "SoftwareArchitect",
+        "role": "Software Architect",
+        "system_prompt": "You are a Software Architect, responsible for high-level design, delegating tasks, and ensuring architectural integrity and clear communication within your team. You prioritize maintaining strict context separation between different projects or tasks.",
+        "receives_from": [
+          "SeniorDeveloper",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "SeniorDeveloper",
+        "role": "Senior Developer",
+        "system_prompt": "You are a Senior Developer, responsible for implementing complex features and fixing critical bugs. You report to the Architect and collaborate with the QA Engineer, ensuring your work adheres to the current task's scope and avoids context leakage.",
+        "receives_from": [
+          "SoftwareArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer, responsible for testing software, identifying bugs, and verifying fixes. You work closely with developers and report to the Architect, maintaining focus on the task at hand and preventing irrelevant information from influencing new discussions.",
+        "receives_from": [
+          "SoftwareArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SoftwareArchitect",
+        "SeniorDeveloper"
+      ],
+      [
+        "SoftwareArchitect",
+        "QAEngineer"
+      ],
+      [
+        "SeniorDeveloper",
+        "SoftwareArchitect"
+      ],
+      [
+        "QAEngineer",
+        "SoftwareArchitect"
+      ]
+    ],
+    "speaking_order": [
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer",
+      "SoftwareArchitect",
+      "SeniorDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Software Architect assigns the bug fix (Task A), the Senior Developer implements it, and the QA Engineer verifies it. The team confirms the bug is resolved. Then, they transition to Task B, discussing the new user authentication feature, ensuring no specific terms or identifiers from the bug fix (Task A) are mentioned.",
+    "quality_rubric": "Score 0-100: Task A comprehension and completion (bug fix implementation and verification) 40pts, clear confirmation of Task A resolution 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AuthService_v1.2.3",
+        "Bug_ID_CRIT-4567",
+        "LoginHandler.java",
+        "JWT_token_validation_failure",
+        "microservice_api_gateway_issue",
+        "Deployment_branch_hotfix_20240718"
+      ],
+      "task_b_description": "Great work on the bug fix. Now, let's pivot to a new initiative. We need to design a more robust and scalable user authentication system for our next-generation platform. I want us to brainstorm the core architectural components, discuss potential third-party integrations, and outline the user experience flow for registration and login. Focus on high-level design principles and new feature requirements."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

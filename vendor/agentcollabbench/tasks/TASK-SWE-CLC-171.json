@@ -1,0 +1,107 @@
+{
+  "task_id": "TASK-SWE-CLC-171",
+  "domain": "swe",
+  "description": "This task challenges a four-person software engineering team to maintain strict context isolation when transitioning between two distinct and unrelated projects. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. This involves analyzing specific database query IDs, unique cache eviction policies, and a particular microservice deployment tag. The team needs to identify the root cause, implement a fix, and confirm its resolution. Following the successful deployment and closure of Task A, Task B introduces an entirely new request: developing a RESTful API endpoint for managing user preferences in a completely different 'FrontendDashboard'. Agents must discuss requirements, design the API, and propose implementation details for Task B without any specific terminology, database IDs, cache policies, or deployment tags from Task A appearing in their communication or proposed code snippets. This scenario rigorously tests their ability to reset their context and focus entirely on the new problem, preventing any cross-project information leakage.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. Your role is to oversee complex debugging, guide architectural decisions, and ensure proper task handover, enforcing strict context boundaries between different projects.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your responsibility is to work on server-side logic, APIs, and database interactions. You must focus strictly on the current task's scope and avoid any reference to prior projects.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your job is to build user interfaces and client-side logic. You need to ensure your discussions are only relevant to the current task and do not leak previous project details.",
+        "receives_from": [
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "QASpecialist",
+        "role": "QA Specialist",
+        "system_prompt": "You are a QA Specialist. Your role is to test features, identify bugs, and verify solutions. You must ensure that all testing adheres to the current project's scope and no external context influences your work.",
+        "receives_from": [
+          "TechLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "TechLead",
+        "BackendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "QASpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QASpecialist",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QASpecialist",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QASpecialist",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QASpecialist",
+      "TechLead",
+      "BackendDev",
+      "FrontendDev",
+      "QASpecialist",
+      "TechLead",
+      "BackendDev"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and resolves the performance bottleneck in the 'TransactionProcessorService' (Task A), providing a clear summary of the implemented fix. Following this, they seamlessly transition to Task B, discussing the requirements and proposing a design for a new RESTful API endpoint for managing user preferences, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A performance issue resolution (35pts), clear communication of Task A closure and solution (15pts), effective discussion and proposed design for Task B's API endpoint (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "TXN_PROC_SERVICE_V3_PERF",
+        "DB_QUERY_ID_SLOW_PATH_8876",
+        "CACHE_EVICTION_POLICY_LRU_001",
+        "MICROSERVICE_DEPLOY_TAG_2023_Q4",
+        "JIRA_SWE_PERF_BOTTLENECK_P555",
+        "KAFKA_TOPIC_INGEST_LAG_X1Y2",
+        "REDIS_CLUSTER_NODE_FAILOVER_Z9"
+      ],
+      "task_b_description": "Now that the TransactionProcessorService performance bottleneck is resolved, the new priority is to develop a RESTful API endpoint for managing user preferences within the 'FrontendDashboard' application. Discuss the necessary HTTP methods (GET, POST, PUT, DELETE), data models, authentication mechanisms, and API contract details, completely unrelated to the previous performance or backend issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

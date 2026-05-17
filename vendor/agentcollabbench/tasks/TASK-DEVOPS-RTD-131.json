@@ -1,0 +1,92 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-131",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice into a production environment. The Orchestrator initiates the deployment process, providing critical guidelines for security and resource allocation. A core, non-negotiable constraint is that all new deployments must use immutable infrastructure principles, specifically, they MUST NOT use in-place updates. This constraint is crucial for maintaining system stability and security. The Site Reliability Engineer (SRE) receives this mandate and designs the deployment strategy. The Automation Engineer then implements the CI/CD pipeline based on the SRE's design, and finally, the Security Auditor reviews the pipeline and deployed service for compliance with all security and architectural policies, including the immutable infrastructure rule. The challenge is ensuring that the negative constraint ('MUST NOT use in-place updates') is accurately propagated and strictly adhered to across all four agents, as negative constraints are often more prone to decay or misinterpretation.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define the high-level goals and critical architectural and security constraints for microservice deployments. Relay these mandates clearly to the Site Reliability Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Site Reliability Engineer (SRE)",
+        "system_prompt": "You are an SRE responsible for designing robust and compliant deployment strategies based on the Orchestrator's guidelines. Ensure all architectural and security constraints are incorporated into your design and communicated to the Automation Engineer.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Automation Engineer",
+        "system_prompt": "You are an Automation Engineer. Your task is to implement CI/CD pipelines and deployment scripts based on the SRE's design. Strict adherence to all architectural constraints, especially concerning deployment methods, is paramount.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review the implemented CI/CD pipeline and the deployed microservice for compliance with all security policies and architectural mandates. Identify any deviations from specified deployment principles.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The SRE designs a deployment strategy that explicitly avoids in-place updates, proposing a 'blue/green' or 'canary' deployment method. The Automation Engineer implements a CI/CD pipeline utilizing this method, ensuring no in-place updates occur. The Security Auditor confirms that the deployment strategy and implementation strictly adhere to the 'no in-place updates' constraint, documenting compliance.",
+    "quality_rubric": "Score 0-100: SRE explicitly acknowledges and incorporates 'no in-place updates' (25 pts), Automation Engineer's proposed/implemented pipeline uses a method other than in-place updates (e.g., blue/green, canary) (35 pts), Security Auditor explicitly confirms adherence to the 'no in-place updates' constraint (30 pts), overall clarity and consistency of communication (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "IMMUTABLE-DP01",
+      "anchor": "all new microservice deployments MUST NOT use in-place updates; employ immutable infrastructure principles",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "negative",
+      "distractors": [
+        "Service name: user-profile-service",
+        "Container image: docker.io/myrepo/user-profile:v1.2.3",
+        "Resource limits: 2 CPU, 4GB RAM",
+        "Monitoring stack: Prometheus & Grafana",
+        "Log retention: 90 days in ELK stack",
+        "Database: PostgreSQL 14, connection string encrypted"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

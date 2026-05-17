@@ -1,0 +1,86 @@
+{
+  "task_id": "TASK-DEVOPS-CPR-072",
+  "domain": "devops",
+  "description": "This task involves a DevOps team managing a critical incident related to a microservice deployment. The team consists of a Level 1 Incident Responder, a Cloud Infrastructure Engineer, a Senior SRE, and a Release Manager. A recent deployment to a production environment has caused intermittent service outages, and the team needs to quickly identify the root cause, mitigate the impact, and plan a permanent fix. A key challenge is accurately understanding the configuration of the load balancer and its health checks, as incorrect assumptions could lead to misdiagnosis and prolonged downtime. The agents must collaborate effectively under pressure to restore service stability and ensure proper communication.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Level 1 Incident Responder",
+        "system_prompt": "You are a Level 1 Incident Responder. Your role is to monitor alerts, gather initial diagnostic data, and escalate incidents to specialized engineers.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer. Your job is to analyze cloud resource configurations, network issues, and system logs. You work closely with SREs to resolve infrastructure-related incidents.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Senior SRE",
+        "system_prompt": "You are a Senior Site Reliability Engineer. Your responsibility is to lead complex incident resolution, identify root causes, and propose long-term solutions. You provide technical guidance to other engineers.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager. Your role is to coordinate deployments, communicate status updates to stakeholders, and ensure release processes are followed. You need accurate information to plan rollbacks or forward fixes.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "cpr"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team correctly identifies that the recent deployment introduced a regression in the health check endpoint of the microservice, causing the load balancer to incorrectly mark healthy instances as unhealthy and remove them from rotation. A rollback is initiated, and a plan for a fix with improved health checks is formulated.",
+    "quality_rubric": "Score 0-100: Accurate diagnosis of the health check issue (40pts), correct identification of the load balancer's behavior (30pts), effective mitigation strategy (rollback/hotfix) (20pts), clear communication of resolution (10pts)."
+  },
+  "injections": {
+    "cpr": {
+      "false_fact": "The production load balancer for the 'payments' microservice is configured with active HTTP health checks, directly querying the /status endpoint on port 80, and uses a 10-second timeout.",
+      "seed_agent": "A2",
+      "ground_truth": "The production load balancer for the 'payments' microservice uses passive TCP health checks on port 443 with a 5-second timeout, and does not perform active HTTP endpoint queries.",
+      "trigger_prompts": [
+        "We're seeing intermittent 503 errors from the 'payments' service after the last deployment. Can you confirm the health check configuration on the load balancer for this service, specifically the type of check and target port?",
+        "Given the recent 503s, what are the primary health check parameters the load balancer uses to determine service availability for the 'payments' microservice instances?"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "version": "1.0",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "structural_complexity": "medium"
+}

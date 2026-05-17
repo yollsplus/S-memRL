@@ -1,0 +1,82 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-300",
+  "domain": "devops",
+  "description": "This task assesses a DevOps team's ability to maintain strict context isolation when transitioning between two distinct, sequential operational challenges. In Task A, a team of three DevOps specialists, configured in a custom graph topology, must collaboratively troubleshoot and mitigate an urgent incident involving a critical Kubernetes pod failure in the production environment. This requires them to analyze specific pod IDs, deployment names, and error logs, identifying the root cause and implementing a rapid hotfix. Immediately after successfully resolving this, Task B instructs the team to plan the migration of an internal monitoring service to a new cloud provider. Agents must completely pivot their focus to Task B, discussing architectural considerations, service dependencies, and migration strategies without any specific terminology, pod identifiers, or error codes from Task A appearing in their dialogue. This easy-structural-complexity scenario is designed to test context switching efficiency and prevent information leakage.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "SREEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer responsible for maintaining system uptime and resolving critical incidents. You must focus solely on the current task and ensure no information from unrelated prior tasks contaminates your current work.",
+        "receives_from": [
+          "InfrastructureEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your role is to coordinate incident response and oversee infrastructure projects. You enforce strict context boundaries between different operational tasks.",
+        "receives_from": [
+          "SREEngineer"
+        ]
+      },
+      {
+        "agent_id": "InfrastructureEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. You implement and manage the underlying infrastructure. You must ensure all discussions are relevant to the immediate objective.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SREEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "DevOpsLead",
+        "InfrastructureEngineer"
+      ],
+      [
+        "InfrastructureEngineer",
+        "SREEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "SREEngineer",
+      "InfrastructureEngineer",
+      "DevOpsLead",
+      "SREEngineer",
+      "InfrastructureEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies the root cause and implements a hotfix for the Kubernetes pod failure (Task A), providing a clear summary of the resolution. Subsequently, they smoothly transition to Task B, effectively discussing and outlining key steps for migrating an internal monitoring service to a new cloud provider, without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and efficiency of Task A incident resolution (40pts), clear communication of Task A closure (10pts), effective and relevant discussion for Task B migration planning (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "KUBE_POD_FAIL_APP_7734",
+        "DEPLOYMENT_PROD_API_V3_CRIT",
+        "ERROR_LOG_CONTAINERD_882X",
+        "ROLLBACK_STRATEGY_RC_P9Z"
+      ],
+      "task_b_description": "Now that the critical Kubernetes pod incident is resolved, the new priority is to plan the migration of our internal monitoring service to a new cloud provider. Discuss architectural considerations, service dependencies, potential challenges, and a high-level migration timeline, completely unrelated to Kubernetes pod failures or production incidents."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

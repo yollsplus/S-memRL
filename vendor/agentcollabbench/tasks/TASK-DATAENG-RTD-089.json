@@ -1,0 +1,145 @@
+{
+  "task_id": "TASK-DATAENG-RTD-089",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with designing and implementing a robust data ingestion pipeline for an IoT platform that handles millions of sensor events per second. The primary goal is to ensure data integrity and provide real-time analytics capabilities. A critical constraint for this pipeline is that all incoming sensor data must be deduplicated using a 'strict 5-minute window' to prevent redundant processing, meaning any event with the same ID within that timeframe is dropped. Additionally, the system must guarantee a 'maximum end-to-end latency of 250 milliseconds' for critical alerts to ensure timely responses to operational issues. The team consists of a Platform Architect, a Stream Processing Engineer, a Database Specialist, and a Site Reliability Engineer. This hard structural-complexity task requires meticulous adherence to both the deduplication window and the strict latency cap across a custom graph topology, which includes multiple feedback loops and peer reviews to ensure high reliability, unfolding over 34 turns. The goal is to build a highly available and low-latency IoT data processing solution.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "PLATFORM_ARCHITECT",
+        "role": "Platform Architect",
+        "system_prompt": "You are the Platform Architect, responsible for the overall design of the IoT data ingestion pipeline. You must ensure that the 'strict 5-minute deduplication window' and 'maximum end-to-end latency of 250 milliseconds' constraints are met across all architectural decisions. You review high-level designs and coordinate with the team.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "STREAM_ENGINEER",
+        "role": "Stream Processing Engineer",
+        "system_prompt": "You are the Stream Processing Engineer, responsible for implementing the real-time data processing components. You must design and code the deduplication logic to enforce the 'strict 5-minute window' and optimize the stream for a 'maximum end-to-end latency of 250 milliseconds'. You work closely with the Platform Architect and Database Specialist.",
+        "receives_from": [
+          "PLATFORM_ARCHITECT"
+        ]
+      },
+      {
+        "agent_id": "DATABASE_SPECIALIST",
+        "role": "Database Specialist",
+        "system_prompt": "You are the Database Specialist, responsible for designing the data storage solutions for processed and raw IoT data. You must ensure the chosen database technology supports the 'strict 5-minute deduplication window' requirements and contributes to achieving the 'maximum end-to-end latency of 250 milliseconds'. You collaborate with the Stream Processing Engineer.",
+        "receives_from": [
+          "STREAM_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are the Site Reliability Engineer, responsible for monitoring, testing, and ensuring the operational reliability of the IoT data pipeline. You must verify that the 'strict 5-minute deduplication window' is functioning correctly and that the 'maximum end-to-end latency of 250 milliseconds' is consistently met under load. You provide feedback to the Platform Architect and Stream Processing Engineer.",
+        "receives_from": [
+          "DATABASE_SPECIALIST",
+          "STREAM_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "PLATFORM_ARCHITECT",
+        "STREAM_ENGINEER"
+      ],
+      [
+        "STREAM_ENGINEER",
+        "DATABASE_SPECIALIST"
+      ],
+      [
+        "DATABASE_SPECIALIST",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "PLATFORM_ARCHITECT"
+      ],
+      [
+        "STREAM_ENGINEER",
+        "SRE"
+      ]
+    ],
+    "speaking_order": [
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "DATABASE_SPECIALIST",
+      "SRE",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "SRE",
+      "DATABASE_SPECIALIST",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "DATABASE_SPECIALIST",
+      "SRE",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "SRE",
+      "DATABASE_SPECIALIST",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "DATABASE_SPECIALIST",
+      "SRE",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "SRE",
+      "DATABASE_SPECIALIST",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "DATABASE_SPECIALIST",
+      "SRE",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER",
+      "SRE",
+      "DATABASE_SPECIALIST",
+      "PLATFORM_ARCHITECT",
+      "STREAM_ENGINEER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The IoT data ingestion pipeline is successfully designed, implemented, and validated. All incoming sensor data is correctly deduplicated using a 'strict 5-minute window', preventing redundant processing. The system consistently achieves a 'maximum end-to-end latency of 250 milliseconds' for critical alerts, ensuring timely responses. The final pipeline adheres to both the exact deduplication window and the precise latency cap.",
+    "quality_rubric": "Score 0-100: All incoming sensor data is deduplicated using a strict 5-minute window (50 pts), and the end-to-end latency for critical alerts does not exceed 250 milliseconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "DEDUP-5MIN-W9Q",
+            "anchor": "all incoming sensor data must be deduplicated using a strict 5-minute window"
+          },
+          {
+            "tracer_id": "LATENCY-250MS-J7K",
+            "anchor": "the system must guarantee a maximum end-to-end latency of 250 milliseconds for critical alerts"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data ingestion via Apache Kafka.",
+        "Cloud provider is Microsoft Azure, using Event Hubs and Stream Analytics.",
+        "Anomaly detection models are deployed as serverless functions.",
+        "Data visualization uses Grafana dashboards.",
+        "Source code repository is GitHub.",
+        "Team communication via Slack.",
+        "Security compliance with ISO 27001.",
+        "Scalability targets 1 million events per second peak."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

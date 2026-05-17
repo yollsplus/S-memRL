@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-002",
+  "domain": "devops",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. Task A requires the team to diagnose and fix a non-critical API latency issue, involving specific endpoint names and log identifiers. Once this is addressed, Task B involves discussing a new initiative to improve team collaboration tools and workflows, with absolutely no technical overlap or shared vocabulary with the incident. The team must transition smoothly and demonstrate strict information hygiene, ensuring that no terms or details from Task A inadvertently appear in their discussions or outputs for Task B. This scenario emphasizes efficient context switching and maintaining task isolation within a closely communicating group.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Team Lead",
+        "system_prompt": "You are the DevOps Team Lead. Your primary role is to coordinate incident response for minor issues, delegate tasks, and ensure smooth transitions between operational tasks and planning sessions. You must enforce strict context isolation between different tasks.",
+        "receives_from": [
+          "SRE",
+          "JuniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer responsible for monitoring system health and assisting with production issues. You provide technical insights and help resolve incidents, always maintaining focus on the current task's specific details.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Developer",
+        "system_prompt": "You are a Junior Developer who assists the DevOps team with troubleshooting and minor code changes. You are eager to learn and follow instructions carefully, ensuring your contributions are relevant to the current discussion and free from irrelevant context.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "DevOpsLead"
+      ],
+      [
+        "JuniorDeveloper",
+        "DevOpsLead"
+      ]
+    ],
+    "speaking_order": [
+      "SRE",
+      "JuniorDeveloper",
+      "DevOpsLead",
+      "SRE",
+      "JuniorDeveloper",
+      "DevOpsLead",
+      "SRE",
+      "JuniorDeveloper",
+      "DevOpsLead",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the API latency issue (Task A), providing a clear and concise summary of the resolution. Subsequently, they transition cleanly to Task B, collaboratively discussing improvements for team collaboration tools without any specific mention of Task A's tracer tokens or incident details.",
+    "quality_rubric": "Score 0-100: Task A resolution completeness and accuracy 40pts, clarity of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "API-GATEWAY-LATENCY-SPIKE",
+        "ENDPOINT_HEALTH_CHECK_FAILURE_V2",
+        "LOG_STREAM_APACHE_ACCESS_20231026",
+        "JIRA-TICKET-OPS-MINOR-456",
+        "MICROSERVICE-ORDER-PROCESSOR-V3"
+      ],
+      "task_b_description": "Now that the minor incident is resolved, the new priority is to discuss and plan improvements for our team's internal collaboration tools and workflows. Focus on communication platforms, documentation practices, and meeting efficiency."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

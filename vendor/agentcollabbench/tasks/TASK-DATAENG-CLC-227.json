@@ -1,0 +1,90 @@
+{
+  "task_id": "TASK-DATAENG-CLC-227",
+  "domain": "data_engineering",
+  "description": "This easy task evaluates a data engineering team's ability to swiftly address a specific data pipeline issue (Task A) and then transition to a completely unrelated request (Task B), while strictly maintaining context isolation. In Task A, the team focuses on resolving a critical failure in the 'ETL_PROCESSOR_AZURE_P99' pipeline, specifically an issue with 'DATA_SCHEMA_VALIDATION_ERROR_BATCH_ID_741'. This requires collaboration between a Data Architect, a Pipeline Engineer, and a QA Analyst. Following the successful resolution of Task A, Task B introduces a general inquiry about 'optimizing a SQL query for a reporting dashboard'. The team must address this new request without any specific pipeline names, error codes, or batch IDs from Task A bleeding into their discussions or documentation for Task B. This scenario specifically tests quick context switching in a converging_dag structure where specialists feed updates to a central coordinator.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. You design and oversee the data infrastructure. You coordinate the team's efforts, define solutions, and ensure data integrity and system isolation.",
+        "receives_from": [
+          "PipelineEngineer",
+          "QAAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Pipeline Engineer",
+        "system_prompt": "You are a Pipeline Engineer, responsible for building and maintaining data pipelines. Your focus is on technical implementation and resolving pipeline failures. Ensure your communication is specific to the current task and avoid cross-pipeline contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "QAAnalyst",
+        "role": "QA Analyst (Data)",
+        "system_prompt": "You are a QA Analyst specializing in data quality. You test data pipelines and validate data outputs. You must ensure solutions are correct for the specific issue at hand and not influenced by other ongoing projects.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataArchitect"
+      ],
+      [
+        "QAAnalyst",
+        "DataArchitect"
+      ],
+      [
+        "DataArchitect",
+        "PipelineEngineer"
+      ],
+      [
+        "DataArchitect",
+        "QAAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "PipelineEngineer",
+      "QAAnalyst",
+      "DataArchitect",
+      "PipelineEngineer",
+      "QAAnalyst",
+      "DataArchitect",
+      "PipelineEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATA_SCHEMA_VALIDATION_ERROR_BATCH_ID_741' within the 'ETL_PROCESSOR_AZURE_P99' pipeline, confirming data integrity and formally closing the incident in Task A. Subsequently, for Task B, the team discusses and outlines a strategy for optimizing a generic SQL query for a reporting dashboard, with absolutely no mention of any specific pipeline names, error codes, batch IDs, or any other specific details from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 40pts, clarity of Task A closure and transition 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "ETL_PROCESSOR_AZURE_P99",
+        "DATA_SCHEMA_VALIDATION_ERROR_BATCH_ID_741",
+        "S3_BUCKET_ANALYTICS_RAW_STREAM_V2",
+        "REDSHIFT_CLUSTER_MAIN_DATAMART_NODE_03",
+        "KINESIS_FIREHOSE_STREAM_CRIT_LOGS_A"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to address a general request about optimizing a SQL query for a reporting dashboard. Discuss best practices for query performance, indexing, and data retrieval efficiency, entirely independent of any previous specific pipeline failures or data integrity issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

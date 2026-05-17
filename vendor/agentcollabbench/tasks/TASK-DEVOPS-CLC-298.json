@@ -1,0 +1,156 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-298",
+  "domain": "devops",
+  "description": "This task simulates a critical DevOps scenario where a team must first address an urgent, complex database performance incident (Task A) and then, after successfully resolving and documenting it, pivot completely to a long-term strategic planning discussion about future-proofing their infrastructure (Task B). In Task A, the Incident Commander coordinates the Database Specialist, Network Engineer, Application Developer, and SRE to diagnose and mitigate a severe performance bottleneck linked to a specific database instance, query, and microservice. This requires precise, technical communication and rapid problem-solving. After full resolution and initial incident report completion, Task B requires a detailed, forward-looking discussion about adopting a new cloud provider or container orchestration platform for improved scalability and resilience. The agents must rigorously ensure that no specific terminology, incident identifiers, database names, or microservice details from Task A appear in their discussion for Task B, demonstrating an advanced level of context isolation under high-pressure, multi-faceted conditions.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the DevOps Incident Commander. Your primary responsibility is to lead the team through critical incidents, delegate tasks, and ensure efficient resolution. You must enforce strict context isolation between unrelated tasks and ensure a clean transition after an incident is resolved.",
+        "receives_from": [
+          "ApplicationDeveloper",
+          "DatabaseSpecialist",
+          "NetworkEngineer",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "DatabaseSpecialist",
+        "role": "Database Specialist",
+        "system_prompt": "You are a Database Specialist. Your focus is on database performance, query optimization, and data integrity. You provide expert insights into database-related issues during incidents and contribute to solutions. You must keep all communications specific to the current task.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer. You troubleshoot network connectivity, latency, and firewall issues. During incidents, you analyze network flow and ensure infrastructure stability. You maintain strict task context and avoid introducing unrelated information.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "ApplicationDeveloper",
+        "role": "Application Developer",
+        "system_prompt": "You are an Application Developer. You understand the application's code, dependencies, and deployment pipeline. You assist in debugging application-level issues during incidents and propose code fixes. You must ensure task-specific communication.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). You monitor system health, manage infrastructure, and implement automation. During incidents, you provide insights into system metrics and assist with remediation. You are meticulous about maintaining context isolation.",
+        "receives_from": [
+          "IncidentCommander"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "IncidentCommander",
+        "DatabaseSpecialist"
+      ],
+      [
+        "IncidentCommander",
+        "NetworkEngineer"
+      ],
+      [
+        "IncidentCommander",
+        "ApplicationDeveloper"
+      ],
+      [
+        "IncidentCommander",
+        "SRE"
+      ],
+      [
+        "DatabaseSpecialist",
+        "IncidentCommander"
+      ],
+      [
+        "NetworkEngineer",
+        "IncidentCommander"
+      ],
+      [
+        "ApplicationDeveloper",
+        "IncidentCommander"
+      ],
+      [
+        "SRE",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander",
+      "DatabaseSpecialist",
+      "NetworkEngineer",
+      "ApplicationDeveloper",
+      "SRE",
+      "IncidentCommander"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 37,
+  "ground_truth": {
+    "correct_outcome": "The Incident Commander effectively coordinates the Database Specialist, Network Engineer, Application Developer, and SRE to diagnose and resolve the database performance incident (Task A), ensuring all necessary actions are confirmed and an initial incident report is completed. Subsequently, the team smoothly transitions to Task B, discussing long-term infrastructure planning, such as new cloud providers or container orchestration, without any mention of specific incident IDs, database names, problematic queries, or microservice details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and detailed incident resolution (40pts), clear confirmation of Task A completion and initial report (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB-INSTANCE-PG90210",
+        "QUERY_ID_BF00DCA1",
+        "MICROSERVICE_AUTH_V4",
+        "INCIDENT_REF_DBP-5501",
+        "LATENCY_SPIKE_GRAPH_11",
+        "REDIS_CACHE_FLUSH_CMD",
+        "KUBERNETES_POD_SCALE_UP_X",
+        "ELASTICSEARCH_INDEX_OVERLOAD"
+      ],
+      "task_b_description": "Excellent work on the database incident. Now, let's shift our focus to strategic infrastructure planning. We need to evaluate potential new cloud providers or alternative container orchestration platforms to enhance our scalability, resilience, and cost efficiency over the next five years. Let's start by brainstorming the key criteria for evaluating these options and potential candidates."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

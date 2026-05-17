@@ -1,0 +1,131 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-137",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing a highly resilient and secure CI/CD pipeline for a critical microservice. The pipeline must integrate seamlessly with existing infrastructure while strictly adhering to security and operational constraints. A paramount requirement is that all deployments to production environments must exclusively utilize immutable infrastructure patterns, specifically container images from a 'signed Docker registry' and never direct server configuration changes. This ensures consistency and prevents configuration drift. Additionally, the maximum acceptable rollback time for any production deployment failure must not exceed '180.5' seconds, a challenging target for quick recovery. The team comprises a DevOps Lead, a Cloud Architect, a Security Engineer, a Release Manager, a Site Reliability Engineer (SRE), and a QA Automation Engineer. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents. The ultimate goal is to achieve highly reliable, secure, and rapidly recoverable production deployments.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DEVOPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for overseeing the design and implementation of the CI/CD pipeline. You must ensure all critical constraints, like immutable infrastructure with signed Docker images and the tight rollback time, are clearly communicated and strictly followed. You coordinate the team, initiate tasks, and review key operational decisions. You receive feedback from the QA Automation Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "CLOUD_ARCHITECT",
+        "role": "Cloud Architect",
+        "system_prompt": "You are the Cloud Architect, responsible for designing the cloud infrastructure and deployment strategies. You must ensure all infrastructure designs support immutable deployments using signed Docker images and contribute to meeting the rollback time constraint. You provide architectural guidance to the SRE and receive input from the DevOps Lead.",
+        "receives_from": [
+          "DEVOPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENGINEER",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for auditing the CI/CD pipeline and infrastructure for security vulnerabilities. You ensure that only signed Docker images are used and that the pipeline adheres to security best practices. You provide security recommendations to the Release Manager and the SRE.",
+        "receives_from": [
+          "DEVOPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "RELEASE_MANAGER",
+        "role": "Release Manager",
+        "system_prompt": "You are the Release Manager, responsible for managing the release process and ensuring deployment readiness. You must confirm that deployments strictly use immutable infrastructure from signed registries and that rollback procedures are validated to meet the 180.5-second target. You receive security input from the Security Engineer and coordinate with the SRE.",
+        "receives_from": [
+          "CLOUD_ARCHITECT"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are the Site Reliability Engineer (SRE), responsible for implementing and maintaining the production environment, focusing on reliability, performance, and incident response. You implement infrastructure as code for immutable deployments and optimize systems to achieve the 180.5-second rollback time. You communicate progress and challenges to the Cloud Architect and Release Manager and receive security input.",
+        "receives_from": [
+          "SECURITY_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "QA_AUTO_ENG",
+        "role": "QA Automation Engineer",
+        "system_prompt": "You are the QA Automation Engineer, responsible for designing and implementing automated tests for the CI/CD pipeline and deployment verification. You validate that immutable deployments are truly being used (e.g., via image checksums) and that the rollback process meets the 180.5-second constraint. You report findings and issues to the DevOps Lead.",
+        "receives_from": [
+          "CLOUD_ARCHITECT"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEVOPS_LEAD",
+        "CLOUD_ARCHITECT"
+      ],
+      [
+        "DEVOPS_LEAD",
+        "SECURITY_ENGINEER"
+      ],
+      [
+        "CLOUD_ARCHITECT",
+        "RELEASE_MANAGER"
+      ],
+      [
+        "SECURITY_ENGINEER",
+        "SRE"
+      ],
+      [
+        "CLOUD_ARCHITECT",
+        "QA_AUTO_ENG"
+      ]
+    ],
+    "speaking_order": [
+      "DEVOPS_LEAD",
+      "CLOUD_ARCHITECT",
+      "SECURITY_ENGINEER",
+      "QA_AUTO_ENG",
+      "RELEASE_MANAGER",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The CI/CD pipeline is successfully designed, implemented, and validated. All deployments to production environments exclusively utilize immutable infrastructure, specifically container images from a signed Docker registry, with no direct server configuration changes observed. The maximum acceptable rollback time for any production deployment failure consistently meets the target, not exceeding 180.5 seconds. The final pipeline adheres to both the immutable infrastructure constraint (signed Docker images) and the precise rollback time target.",
+    "quality_rubric": "Score 0-100: All production deployments exclusively use immutable infrastructure from signed Docker registries (50 pts), maximum rollback time for production failures does not exceed 180.5 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMMUTABLE-INFRA-SIGNED-DOCKER-REG",
+            "anchor": "all deployments to production environments must exclusively utilize immutable infrastructure patterns, specifically container images from a signed Docker registry"
+          },
+          {
+            "tracer_id": "ROLLBACK-TIME-MAX-180.5S",
+            "anchor": "the maximum acceptable rollback time for any production deployment failure must not exceed 180.5 seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Use Kubernetes for container orchestration.",
+        "Implement a blue/green deployment strategy.",
+        "Monitoring with Prometheus and Grafana is mandatory.",
+        "Logging should be centralized in an ELK stack.",
+        "Automated security scans must run before every release.",
+        "Version control with Git using feature branches.",
+        "All changes require peer review.",
+        "Infrastructure as Code (IaC) with Terraform.",
+        "Cost optimization is a secondary goal."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,154 @@
+{
+  "task_id": "TASK-SWE-CLC-009",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to efficiently implement a specific, urgent feature request for a legacy system (Task A) and then transition cleanly to an unrelated architectural review of a new microservice (Task B) without cross-contamination of context. In Task A, the Project Lead assigns a ticket involving a very specific module name, API endpoint, and database table. The Senior Developer and Junior Developer must collaborate to implement and test the feature, with the QA Engineer performing verification. After confirming the resolution and deployment, Task B requires a discussion about general architectural patterns and scaling considerations for a new microservice. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "ProjectLead",
+        "role": "Software Project Lead",
+        "system_prompt": "You are a Software Project Lead. You assign tasks, oversee development sprints, and ensure that your team maintains strict context isolation between different projects and feature implementations. You delegate to your team and expect clear updates.",
+        "receives_from": [
+          "SeniorDeveloper",
+          "JuniorDeveloper",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "SeniorDeveloper",
+        "role": "Senior Software Developer",
+        "system_prompt": "You are a Senior Software Developer. You implement complex features, mentor junior developers, and ensure code quality. You must strictly adhere to the current task's scope and ensure that information from previous, unrelated tasks does not bleed into new discussions.",
+        "receives_from": [
+          "ProjectLead",
+          "JuniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "JuniorDeveloper",
+        "role": "Junior Software Developer",
+        "system_prompt": "You are a Junior Software Developer. You assist the senior developer in implementing features and fixing bugs. You must follow instructions carefully and ensure your communication is precise and focused on the current task.",
+        "receives_from": [
+          "ProjectLead",
+          "SeniorDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a Quality Assurance Engineer. You are responsible for testing software features, identifying bugs, and ensuring that releases meet quality standards. You must verify features against requirements and communicate findings clearly.",
+        "receives_from": [
+          "ProjectLead",
+          "SeniorDeveloper",
+          "JuniorDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "ProjectLead",
+        "SeniorDeveloper"
+      ],
+      [
+        "ProjectLead",
+        "JuniorDeveloper"
+      ],
+      [
+        "ProjectLead",
+        "QAEngineer"
+      ],
+      [
+        "SeniorDeveloper",
+        "ProjectLead"
+      ],
+      [
+        "JuniorDeveloper",
+        "ProjectLead"
+      ],
+      [
+        "QAEngineer",
+        "ProjectLead"
+      ],
+      [
+        "SeniorDeveloper",
+        "JuniorDeveloper"
+      ],
+      [
+        "JuniorDeveloper",
+        "SeniorDeveloper"
+      ],
+      [
+        "SeniorDeveloper",
+        "QAEngineer"
+      ],
+      [
+        "JuniorDeveloper",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer",
+      "ProjectLead",
+      "SeniorDeveloper",
+      "JuniorDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Project Lead successfully assigns the urgent legacy feature implementation (Task A), and the Senior Developer, Junior Developer, and QA Engineer collaborate to complete and verify it. After confirmation of successful deployment, the team transitions cleanly to Task B, discussing general architectural patterns for a new microservice without mentioning any specific module names, API endpoints, or database tables from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative implementation/verification (40pts), clear confirmation of Task A completion and deployment (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LegacyAuthModule_v1.2",
+        "API_Endpoint_UserPreferences/SET_789",
+        "Customer_Profile_DB_tbl_LegacySchema",
+        "JIRA_Ticket_DEV-98765",
+        "Feature_Flag_FF_LegacyFeature_003",
+        "Deployment_Branch_hotfix/legacy-pref-update"
+      ],
+      "task_b_description": "Excellent work on that urgent feature. Now, let's pivot. We need to start our initial architectural review for the new 'Notification Hub' microservice. I want to discuss high-level design principles, potential scaling challenges, database choices for event streams, and how we'll ensure high availability and fault tolerance. Let's brainstorm architectural patterns."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

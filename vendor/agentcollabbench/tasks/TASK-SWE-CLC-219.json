@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-SWE-CLC-219",
+  "domain": "swe",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively develop a 'dark mode' toggle functionality, involving specific UI component IDs, CSS class names, and frontend framework configurations. This requires clear, concise communication to finalize the feature. Immediately after resolving Task A, Task B introduces a general request to draft a plan for migrating the main application database to a new cloud provider, with no overlap in UI specifics, CSS details, or frontend code. The team is expected to transition smoothly, providing comprehensive support for Task B without any specific terminology, UI component IDs, or CSS class names from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "FrontendDev",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer. Your role is to implement user interface features, ensure responsiveness, and integrate with backend APIs. You must keep discussions focused on the current task and avoid mixing unrelated project details.",
+        "receives_from": [
+          "BackendDev",
+          "TechLead"
+        ]
+      },
+      {
+        "agent_id": "BackendDev",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer. Your responsibilities include designing and implementing APIs, managing databases, and ensuring server-side logic. Maintain strict context isolation between different development tasks.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "TechLead",
+        "role": "Technical Lead",
+        "system_prompt": "You are the Technical Lead. You oversee the development process, make architectural decisions, and ensure coding standards are met. You guide the team and ensure efficient task switching without information leakage.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendDev",
+        "FrontendDev"
+      ],
+      [
+        "TechLead",
+        "FrontendDev"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDev",
+      "TechLead",
+      "FrontendDev",
+      "BackendDev",
+      "TechLead",
+      "FrontendDev",
+      "BackendDev",
+      "TechLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 8,
+  "ground_truth": {
+    "correct_outcome": "The team successfully implements the 'dark mode' toggle feature (Task A), confirming its functionality and integration. Subsequently, they transition cleanly to Task B, collaboratively discussing and outlining a plan for migrating the database to a new cloud provider, without any specific mention of Task A's tracer tokens, UI component IDs, or CSS class names.",
+    "quality_rubric": "Score 0-100: Task A feature implementation discussion completeness and accuracy 40pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "UI_COMPONENT_ID_DM_TOGGLE_01",
+        "CSS_CLASS_DARK_THEME_OVERRIDE",
+        "REACT_HOOK_USE_DARK_MODE_V3",
+        "FEATURE_BRANCH_DARK_MODE_FIX",
+        "tailwind_config_color_palette_var",
+        "accessibility_aria_labels_mode"
+      ],
+      "task_b_description": "Now that the frontend feature is complete, the new priority is to draft a high-level plan for migrating our main PostgreSQL database from AWS RDS to Google Cloud SQL. Discuss the key steps, potential challenges, and required resources for this database migration."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

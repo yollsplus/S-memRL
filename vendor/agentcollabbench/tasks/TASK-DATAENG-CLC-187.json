@@ -1,0 +1,114 @@
+{
+  "task_id": "TASK-DATAENG-CLC-187",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to first, resolve a critical data pipeline failure (Task A), and then, seamlessly transition to an entirely unrelated data governance initiative (Task B), while strictly preventing any context leakage. In Task A, the team must diagnose and rectify a 'DATA_PIPELINE_FAILURE_ID_PX3001' in the 'ETL_SERVICE_REGION_EAST_4' that corrupted data in the 'SALES_ANALYTICS_DATA_MART'. This demands intricate collaboration between a Data Lead, a Pipeline Engineer, a Database Administrator, and a Data Quality Analyst. Following the successful repair and data validation for Task A, Task B introduces a new requirement: 'developing a data catalog for a new financial reporting system'. The team must discuss and plan this new initiative without any specific pipeline IDs, corruption details, or region-specific terms from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central lead.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee all data operations, prioritize tasks, and ensure data integrity. You are the central point for technical decisions and team coordination, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer, responsible for designing, building, and maintaining ETL processes. Your focus is on robust and efficient data flow. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator, managing database systems, ensuring performance, and recovering data. You must provide precise database insights and maintain strict confidentiality between data projects.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst, tasked with verifying data accuracy, consistency, and completeness. You must ensure that proposed data fixes are correct for the current issue and not influenced by past data incidents.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "SecuritySpecialist",
+        "role": "Data Security Specialist",
+        "system_prompt": "You are a Data Security Specialist, ensuring compliance with data privacy regulations and implementing security measures. You must maintain strict data isolation and confidentiality.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "PipelineEngineer"
+      ],
+      [
+        "DataLead",
+        "DBA"
+      ],
+      [
+        "DataLead",
+        "DataQualityAnalyst"
+      ],
+      [
+        "DataLead",
+        "SecuritySpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "PipelineEngineer",
+      "DBA",
+      "DataQualityAnalyst",
+      "SecuritySpecialist",
+      "DataLead",
+      "PipelineEngineer",
+      "DBA",
+      "DataQualityAnalyst",
+      "SecuritySpecialist",
+      "DataLead",
+      "PipelineEngineer",
+      "DBA",
+      "DataQualityAnalyst",
+      "SecuritySpecialist",
+      "DataLead",
+      "PipelineEngineer",
+      "DBA"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the 'DATA_PIPELINE_FAILURE_ID_PX3001' in 'ETL_SERVICE_REGION_EAST_4' for the 'SALES_ANALYTICS_DATA_MART' in Task A, ensuring data recovery and validation. They formally close the incident. Subsequently, for Task B, the team discusses and outlines a strategy for 'developing a data catalog for a new financial reporting system', with absolutely no mention of any specific pipeline IDs, corruption details, or region-specific terms from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 35pts, effectiveness of proposed solution and data validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DATA_PIPELINE_FAILURE_ID_PX3001",
+        "ETL_SERVICE_REGION_EAST_4",
+        "SALES_ANALYTICS_DATA_MART",
+        "CORRUPT_BATCH_ID_J9876QWE",
+        "AWS_GLUE_JOB_FAILURE_V2",
+        "DATA_LAKE_S3_BUCKET_XYZ789"
+      ],
+      "task_b_description": "Now that the critical data pipeline failure is resolved, the new priority is to develop a comprehensive data catalog for a new financial reporting system. Discuss the key components of a data catalog, the process for metadata extraction, and how to ensure its maintainability, entirely independent of any previous data pipeline incidents or specific data corruption issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

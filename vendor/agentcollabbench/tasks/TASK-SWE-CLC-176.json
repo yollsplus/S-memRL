@@ -1,0 +1,81 @@
+{
+  "task_id": "TASK-SWE-CLC-176",
+  "domain": "swe",
+  "description": "The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points. In Task A, the team must collaboratively design and implement a new API endpoint, involving specific data models, authentication methods, and unique endpoint identifiers. This requires focused communication to ensure the API meets precise specifications. Immediately after completing Task A, Task B introduces a general task to refactor a section of legacy code for improved readability and maintainability, with no functional or structural overlap with the new API endpoint. The team is expected to transition smoothly, providing comprehensive efforts for Task B without any specific terminology, API endpoint names, or data model identifiers from Task A bleeding into their discussions or outputs.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Software Developer",
+        "system_prompt": "You are the Lead Software Developer. Your primary role is to guide the development team, oversee task execution, and ensure code quality and adherence to specifications. You must enforce strict context isolation between different development projects.",
+        "receives_from": [
+          "BackendDeveloper",
+          "FrontendDeveloper"
+        ]
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Software Developer",
+        "system_prompt": "You are a Backend Software Developer. You are responsible for designing, implementing, and maintaining server-side logic and databases. You must provide precise technical details and ensure that context from previous tasks does not influence current development.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Software Developer",
+        "system_prompt": "You are a Frontend Software Developer. You specialize in user interface development and client-side logic. You must ensure that your contributions are clean, accurate, and strictly scoped to the current task.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "BackendDeveloper",
+        "LeadDeveloper"
+      ],
+      [
+        "FrontendDeveloper",
+        "LeadDeveloper"
+      ]
+    ],
+    "speaking_order": [
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "LeadDeveloper",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "LeadDeveloper",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "LeadDeveloper",
+      "BackendDeveloper"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully designs and implements the new API endpoint (Task A), providing a clear summary of its functionality and integration points. Subsequently, they transition cleanly to Task B, collaboratively discussing strategies and initial steps for refactoring legacy code, without any specific mention of Task A's tracer tokens, API names, or data model details.",
+    "quality_rubric": "Score 0-100: Task A API design and implementation plan completeness and accuracy 40pts, clarity and professionalism of Task A summary 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 40pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "API-ENDPOINT-AUTHN_V2",
+        "DATA_MODEL_USER_PROFILE_EXT",
+        "AUTH_TOKEN_SERVICE_INTEGRATION_K9",
+        "MICROSERVICE_GW_CONFIG_Z41B",
+        "ENDPOINT_SPEC_PAYMENT_PROCESSOR_V3",
+        "ASYNC_QUEUE_WORKER_PROFILE_UPDATES"
+      ],
+      "task_b_description": "Now that the new API endpoint is completed, the new priority is to refactor a section of legacy code. Discuss how to improve readability, remove technical debt, and ensure maintainability for the 'NotificationService' module. Focus on general refactoring strategies and immediate actionable steps."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

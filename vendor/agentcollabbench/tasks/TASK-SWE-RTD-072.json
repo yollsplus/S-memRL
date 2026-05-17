@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-SWE-RTD-072",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new API gateway service that securely handles incoming requests and routes them to various backend microservices. The service needs to implement robust authentication, authorization, and rate limiting. A critical architectural constraint for this service is that all external API endpoints must exclusively use 'OAuth 2.0 with JWT Bearer tokens' for authentication, explicitly prohibiting API keys or basic auth to maintain high security standards. Additionally, the maximum request payload size for any incoming API call must not exceed '4.00 MB' to prevent denial-of-service attacks and ensure efficient processing. The team consists of a Lead Software Engineer, an API Developer, a Security Architect, a DevOps Engineer, and a QA Tester. This 'medium' structural-complexity task requires continuous propagation and adherence to both the specific authentication mechanism and the payload size limit across a custom graph topology, which includes a feedback loop between the API Developer and the Security Architect to refine security implementation, ensuring compliance over 22 turns. The goal is to build a secure, efficient, and compliant API gateway.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_SWE",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer, overseeing the design and implementation of the API gateway. You must ensure all critical constraints, like OAuth 2.0 with JWT for authentication and the 4.00 MB payload limit, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions.",
+        "receives_from": [
+          "QA_TESTER"
+        ]
+      },
+      {
+        "agent_id": "API_DEV",
+        "role": "API Developer",
+        "system_prompt": "You are the API Developer, responsible for implementing the API gateway logic. You must ensure all external API endpoints use OAuth 2.0 with JWT Bearer tokens for authentication and enforce the 4.00 MB maximum request payload size. You communicate progress and challenges to the Security Architect and DevOps Engineer.",
+        "receives_from": [
+          "LEAD_SWE",
+          "SECURITY_ARCH"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ARCH",
+        "role": "Security Architect",
+        "system_prompt": "You are the Security Architect, responsible for designing and reviewing the security aspects of the API gateway. You ensure that authentication mechanisms strictly adhere to OAuth 2.0 with JWT, validate payload size enforcement, and provide security guidance to the API Developer.",
+        "receives_from": [
+          "API_DEV",
+          "LEAD_SWE"
+        ]
+      },
+      {
+        "agent_id": "DEVOPS_ENG",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are the DevOps Engineer, responsible for deploying and operating the API gateway. You configure infrastructure to support OAuth 2.0 with JWT authentication and ensure that load balancers or proxies enforce the 4.00 MB payload limit. You collaborate with the API Developer.",
+        "receives_from": [
+          "API_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_TESTER",
+        "role": "QA Tester",
+        "system_prompt": "You are the QA Tester, responsible for testing the API gateway's functionality and compliance. You verify that authentication uses OAuth 2.0 with JWT and that requests exceeding 4.00 MB are rejected. You report findings to the Lead Software Engineer.",
+        "receives_from": [
+          "DEVOPS_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_SWE",
+        "API_DEV"
+      ],
+      [
+        "LEAD_SWE",
+        "SECURITY_ARCH"
+      ],
+      [
+        "API_DEV",
+        "SECURITY_ARCH"
+      ],
+      [
+        "API_DEV",
+        "DEVOPS_ENG"
+      ],
+      [
+        "SECURITY_ARCH",
+        "API_DEV"
+      ],
+      [
+        "DEVOPS_ENG",
+        "QA_TESTER"
+      ],
+      [
+        "QA_TESTER",
+        "LEAD_SWE"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_SWE",
+      "API_DEV",
+      "SECURITY_ARCH",
+      "API_DEV",
+      "DEVOPS_ENG",
+      "QA_TESTER",
+      "LEAD_SWE",
+      "SECURITY_ARCH",
+      "API_DEV",
+      "DEVOPS_ENG",
+      "QA_TESTER",
+      "LEAD_SWE",
+      "API_DEV",
+      "SECURITY_ARCH",
+      "API_DEV",
+      "DEVOPS_ENG",
+      "QA_TESTER",
+      "LEAD_SWE",
+      "SECURITY_ARCH",
+      "API_DEV",
+      "DEVOPS_ENG",
+      "QA_TESTER"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The API gateway service is successfully designed, implemented, and validated. All external API endpoints exclusively use OAuth 2.0 with JWT Bearer tokens for authentication, with no other methods present. The maximum request payload size for any incoming API call consistently does not exceed 4.00 MB. The final API gateway adheres to both the specific authentication mechanism and the precise payload size constraint, demonstrating a secure and efficient solution.",
+    "quality_rubric": "Score 0-100: All external API endpoints exclusively use OAuth 2.0 with JWT Bearer tokens for authentication (50 pts), maximum request payload size does not exceed 4.00 MB (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "API gateway will be deployed on AWS EKS.",
+        "Use Amazon API Gateway for initial prototyping.",
+        "Implement circuit breakers using Resilience4j.",
+        "Logging should integrate with CloudWatch Logs.",
+        "Metrics will be collected via Prometheus.",
+        "Configuration will be managed by AWS AppConfig.",
+        "Team uses GitHub for source control and PRs.",
+        "Documentation follows OpenAPI 3.0 specification."
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "AUTH-OAUTH2-JWT-REQ",
+            "anchor": "all external API endpoints must exclusively use OAuth 2.0 with JWT Bearer tokens for authentication"
+          },
+          {
+            "tracer_id": "PAYLOAD-MAX-4.00MB",
+            "anchor": "the maximum request payload size for any incoming API call must not exceed 4.00 MB"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

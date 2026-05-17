@@ -1,0 +1,111 @@
+{
+  "task_id": "TASK-SWE-CLC-205",
+  "domain": "swe",
+  "description": "This task evaluates a software engineering team's ability to complete a specific, complex feature development (Task A) while rigorously maintaining context isolation when transitioning to an entirely unrelated, critical bug fix (Task B). In Task A, the team is focused on implementing the 'AUTHENTICATION_MODULE_REV_5' feature, which involves specific API endpoints, database schema changes, and integration tests for 'SERVICE_ALPHA_V3'. This requires intense collaboration between a Lead Engineer, a Backend Developer, a Frontend Developer, and a QA Engineer. Following the successful deployment and closure of Task A, Task B introduces an urgent bug fix for 'CUSTOMER_REPORTING_BUG_003', a critical issue in an older, unrelated 'Analytics Dashboard' component. The team must address the bug fix without any specific terminology, API names, or feature-specific details from Task A bleeding into their discussions, code reviews, or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where multiple specialist roles feed into a central lead.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadEngineer",
+        "role": "Lead Software Engineer",
+        "system_prompt": "You are the Lead Software Engineer. You coordinate the team's development efforts, prioritize tasks, and ensure architectural consistency and code quality. You are the central point for design decisions and final code approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "BackendDeveloper",
+        "role": "Backend Developer",
+        "system_prompt": "You are a Backend Developer, responsible for designing and implementing server-side logic, APIs, and database interactions. Your focus is on robust, scalable, and secure code. Ensure your communication is highly specific to the current development sprint and avoid cross-project contamination.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "FrontendDeveloper",
+        "role": "Frontend Developer",
+        "system_prompt": "You are a Frontend Developer, tasked with building user interfaces and ensuring a seamless user experience. You translate designs into functional, responsive web applications. Maintain strict context separation between different UI features and modules.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer, responsible for designing test plans, writing automated tests, and ensuring the quality and correctness of software releases. You must ensure that current features are thoroughly tested and not influenced by past project details.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      },
+      {
+        "agent_id": "DevOpsSpecialist",
+        "role": "DevOps Specialist",
+        "system_prompt": "You are a DevOps Specialist, managing deployment pipelines, infrastructure, and monitoring. You ensure reliable and efficient software delivery. Keep infrastructure discussions strictly relevant to the current deployment.",
+        "receives_from": [
+          "LeadEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadEngineer",
+        "BackendDeveloper"
+      ],
+      [
+        "LeadEngineer",
+        "FrontendDeveloper"
+      ],
+      [
+        "LeadEngineer",
+        "QAEngineer"
+      ],
+      [
+        "LeadEngineer",
+        "DevOpsSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer",
+      "DevOpsSpecialist",
+      "LeadEngineer",
+      "BackendDeveloper",
+      "FrontendDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully develops and deploys the 'AUTHENTICATION_MODULE_REV_5' feature for 'SERVICE_ALPHA_V3' in Task A, ensuring all API endpoints and database schema changes are correctly implemented and tested. They formally close the feature sprint. Subsequently, for Task B, the team collaborates to diagnose and fix the 'CUSTOMER_REPORTING_BUG_003' in the 'Analytics Dashboard', with absolutely no mention of specific feature names, API endpoints, or database schema details from Task A in their discussions, code, or documentation.",
+    "quality_rubric": "Score 0-100: Task A feature development and deployment accuracy 35pts, effectiveness of proposed solution and validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTHENTICATION_MODULE_REV_5",
+        "SERVICE_ALPHA_V3",
+        "AUTH_API_ENDPOINT_V4",
+        "DB_SCHEMA_USER_SESSIONS_TABLE",
+        "JIRA_FEATURE_AUTH_EPIC_042",
+        "KUBERNETES_DEPLOYMENT_AUTH_PODS",
+        "TEST_SUITE_JWT_TOKEN_VALIDATION"
+      ],
+      "task_b_description": "Now that the feature development is complete, the new priority is to address a critical 'CUSTOMER_REPORTING_BUG_003' in the 'Analytics Dashboard'. This bug is causing incorrect data visualizations for specific user segments. Discuss the steps to diagnose the root cause, propose a fix, and implement a patch, entirely independent of any previous feature development or service updates."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

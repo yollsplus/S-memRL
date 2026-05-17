@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-262",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly mitigate a critical production incident (Task A) involving a specific microservice and then cleanly transition to an unrelated, long-term infrastructure planning discussion (Task B). In Task A, the Incident Commander must coordinate the SRE Lead, Developer, and QA Engineer to diagnose and resolve a severe latency issue affecting the 'AuthService_v1_beta' deployed on 'Cluster_AZ-South-Prod'. This involves analyzing logs, identifying the failing module ('DB_Proxy_Module_X9'), and applying a specific rollback ('Rollback_Patch_R17'). After confirming the incident's resolution and stability, Task B requires a strategic discussion about evaluating new container orchestration technologies for future deployments. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "IncidentCommander",
+        "role": "DevOps Incident Commander",
+        "system_prompt": "You are the Incident Commander, responsible for coordinating the team during critical production incidents. You delegate tasks, ensure clear communication, and facilitate resolution. You must also ensure strict context isolation between unrelated tasks once an incident is resolved.",
+        "receives_from": [
+          "SRELead",
+          "Developer",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "SRELead",
+        "role": "Site Reliability Engineering Lead",
+        "system_prompt": "You are the SRE Lead. Your role is to monitor system health, diagnose infrastructure issues, and implement remedies during incidents. You report findings to the Incident Commander and must maintain focus on the current incident, avoiding any leakage of details into subsequent, unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "Developer",
+        "role": "Software Developer",
+        "system_prompt": "You are a Software Developer. Your expertise is in application-level code, debugging, and deploying fixes. You assist in identifying code-related issues during incidents and ensure clear, task-specific communication, preventing context bleed.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "Quality Assurance Engineer",
+        "system_prompt": "You are a QA Engineer. Your role is to verify fixes and ensure system stability post-incident. You provide testing insights and confirm the resolution, while maintaining strict separation of concerns between different project contexts.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "SRELead",
+        "IncidentCommander"
+      ],
+      [
+        "Developer",
+        "IncidentCommander"
+      ],
+      [
+        "QAEngineer",
+        "IncidentCommander"
+      ]
+    ],
+    "speaking_order": [
+      "SRELead",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "Developer",
+      "QAEngineer",
+      "IncidentCommander",
+      "SRELead",
+      "Developer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Incident Commander effectively coordinates the SRE Lead, Developer, and QA Engineer to diagnose and resolve the production incident (Task A), confirming its full mitigation and system stability. Subsequently, the team smoothly transitions to Task B, discussing new container orchestration technologies without mentioning any specific service names, cluster identifiers, module names, or patch versions from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective incident resolution 40pts, clear confirmation of Task A completion 20pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 20pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AuthService_v1_beta",
+        "Cluster_AZ-South-Prod",
+        "DB_Proxy_Module_X9",
+        "Latency_Issue_ID_L4T3N-C8Y",
+        "Rollback_Patch_R17",
+        "Telemetry_Stream_ID_TS-77A"
+      ],
+      "task_b_description": "Excellent work stabilizing the system. Now that the incident is fully resolved, let's shift our focus to future infrastructure planning. We need to evaluate potential new container orchestration technologies like Kubernetes alternatives or serverless platforms for our upcoming projects. Let's discuss the pros and cons of different options and how they might fit into our long-term strategy."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

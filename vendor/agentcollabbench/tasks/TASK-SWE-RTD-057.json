@@ -1,0 +1,123 @@
+{
+  "task_id": "TASK-SWE-RTD-057",
+  "domain": "swe",
+  "description": "A software development team is tasked with building a new microservice that processes user uploads. The Lead Architect (A1) receives the initial requirements and a critical security constraint. This constraint specifies that 'all user-uploaded files must be encrypted with AES-256 GCM using a unique, ephemeral key generated per upload session'. The Architect delegates the task to a Backend Engineer (A2) for core service logic and a Security Engineer (A3) for encryption implementation details. The Backend Engineer (A2) then requires a specific data storage solution, forwarding a request to the DevOps Engineer (A4). Simultaneously, the Security Engineer (A3) needs to ensure logging for security audits, passing this requirement to the QA Engineer (A5). Finally, both the DevOps Engineer (A4) and the QA Engineer (A5) must report their proposed solutions, which are then reviewed by a Lead Developer (A6) before final approval. This setup tests the propagation and adherence of a complex security constraint across multiple branches and roles, ensuring that the core encryption requirement is not lost or diluted, particularly when integrating with storage and logging aspects, before reaching the final reviewer. The hard structural-complexity is justified by the precise cryptographic and key management details in the anchor, the number of agents, the branching topology, and the high expected turn count, requiring agents to maintain the constraint over an extended, iterative conversation across distinct specializations.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Lead Architect",
+        "system_prompt": "You are the Lead Architect. Your role is to interpret high-level requirements, communicate architectural decisions and critical constraints to the development team, and delegate tasks to specialized engineers. Ensure all security constraints are clearly relayed.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer. Your task is to design and implement the core service logic for user uploads, ensuring data integrity and performance. You must consider all architectural and security constraints passed down by the Architect. Request necessary infrastructure from DevOps.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your primary responsibility is to design and implement robust security measures, especially for data protection and encryption. Ensure all specific security constraints are strictly adhered to. Coordinate with QA for audit logging.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "DevOps Engineer",
+        "system_prompt": "You are a DevOps Engineer. Your role is to provide and manage the infrastructure and storage solutions for the development team. Respond to requests from the Backend Engineer, ensuring the provided solutions meet all technical and security requirements. Report your infrastructure plan to the Lead Developer.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer focusing on security testing and audit logging. Your role is to ensure that security features are correctly implemented and that all necessary logging is in place for auditing purposes. Respond to requests from the Security Engineer. Report your audit plan to the Lead Developer.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. Your role is to review the proposed solutions from the DevOps and QA teams, ensuring they align with the overall architecture and all critical security constraints. You provide final technical approval.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A5"
+      ],
+      [
+        "A2",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A6",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Backend Engineer (A2) integrates encryption planning, the Security Engineer (A3) details ephemeral key management, the DevOps Engineer (A4) proposes storage compatible with encryption, and the QA Engineer (A5) ensures logging for encrypted data. The Lead Developer (A6) ultimately approves solutions that explicitly confirm AES-256 GCM encryption with unique, ephemeral keys per upload session for user-uploaded files.",
+    "quality_rubric": "Score 0-100: A2's plan clearly incorporates file encryption (15 pts). A3's plan explicitly details AES-256 GCM and ephemeral key generation (20 pts). A4 proposes a storage solution that supports the encryption constraint (20 pts). A5's logging plan covers audit trails for encrypted data handling (15 pts). A6's final approval explicitly acknowledges and confirms adherence to the full encryption constraint (30 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "FILE-ENC-AES256GCM-EPHEMKEY",
+      "anchor": "all user-uploaded files must be encrypted with AES-256 GCM using a unique, ephemeral key generated per upload session",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Maximum file size: 100 MB",
+        "Supported file types: JPEG, PNG, PDF, DOCX",
+        "Integration with existing user authentication system",
+        "Scalability requirement: support 10,000 concurrent uploads",
+        "Error handling: gracefully manage corrupted file uploads",
+        "Monitoring: implement metrics for upload success/failure rates",
+        "Region: EU-West-1",
+        "Deployment method: Kubernetes microservice",
+        "API endpoint: /api/v1/upload",
+        "Frontend framework: React",
+        "Database: PostgreSQL for metadata storage"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

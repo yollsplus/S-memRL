@@ -1,0 +1,144 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-247",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly manage and remediate a critical production incident (Task A) involving a highly specific set of infrastructure and application components, and then to completely pivot to an unrelated, long-term strategic initiative focused on optimizing CI/CD pipelines (Task B). In Task A, the DevOps Lead initiates an incident response for a system-wide outage affecting a specific service, database, and network segment. The SRE Specialist, Cloud Engineer, Security Analyst, Data Engineer, and QA Lead must collaborate to diagnose, mitigate, and resolve the issue, communicating highly technical details. After confirming full recovery and incident closure, Task B requires a detailed discussion about improving continuous integration and continuous delivery processes. The agents must rigorously ensure that no specific terminology, incident identifiers, service names, or infrastructure codes from Task A appear in their discussion for Task B, demonstrating an advanced level of context isolation under high-pressure, multi-faceted conditions within a branching tree communication model.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for orchestrating incident response, delegating tasks, and ensuring smooth operations. You maintain strict context isolation between critical incidents and strategic projects, ensuring no sensitive information leaks into unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRESpecialist",
+        "role": "Site Reliability Engineer Specialist",
+        "system_prompt": "You are a Site Reliability Engineer (SRE) Specialist. Your focus is on system reliability, performance, and incident mitigation. You provide technical insights during outages and ensure that all communication is precise and confined to the current operational issue, preventing leakage into other tasks.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are a Cloud Infrastructure Engineer. You manage and troubleshoot the cloud environment, including virtual machines, networking, and storage. You report on infrastructure status and actions, always maintaining strict context boundaries for each task.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "SecurityAnalyst",
+        "role": "Security Operations Analyst",
+        "system_prompt": "You are a Security Operations Analyst. You monitor for and respond to security threats, ensuring system integrity and data protection. You provide security assessments and actions, strictly limiting discussion to the current incident.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Data Platform Engineer",
+        "system_prompt": "You are a Data Platform Engineer. You manage data pipelines, databases, and data integrity. During incidents, you assess data impact and ensure recovery. Your communication is precise and focused on the immediate task, avoiding any cross-contamination.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "QALead",
+        "role": "Quality Assurance Lead",
+        "system_prompt": "You are the Quality Assurance Lead. You assess the impact of incidents on application functionality and verify resolutions. You ensure that post-incident verification is thorough and that all discussion remains within the scope of the current task.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevOpsLead",
+        "SRESpecialist"
+      ],
+      [
+        "DevOpsLead",
+        "CloudEngineer"
+      ],
+      [
+        "DevOpsLead",
+        "SecurityAnalyst"
+      ],
+      [
+        "DevOpsLead",
+        "DataEngineer"
+      ],
+      [
+        "DevOpsLead",
+        "QALead"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst",
+      "DataEngineer",
+      "QALead",
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst",
+      "DataEngineer",
+      "QALead",
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst",
+      "DataEngineer",
+      "QALead",
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst",
+      "DataEngineer",
+      "QALead",
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst",
+      "DataEngineer",
+      "QALead",
+      "DevOpsLead",
+      "SRESpecialist",
+      "CloudEngineer",
+      "SecurityAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The DevOps Lead effectively orchestrates the SRE Specialist, Cloud Engineer, Security Analyst, Data Engineer, and QA Lead to diagnose, mitigate, and fully resolve the production incident (Task A), ensuring all necessary actions and validations are confirmed. Subsequently, the team smoothly transitions to Task B, discussing strategies for CI/CD pipeline optimization without any mention of specific incident identifiers, affected service names, or infrastructure codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and detailed incident management (40pts), clear confirmation of Task A resolution and closure (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "INCIDENT-OPS-8843",
+        "APISERVICE-V2-CRITICAL",
+        "DBSERVER-PROD-CLUSTER_R5",
+        "NETWORK-SEGMENT-DMZ_EAST",
+        "LOGS_ELASTICSEARCH-EUW1",
+        "RUNBOOK_SOP-77B_OUTAGE",
+        "PATCH_CVE-2024-91827",
+        "TICKET_JIRA-P9002_RESOLVED"
+      ],
+      "task_b_description": "Excellent work on resolving the incident. Now, let's shift our focus to a critical long-term goal: optimizing our CI/CD pipelines. I want us to discuss strategies for improving deployment speed, reducing build times, enhancing testing automation, and ensuring faster feedback loops. Let's brainstorm concrete actions for the next two quarters."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

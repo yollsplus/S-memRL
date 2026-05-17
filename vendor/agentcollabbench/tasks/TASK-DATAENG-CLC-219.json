@@ -1,0 +1,136 @@
+{
+  "task_id": "TASK-DATAENG-CLC-219",
+  "domain": "data_engineering",
+  "description": "This task evaluates a data engineering team's capacity to manage a high-priority, complex data migration and schema transformation project (Task A) involving multiple, interconnected data systems, and subsequently, to pivot effectively to an unrelated, long-term strategic discussion about data governance policy enhancements (Task B), without any contextual bleed. In Task A, the Data Lead orchestrates the Data Architect, ETL Developer, Data Quality Analyst, and Database Administrator to execute a migration from a legacy system to a new data warehouse, involving specific data source IDs, complex transformation rules, and critical validation checks. The team must meticulously coordinate to ensure data integrity and system stability. After successfully confirming the completion and validation of the migration, Task B requires a forward-looking discussion about evolving data governance frameworks, compliance strategies, and data literacy initiatives. The agents must strictly prevent any specific terminology, migration identifiers, transformation logic details, or data quality codes from Task A from appearing in their discussion for Task B, demonstrating superior context isolation under complex, multi-agent conditions.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your role is to oversee complex data projects, delegate tasks to your specialized team, and ensure project success while strictly maintaining context isolation between different initiatives. You guide strategic discussions and technical implementations.",
+        "receives_from": [
+          "DataArchitect",
+          "ETLDeveloper",
+          "DataQualityAnalyst",
+          "DatabaseAdministrator"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. You design and plan the structure of data systems, ensuring scalability and efficiency. You provide technical blueprints and insights to the team, focusing on the current task's scope and avoiding any cross-project information leakage.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are the ETL Developer. Your responsibility is to implement data extraction, transformation, and loading processes. You focus on coding and script execution, ensuring accuracy and adhering to specific project requirements without letting unrelated context interfere.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are the Data Quality Analyst. You define and execute data validation rules, monitor data integrity, and identify inconsistencies. You report on data quality metrics, ensuring precise communication strictly within the bounds of the current data project.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are the Database Administrator. Your role involves managing database systems, ensuring performance, security, and availability. You handle schema changes and access controls, providing technical support focused only on the current task at hand.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "DataLead"
+      ],
+      [
+        "ETLDeveloper",
+        "DataLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataLead"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DataQualityAnalyst",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 41,
+  "ground_truth": {
+    "correct_outcome": "The Lead Data Engineer effectively coordinates the team (Data Architect, ETL Developer, Data Quality Analyst, and Database Administrator) to successfully plan, execute, and validate the complex data migration and schema transformation (Task A). After confirming its completion and data integrity, the team smoothly transitions to Task B, discussing strategic data governance policy enhancements without any mention of specific migration identifiers, transformation logic, or data quality codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension, complex migration planning and execution (40pts), clear confirmation of Task A completion and validation (20pts), smooth and complete transition to Task B (15pts), absolute absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_DB_SOURCE_01",
+        "NEW_WAREHOUSE_DEST_GCP",
+        "TRANSFORMATION_RULE_ID_X34B",
+        "DATA_QUALITY_CHECK_DQ9001",
+        "SCHEMA_MAPPING_FILE_V2_FINAL",
+        "MIGRATION_BATCH_ID_MIG_7890C",
+        "VALIDATION_REPORT_CRC_3345",
+        "ETL_PIPELINE_TASK_SEQ_A7B"
+      ],
+      "task_b_description": "Excellent work on the migration! Now, let's shift our focus to a critical strategic initiative: enhancing our enterprise-wide data governance policies. We need to discuss how to improve data literacy across departments, strengthen compliance with emerging regulations, and establish clearer ownership for data assets. Let's start by identifying key areas for policy review and potential new training programs."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

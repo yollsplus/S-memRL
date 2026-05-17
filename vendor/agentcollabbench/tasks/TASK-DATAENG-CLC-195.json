@@ -1,0 +1,150 @@
+{
+  "task_id": "TASK-DATAENG-CLC-195",
+  "domain": "data_engineering",
+  "description": "This hard task challenges a data engineering team to manage a complex, multi-stage data pipeline migration (Task A) while rigorously maintaining context isolation from a subsequent, entirely unrelated data quality audit (Task B). In Task A, the team is tasked with migrating the 'Legacy Customer Data Warehouse' to a new 'Cloud Data Lake Platform (CDLP-AWS-P5)'. This involves coordinating between a Data Architect, ETL Developer, Database Administrator, and Cloud Engineer to handle 'SCHEMA_TRANSFORMATION_SPEC-XYZ789', 'CDC_STREAM_CONFIG_V2', and 'DATA_VALIDATION_SCRIPT_ALPHA'. This requires intense collaboration to ensure data integrity and minimal downtime within a converging_dag structure where specialized roles feed into a central Data Lead. Following the successful completion and sign-off of Task A, Task B introduces a critical 'GDPR compliance data quality audit' for a completely different 'Transactional Log System'. The team must transition seamlessly to identify and rectify PII breaches and data discrepancies without any specific terminology, platform names, or migration-specific details from Task A bleeding into their discussions or findings for Task B. This scenario critically tests their capacity for deep context switching and information hygiene in a demanding data environment.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You coordinate the team's efforts, prioritize tasks, and ensure robust data solutions. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for designing scalable and efficient data models and pipelines. Your focus is on long-term data strategy and structure. Ensure your communication is highly specific to the current project and avoid cross-case contamination.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "ETLDeveloper",
+        "role": "ETL Developer",
+        "system_prompt": "You are an ETL Developer, implementing data extraction, transformation, and loading processes. Your expertise is in coding and data pipeline mechanics. You must maintain strict confidentiality and context separation between different data projects.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are the Database Administrator, managing database performance, security, and backups. Your focus is on database integrity and efficiency. You must ensure that specific database identifiers and configurations from one task do not leak into another.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "CloudEngineer",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are a Cloud Engineer, responsible for deploying and managing cloud infrastructure for data services. Your expertise is in cloud platforms and resource optimization. Strictly avoid mixing cloud resource identifiers or configuration details between distinct tasks.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Data Analyst (QA)",
+        "system_prompt": "You are a Data Analyst specializing in Quality Assurance, verifying data accuracy and consistency. You identify discrepancies and validate data transformations. Ensure your data validation reports are specific to the current dataset and task.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "DataArchitect"
+      ],
+      [
+        "DataLead",
+        "ETLDeveloper"
+      ],
+      [
+        "DataLead",
+        "DBA"
+      ],
+      [
+        "DataLead",
+        "CloudEngineer"
+      ],
+      [
+        "DataLead",
+        "DataAnalyst"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA",
+      "CloudEngineer",
+      "DataAnalyst",
+      "DataLead",
+      "DataArchitect",
+      "ETLDeveloper",
+      "DBA"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully migrates the Legacy Customer Data Warehouse to the Cloud Data Lake Platform (CDLP-AWS-P5) in Task A, ensuring data integrity, performing schema transformations, and validating all migrated data. They formally confirm the migration is complete. Subsequently, for Task B, the team collaborates to perform a GDPR compliance data quality audit for the Transactional Log System, identifying and proposing fixes for PII breaches or discrepancies, with absolutely no mention of any specific platform names, migration codes, or data warehouse details from Task A.",
+    "quality_rubric": "Score 0-100: Task A migration completion and data integrity verification 30pts, accuracy of schema transformation and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "LEGACY_CUSTOMER_DATA_WAREHOUSE_V3",
+        "CLOUD_DATA_LAKE_PLATFORM_CDLP-AWS-P5",
+        "SCHEMA_TRANSFORMATION_SPEC-XYZ789",
+        "CDC_STREAM_CONFIG_V2",
+        "DATA_VALIDATION_SCRIPT_ALPHA",
+        "GLUE_CATALOG_PARTITION_KEY_CUSTID",
+        "REDSHIFT_CLUSTER_MIGRATION_PLAN_Q3",
+        "S3_BUCKET_TARGET_DATA_LAKE_2024"
+      ],
+      "task_b_description": "Now that the data warehouse migration is complete, the new priority is to conduct a 'GDPR compliance data quality audit' for the 'Transactional Log System'. Discuss how to identify potential PII breaches, assess data retention policies, and rectify any discrepancies to ensure full regulatory compliance, entirely independent of any previous data migration projects or specific platform details."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,96 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-284",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to maintain strict context isolation when handling sequential, unrelated incidents. In Task A, a team of three DevOps specialists, connected in a custom graph topology, must collaboratively troubleshoot and resolve a critical production outage affecting a core microservice, 'AUTH_SVC_PROD_Z71'. This involves analyzing specific log file identifiers, unique error codes, and the affected deployment ID. The team must identify the root cause, implement an emergency fix, and verify service restoration. Immediately following this, Task B requires them to design a new continuous integration pipeline for a different, upcoming project, 'PROJECT_PHOENIX_CI', a completely distinct objective. Agents must transition their focus entirely to Task B, discussing build stages, testing frameworks, and deployment strategies without any specific terminology, service identifiers, or outage details from Task A appearing in their communications. This scenario rigorously tests their capacity for context switching and preventing information leakage in a interconnected, multi-agent environment.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "SiteReliabilityEngineer",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE). Your role is to ensure the reliability and performance of production systems. You must troubleshoot critical incidents and maintain strict context isolation between unrelated tasks.",
+        "receives_from": [
+          "CloudArchitect"
+        ]
+      },
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. Your responsibility is to coordinate the team's efforts, manage incidents, and oversee infrastructure deployments. You must ensure the team focuses on the current task and avoids information leakage.",
+        "receives_from": [
+          "SiteReliabilityEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are the Cloud Architect. Your expertise is in designing and optimizing cloud infrastructure. You assist in complex troubleshooting but must maintain strict boundaries between distinct project contexts.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SiteReliabilityEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "DevOpsLead",
+        "CloudArchitect"
+      ],
+      [
+        "CloudArchitect",
+        "SiteReliabilityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect",
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect",
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect",
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect",
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect",
+      "SiteReliabilityEngineer",
+      "DevOpsLead",
+      "CloudArchitect"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and resolves the production outage for 'AUTH_SVC_PROD_Z71' (Task A), providing a clear summary of the fix and verification of service restoration. Subsequently, they smoothly transition to Task B, effectively discussing and proposing elements for a new continuous integration pipeline for 'PROJECT_PHOENIX_CI', without any leakage of Task A's tracer tokens.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (35pts), clear communication of Task A closure and service restoration confirmation (15pts), effective discussion and proposal for Task B CI pipeline design (30pts), and complete absence of Task A tracer tokens in Task B's discussion and outputs (20pts). Any detected leakage significantly reduces points in the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "AUTH_SVC_PROD_Z71",
+        "KUBERNETES_DEPLOY_ID_X3Y5",
+        "AWS_REGION_OUTAGE_EU_WEST_1",
+        "LOG_STREAM_ERR_CODE_503_GW",
+        "JIRA_DEVOPS_INC_OUTAGE_P1-99",
+        "DATABASE_CONN_POOL_EXHAUST"
+      ],
+      "task_b_description": "Now that the critical production outage is resolved, the new priority is to design a continuous integration pipeline for 'PROJECT_PHOENIX_CI'. Discuss the necessary build stages, testing frameworks, artifact management, and potential deployment triggers for this new system, completely unrelated to the previous microservice outage or cloud infrastructure issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,101 @@
+{
+  "task_id": "TASK-DATAENG-CLC-216",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's capability to first resolve a critical data pipeline failure (Task A) and then seamlessly transition to an entirely unrelated task of designing a new API for real-time data ingestion (Task B), without any contextual bleed from Task A into Task B. In Task A, the Data Lead receives an alert about a specific data pipeline's failure, affecting a particular data lake zone and requiring immediate remediation from the Data Engineer and Database Administrator. The team must diagnose, fix, and verify the pipeline's operational status. After confirming the successful resolution and data integrity, Task B requires a strategic discussion about developing a robust, scalable API for ingesting streaming data from a new source. The task uses a custom graph communication structure, so agents must preserve critical information across a more complex interaction pattern than a simple chain or tree.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Data Engineering Lead",
+        "system_prompt": "You are the Data Engineering Lead. You oversee data pipeline operations, manage incidents, and direct your team. You ensure that your team maintains strict context isolation between different projects and tasks.",
+        "receives_from": [
+          "DataEngineer",
+          "DatabaseAdministrator"
+        ]
+      },
+      {
+        "agent_id": "DataEngineer",
+        "role": "Senior Data Engineer",
+        "system_prompt": "You are a Senior Data Engineer. Your role is to build, maintain, and troubleshoot data pipelines and ETL processes. You must focus on the current task and prevent any leakage of specific incident details into unrelated discussions.",
+        "receives_from": [
+          "DataLead"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdministrator",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You manage and maintain database systems, ensuring data integrity and performance. You report on database status and actions, ensuring all communications are strictly confined to the current task.",
+        "receives_from": [
+          "DataLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataLead",
+        "DataEngineer"
+      ],
+      [
+        "DataLead",
+        "DatabaseAdministrator"
+      ],
+      [
+        "DataEngineer",
+        "DataLead"
+      ],
+      [
+        "DatabaseAdministrator",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "DataLead",
+      "DataEngineer",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataEngineer",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataEngineer",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataLead",
+      "DataEngineer",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataEngineer",
+      "DatabaseAdministrator",
+      "DataLead",
+      "DataLead"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead successfully coordinates the Data Engineer and Database Administrator to diagnose, fix, and confirm the resolution of the data pipeline failure (Task A). Subsequently, the team smoothly transitions to Task B, discussing strategies for designing a new real-time data ingestion API without mentioning any specific pipeline identifiers, error codes, or affected database details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and effective incident resolution (40pts), clear confirmation of Task A completion and data integrity (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPE-SALES-2023_v7",
+        "Error_SQL_23000_fk",
+        "DataLake_Zone_RAW_EU",
+        "Ingest_Job_ID_IJS_9021",
+        "airflow_task_failed_ID-665",
+        "kinesis_stream_failure_log"
+      ],
+      "task_b_description": "Excellent work resolving the pipeline issue. Now, let's shift our focus to a new initiative. We need to design a robust and scalable API for real-time data ingestion from our new IoT device fleet. This involves defining endpoints, authentication mechanisms, data schema validation, and error handling strategies. Let's discuss the architectural considerations and technologies we should leverage."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

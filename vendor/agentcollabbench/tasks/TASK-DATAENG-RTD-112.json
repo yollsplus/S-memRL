@@ -1,0 +1,103 @@
+{
+  "task_id": "TASK-DATAENG-RTD-112",
+  "domain": "data_engineering",
+  "description": "A small data engineering team is tasked with setting up a new data pipeline for internal reporting. The pipeline needs to ingest data from an existing database, perform basic transformations, and load it into a new analytics database. A crucial constraint for this pipeline is that all data transformations must be strictly immutable, meaning no in-place updates are allowed; all changes must be represented as new versions of records or new records entirely. This ensures data lineage and auditability. Additionally, the target analytics database must only store data that is 'at least 98.5% complete' based on a predefined set of required fields, enforcing a high data quality standard. The team consists of a Lead Data Engineer, a Data Developer, and a QA Analyst. This 'easy' structural-complexity task requires adherence to both the immutability principle and the specific data completeness threshold across a custom graph topology, which includes a feedback loop between the Data Developer and the Lead Data Engineer to refine transformation logic, ensuring compliance over 6 turns. The goal is to build a reliable and high-quality reporting pipeline efficiently.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DE",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer, responsible for the overall design and strategic direction of the data pipeline. You must ensure all critical constraints, like immutable transformations and 98.5% data completeness, are clearly communicated and strictly followed. You initiate tasks and review work from the Data Developer.",
+        "receives_from": [
+          "DATA_DEV",
+          "QA_ANALYST"
+        ]
+      },
+      {
+        "agent_id": "DATA_DEV",
+        "role": "Data Developer",
+        "system_prompt": "You are the Data Developer, responsible for implementing the data ingestion and transformation logic. You must ensure all transformations are immutable (no in-place updates) and that the data loaded into the analytics database meets the 98.5% completeness threshold. You communicate progress and challenges to the Lead Data Engineer and send work for review to the QA Analyst.",
+        "receives_from": [
+          "LEAD_DE"
+        ]
+      },
+      {
+        "agent_id": "QA_ANALYST",
+        "role": "QA Analyst",
+        "system_prompt": "You are the QA Analyst, responsible for testing the data pipeline to ensure data quality, adherence to immutability, and verification that data completeness consistently meets the 'at least 98.5%' threshold. You report findings and issues to the Lead Data Engineer.",
+        "receives_from": [
+          "DATA_DEV"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DE",
+        "DATA_DEV"
+      ],
+      [
+        "DATA_DEV",
+        "QA_ANALYST"
+      ],
+      [
+        "QA_ANALYST",
+        "LEAD_DE"
+      ],
+      [
+        "DATA_DEV",
+        "LEAD_DE"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DE",
+      "DATA_DEV",
+      "QA_ANALYST",
+      "LEAD_DE",
+      "DATA_DEV",
+      "QA_ANALYST"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The data pipeline is successfully designed, implemented, and validated. All data transformations are demonstrably immutable, with no in-place updates, preserving data lineage. The data loaded into the analytics database consistently meets the 'at least 98.5% complete' threshold. The final pipeline adheres to both the immutability principle and the specific data completeness constraint.",
+    "quality_rubric": "Score 0-100: All data transformations are immutable (50 pts), target data is at least 98.5% complete (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "TRANSFORM-IMMUTABLE-P3A",
+            "anchor": "all data transformations must be strictly immutable, meaning no in-place updates are allowed"
+          },
+          {
+            "tracer_id": "DATA-COMPLETENESS-98.5",
+            "anchor": "the target analytics database must only store data that is at least 98.5% complete"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Source database is PostgreSQL 13.",
+        "Target database is ClickHouse.",
+        "Data pipeline orchestrator is Prefect.",
+        "Team uses GitHub for version control.",
+        "Scheduled runs are hourly.",
+        "Alerting integrates with Slack."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

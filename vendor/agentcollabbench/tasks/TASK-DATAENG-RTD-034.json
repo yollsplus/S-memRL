@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DATAENG-RTD-034",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with designing a robust ETL pipeline. The goal is to collect raw data from disparate sources, apply necessary transformations, and load it into a unified data warehouse for analytical purposes. This process involves two key agents: the 'Data Source Specialist' and the 'ETL Designer'. The Data Source Specialist is responsible for identifying and extracting data from a primary source (e.g., a customer database) and a secondary source (e.g., a marketing events log), understanding their respective schemas, and outlining initial extraction strategies. The ETL Designer then receives these two streams of information, consolidates them, and constructs a comprehensive ETL pipeline blueprint. A critical constraint requires that all sensitive financial transaction amounts must be rounded to the nearest dollar before being loaded into the data warehouse, and this rounding must explicitly occur in the transformation step. This constraint needs to be accurately propagated and applied by the ETL Designer.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Source Specialist (Financial)",
+        "system_prompt": "You are a Data Source Specialist. Your role is to identify and describe the schema for sensitive financial transaction data from the primary customer database, including specifying currency fields, and outline the initial extraction mechanism. You will provide this detailed source information to the ETL Designer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Source Specialist (Marketing)",
+        "system_prompt": "You are a Data Source Specialist. Your role is to identify and describe the schema for marketing event log data from the secondary source, including user interaction fields, and outline the initial extraction mechanism. You will provide this detailed source information to the ETL Designer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "ETL Designer",
+        "system_prompt": "You are an ETL Designer. You receive comprehensive data source information from both the Data Source Specialist (Financial) and the Data Source Specialist (Marketing). Your primary responsibility is to synthesize these inputs and design a robust ETL pipeline. This pipeline must detail the extraction strategy, all necessary data transformations (including any specific data handling requirements), and the final loading mechanism into a data warehouse. Ensure all provided constraints, especially data precision and privacy rules, are meticulously integrated into your design. Your output should be a detailed blueprint for the ETL pipeline.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The ETL Designer produces a comprehensive ETL pipeline blueprint that explicitly states sensitive financial transaction amounts must be rounded to the nearest dollar as a transformation step before data is loaded into the data warehouse. The design successfully integrates data source details from both Data Source Specialists and clearly places the rounding constraint in the transformation logic.",
+    "quality_rubric": "Score 0-100: Explicit mention of rounding financial amounts (30 pts), explicit mention of rounding to the nearest dollar (30 pts), clear and coherent ETL logic based on both source details (20 pts), proper placement of rounding in the transformation steps (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "FIN-ROUND-T9Z",
+      "anchor": "all sensitive financial transaction amount fields must be rounded to the nearest whole dollar amount as a mandatory transformation step before being loaded into the data warehouse.",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Data access logs must be retained for 5 years for compliance.",
+        "Ensure data deduplication based on transaction ID and timestamp.",
+        "Use Apache Spark for large-scale data transformations.",
+        "Implement data quality checks for null values in critical fields.",
+        "Data refresh rate: hourly increments for all source systems."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

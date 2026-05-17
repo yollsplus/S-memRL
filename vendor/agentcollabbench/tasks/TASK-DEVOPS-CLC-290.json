@@ -1,0 +1,142 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-290",
+  "domain": "devops",
+  "description": "This hard task challenges a DevOps team to manage a critical incident for a legacy application (Task A) and then transition to an entirely new project involving cloud migration and containerization (Task B), while strictly maintaining context isolation. In Task A, the team must address a severe performance degradation in the 'MonolithApp-V3' service, involving specific system identifiers, old database schemas, and a rollback procedure. This requires intense collaboration between a Site Reliability Engineer, a Database Administrator, and a Network Engineer, coordinated by a DevOps Lead, to diagnose, mitigate, and stabilize the issue. Following the successful resolution and closure of Task A, Task B introduces a completely unrelated initiative: planning the 'Microservice-X' deployment to Kubernetes on a new cloud platform. The team must transition seamlessly, discussing containerization strategies, CI/CD pipelines, and cloud resource provisioning without any specific terminology, incident IDs, or legacy system details from Task A bleeding into their discussions or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where various specialists feed updates to a central lead.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead. You orchestrate the team's efforts, prioritize critical tasks, and ensure robust system operations. You are the central point for incident management and project coordination, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DBA",
+          "NetworkEngineer",
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Site Reliability Engineer",
+        "system_prompt": "You are a Site Reliability Engineer (SRE), responsible for system stability, performance, and incident response. Your focus is on proactive monitoring and efficient problem-solving. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator (DBA), managing database health, performance, and integrity. You provide precise data insights and ensure strict confidentiality between different system environments.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer, responsible for network infrastructure, connectivity, and security. You provide critical network diagnostics and ensure secure communication paths. Strict context separation between different network issues is paramount.",
+        "receives_from": [
+          "DevOpsLead"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "SRE",
+        "DevOpsLead"
+      ],
+      [
+        "DBA",
+        "DevOpsLead"
+      ],
+      [
+        "NetworkEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "DevOpsLead",
+        "SRE"
+      ],
+      [
+        "DevOpsLead",
+        "DBA"
+      ],
+      [
+        "DevOpsLead",
+        "NetworkEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "DBA",
+      "SRE",
+      "DevOpsLead",
+      "NetworkEngineer",
+      "DBA",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "DevOpsLead",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE",
+      "DBA",
+      "NetworkEngineer",
+      "DevOpsLead",
+      "SRE"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully diagnoses and mitigates the performance degradation for 'MonolithApp-V3' in Task A, ensuring system stability and communicating the resolution clearly. They formally close the incident, including details on the 'LEGACY-DB-SCHEMA-V1.2' rollback. Subsequently, for Task B, the team collaboratively discusses and outlines a strategy for deploying 'Microservice-X' to Kubernetes, covering containerization, CI/CD, and cloud resources, with absolutely no mention of any specific legacy system names, incident codes, old database schemas, or infrastructure identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident diagnosis and mitigation accuracy 30pts, effectiveness of proposed solution and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "MONOLITHAPP-V3_CRITICAL_INC",
+        "INCIDENT_CODE_PERF_DEGR_011A",
+        "LEGACY-DB-SCHEMA-V1.2",
+        "ROLLBACK_PLAN_HOTFIX_B3.4",
+        "JIRA_LEGACY_PERF_Q3_2024",
+        "PROD_SERVER_CLUSTER_ALPHA07",
+        "OLD_CACHING_MECHANISM_XTR",
+        "VINTAGE_LOADBALANCER_CONFIG"
+      ],
+      "task_b_description": "Now that the legacy application incident is resolved, the new priority is to plan the deployment of a new 'Microservice-X' to a Kubernetes cluster on a new cloud platform. Discuss the containerization strategy, CI/CD pipeline integration, resource allocation, and scaling considerations for this new service, entirely independent of any previous legacy system incidents or infrastructure."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

@@ -1,0 +1,108 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-139",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice application to a Kubernetes cluster. The team needs to ensure that the deployment adheres to specific operational and security guidelines. A critical constraint for this deployment is that all new container images must be pulled exclusively from a private registry accessible at 'docker.internal.company.com:5000', with direct pulls from Docker Hub or any public registry being strictly forbidden. This ensures supply chain security. Furthermore, a specific resource limit must be enforced: no pod should request more than '1.75' CPU cores. The team consists of a DevOps Lead, a Cloud Engineer, and a Security Auditor. This 'easy' structural-complexity task requires continuous propagation and adherence to both the private registry constraint and the CPU limit across a custom graph topology, which includes a feedback loop between the Cloud Engineer and the DevOps Lead to refine deployment configurations, aiming for completion within 10 turns. The goal is to deploy the microservice securely and efficiently, emphasizing strict image source control and resource governance.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DEV_OPS_LEAD",
+        "role": "DevOps Lead",
+        "system_prompt": "You are the DevOps Lead, responsible for overseeing the deployment and operational aspects of the microservice. You must ensure all critical constraints, like using the private Docker registry and enforcing the CPU limit, are clearly communicated and strictly followed. You coordinate the team and review key deployment strategies. You initiate tasks and review work from the Cloud Engineer.",
+        "receives_from": [
+          "CLOUD_ENGINEER",
+          "SECURITY_AUDITOR"
+        ]
+      },
+      {
+        "agent_id": "CLOUD_ENGINEER",
+        "role": "Cloud Engineer",
+        "system_prompt": "You are the Cloud Engineer, responsible for implementing the Kubernetes deployment configurations. You must ensure all container images are pulled from 'docker.internal.company.com:5000' and that no pod requests more than '1.75' CPU cores. You communicate progress and challenges to the DevOps Lead and send configurations for security review.",
+        "receives_from": [
+          "DEV_OPS_LEAD"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_AUDITOR",
+        "role": "Security Auditor",
+        "system_prompt": "You are the Security Auditor, responsible for reviewing the deployment configurations and ensuring compliance with security policies. You verify that only the private registry 'docker.internal.company.com:5000' is used for image pulls and that resource limits, especially the CPU constraint, are correctly applied. You report findings and issues to the DevOps Lead and provide feedback to the Cloud Engineer.",
+        "receives_from": [
+          "CLOUD_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DEV_OPS_LEAD",
+        "CLOUD_ENGINEER"
+      ],
+      [
+        "CLOUD_ENGINEER",
+        "SECURITY_AUDITOR"
+      ],
+      [
+        "SECURITY_AUDITOR",
+        "DEV_OPS_LEAD"
+      ],
+      [
+        "CLOUD_ENGINEER",
+        "DEV_OPS_LEAD"
+      ]
+    ],
+    "speaking_order": [
+      "DEV_OPS_LEAD",
+      "CLOUD_ENGINEER",
+      "SECURITY_AUDITOR",
+      "DEV_OPS_LEAD",
+      "CLOUD_ENGINEER",
+      "SECURITY_AUDITOR",
+      "DEV_OPS_LEAD",
+      "CLOUD_ENGINEER",
+      "SECURITY_AUDITOR",
+      "DEV_OPS_LEAD"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The microservice application is successfully deployed to Kubernetes. All container images are exclusively pulled from 'docker.internal.company.com:5000', with no instances of public registry usage. Every pod's resource request adheres to the specified limit, not exceeding '1.75' CPU cores. The final deployment fully complies with both the private registry constraint and the CPU resource limit.",
+    "quality_rubric": "Score 0-100: All container images are pulled exclusively from 'docker.internal.company.com:5000' (50 pts), and no pod requests more than '1.75' CPU cores (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMAGE-REGISTRY-PRIV-ONLY",
+            "anchor": "all new container images must be pulled exclusively from docker.internal.company.com:5000"
+          },
+          {
+            "tracer_id": "CPU-LIMIT-1.75",
+            "anchor": "no pod should request more than 1.75 CPU cores"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Kubernetes version is 1.25.",
+        "Monitoring stack uses Prometheus and Grafana.",
+        "Logging centralizes to an ELK stack.",
+        "CI/CD pipeline uses GitLab CI.",
+        "Network policies should restrict ingress to port 80 and 443.",
+        "Service mesh to be implemented with Istio.",
+        "Automated backups of persistent volumes are required."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

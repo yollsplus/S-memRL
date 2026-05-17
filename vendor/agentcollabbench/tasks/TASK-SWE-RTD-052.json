@@ -1,0 +1,131 @@
+{
+  "task_id": "TASK-SWE-RTD-052",
+  "domain": "swe",
+  "description": "A software development team is tasked with implementing a new microservice that processes user financial transactions. The service must adhere to strict security protocols and performance metrics. A Security Architect defines crucial encryption standards, while a Lead Developer outlines core architectural patterns and error handling. Both sets of directives converge at a Senior Software Engineer, who then designs the implementation. The design is then reviewed by a Quality Assurance Lead before being documented by a Technical Writer. A key constraint \u2014 specifically, that all financial data must use AES-256 encryption with a GCM mode and a non-round transaction processing latency target of exactly 73.5 milliseconds per request \u2014 must be propagated through this converging pipeline. The overall system needs to manage complexity across multiple agents, ensuring no critical details are lost, reflecting a hard structural-complexity scenario with a deeper converging DAG.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Security Architect",
+        "system_prompt": "You are a Security Architect. Your role is to define and enforce critical security standards for software development. You will communicate precise encryption protocols and data handling requirements.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Lead Developer",
+        "system_prompt": "You are a Lead Developer. Your role is to establish architectural patterns, performance targets, and error handling strategies for new microservices.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Senior Software Engineer",
+        "system_prompt": "You are a Senior Software Engineer. You receive architectural guidelines from the Lead Developer and security mandates from the Security Architect. Your task is to synthesize all this information into a detailed technical design for the new microservice, ensuring all security and performance constraints are strictly met. Your output should be a comprehensive design document.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Quality Assurance Lead",
+        "system_prompt": "You are a Quality Assurance Lead. Your role is to review the technical design produced by the Senior Software Engineer, ensuring it adheres to all specified security, performance, and functional requirements. You will provide feedback.",
+        "receives_from": [
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Technical Writer",
+        "system_prompt": "You are a Technical Writer. You take the approved technical design and create clear, concise documentation for developers and stakeholders. Ensure all critical security and performance specifications are accurately reflected.",
+        "receives_from": [
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You review the technical documentation and ensure that the deployment strategy aligns with all specified security protocols and performance targets. You will confirm readiness for deployment.",
+        "receives_from": [
+          "A5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ],
+      [
+        "A5",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer confirms readiness for deployment, explicitly stating that all financial data will be encrypted using AES-256 with GCM mode and that the transaction processing latency target of exactly 73.5 milliseconds per request will be met. The documentation accurately reflects these critical security and performance constraints, showing successful propagation through the converging DAG.",
+    "quality_rubric": "Score 0-100: Explicit mention of AES-256 encryption with GCM mode for financial data (40 pts), explicit mention of exactly 73.5 milliseconds latency target per request (40 pts), comprehensive and accurate technical design and documentation (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "TRANSACT-SEC-PERF",
+      "anchor": "all financial data processing must utilize AES-256 encryption with GCM mode",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "TRANSACT-ENC-AES256",
+            "anchor": "all financial data processing must utilize AES-256 encryption with GCM mode"
+          },
+          {
+            "tracer_id": "TRANSACT-LATENCY-73.5MS",
+            "anchor": "the transaction processing latency must not exceed exactly 73.5 milliseconds per request"
+          }
+        ]
+      },
+      "distractors": [
+        "Use GoLang for backend development",
+        "Service will be deployed on Kubernetes",
+        "Database is PostgreSQL 15",
+        "Logging level should be set to 'WARN' in production",
+        "API endpoint versioning: v1",
+        "Error handling should include circuit breakers",
+        "Use Kafka for inter-service communication",
+        "Implement idempotent operations for all financial transactions"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

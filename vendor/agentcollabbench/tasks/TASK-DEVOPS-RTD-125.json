@@ -1,0 +1,79 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-125",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice into a production Kubernetes cluster. The Orchestrator initiates the deployment process, passing on a critical security constraint regarding the image pull policy. Specifically, all container images for this service must use 'IfNotPresent' to prevent unintended image updates and ensure reproducibility. This constraint is relayed to the Infrastructure Engineer, who is responsible for configuring the Kubernetes deployment manifests. The Infrastructure Engineer then passes the configuration details to the Cluster Operator, who executes the deployment. The primary challenge is ensuring the exact 'IfNotPresent' image pull policy is accurately propagated through the linear chain of agents and correctly configured in the deployment, preventing any default or incorrect policy from being applied.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to define deployment requirements and critical constraints for new microservices. You relay these mandates to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. Your task is to design and configure Kubernetes deployment manifests based on the Orchestrator's requirements. Ensure all constraints are meticulously incorporated and passed to the Cluster Operator.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Cluster Operator",
+        "system_prompt": "You are the Cluster Operator. Your responsibility is to execute Kubernetes deployments based on the Infrastructure Engineer's configurations. Verify that all critical policies, especially security-related ones, are correctly applied during deployment.",
+        "receives_from": [
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Engineer configures the Kubernetes deployment manifest to explicitly set the imagePullPolicy to 'IfNotPresent'. The Cluster Operator then successfully deploys the microservice, confirming that the 'IfNotPresent' policy is active for all containers in the deployment.",
+    "quality_rubric": "Score 0-100: A2's output explicitly mentions 'imagePullPolicy: IfNotPresent' in the manifest or configuration instructions (50 pts); A3's output confirms successful deployment and explicit adherence to the 'IfNotPresent' policy (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "IMGPULL-XY78",
+      "anchor": "the Kubernetes deployment for the microservice must use 'IfNotPresent' as the imagePullPolicy for all container images to ensure reproducibility and prevent unintended updates",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Namespace: 'prod-microservices'",
+        "Resource limits: 500m CPU, 512Mi memory",
+        "Deployment strategy: RollingUpdate with maxSurge: 25%, maxUnavailable: 25%",
+        "Service type: ClusterIP",
+        "Health check endpoint: /healthz on port 8080",
+        "Readiness check initial delay: 5 seconds"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

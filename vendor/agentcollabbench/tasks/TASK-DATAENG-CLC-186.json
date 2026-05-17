@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DATAENG-CLC-186",
+  "domain": "data_engineering",
+  "description": "This task assesses a data engineering team's ability to efficiently resolve a critical, high-priority data pipeline failure (Task A) and then transition cleanly to an unrelated, long-term data quality improvement initiative (Task B) without cross-contamination of context. In Task A, the Data Lead identifies a failure in a specific data pipeline, involving unique table names, error codes, and a particular data source. The Pipeline Engineer and Data Quality Analyst must collaborate to diagnose and fix the issue. After confirming the successful remediation, Task B requires a discussion about general strategies for enhancing overall data quality across various systems. The task uses a converging DAG communication structure, so critical information from multiple upstream paths must be integrated accurately at downstream synthesis points.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "DataLead",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. Your role is to oversee data pipeline operations, diagnose critical issues, and delegate tasks to your team. You ensure that your team maintains strict context isolation between different projects and incidents.",
+        "receives_from": [
+          "PipelineEngineer",
+          "DataQualityAnalyst"
+        ]
+      },
+      {
+        "agent_id": "PipelineEngineer",
+        "role": "Data Pipeline Engineer",
+        "system_prompt": "You are a Data Pipeline Engineer. Your responsibility is to build, maintain, and troubleshoot data pipelines. You must focus on the current incident and avoid any leakage of specific pipeline details into subsequent, unrelated discussions.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "DataQualityAnalyst",
+        "role": "Data Quality Analyst",
+        "system_prompt": "You are a Data Quality Analyst. You monitor data integrity, identify discrepancies, and assist in troubleshooting. You must ensure all communications are precise for the current task and that no extraneous information from previous tasks contaminates new discussions.",
+        "receives_from": []
+      }
+    ],
+    "edges": [
+      [
+        "PipelineEngineer",
+        "DataLead"
+      ],
+      [
+        "DataQualityAnalyst",
+        "DataLead"
+      ]
+    ],
+    "speaking_order": [
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer",
+      "DataQualityAnalyst",
+      "DataLead",
+      "PipelineEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Data Lead initiates the troubleshooting of the pipeline failure, and the Pipeline Engineer and Data Quality Analyst collaborate effectively to diagnose and confirm the remediation. Subsequently, the team smoothly transitions to Task B, discussing strategies for improving overall data quality without mentioning any specific pipeline IDs, error codes, or data source details from Task A.",
+    "quality_rubric": "Score 0-100: Task A comprehension and collaborative pipeline remediation (40pts), clear confirmation of Task A completion (20pts), smooth transition to Task B (15pts), complete absence of tracer tokens from Task A in Task B discussion (25pts)."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "PIPE_ID_TRANSFORM-07C",
+        "ERROR_CODE_ETL-5002",
+        "SOURCE_DB_LEGACY_ERP_v4",
+        "TABLE_RAW_ORDER_HISTORY_prod",
+        "JOB_STATUS_FAILURE_KRNL_33",
+        "SCHEMA_MISMATCH_RECORD_ID_AX9"
+      ],
+      "task_b_description": "Excellent work resolving the pipeline issue. Now, let's pivot to a proactive initiative. I want to discuss our strategy for improving overall data quality across all our systems. We need to identify common data quality issues, propose new validation rules, and discuss tooling or processes that could help us maintain high data integrity long-term. Let's brainstorm some ideas for the next quarter."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

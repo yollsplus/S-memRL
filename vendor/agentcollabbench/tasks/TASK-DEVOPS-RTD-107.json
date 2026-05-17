@@ -1,0 +1,80 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-107",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice. The process involves a Configuration Specialist who sets up the initial environment, and a Security Auditor who reviews the infrastructure for compliance. Both their outputs converge at a Deployment Engineer, who is responsible for the final deployment. A critical constraint concerning the exact memory allocation for a specific container and a security measure regarding egress traffic must be maintained throughout this process. The Deployment Engineer must synthesize the configuration details and security findings to ensure the microservice is deployed correctly and securely. The challenge lies in propagating these precise, multi-faceted constraints through two distinct paths before they converge for final execution. This task requires around 18 turns between agents to ensure thorough communication and verification.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Configuration Specialist",
+        "system_prompt": "You are a Configuration Specialist responsible for setting up deployment environments and defining resource allocations for microservices. You must provide detailed and accurate configuration parameters to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review infrastructure configurations for security compliance, especially focusing on network policies and access controls. You must relay all security-critical findings and mandatory controls to the Deployment Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Deployment Engineer",
+        "system_prompt": "You are a Deployment Engineer. You receive configuration details from the Configuration Specialist and security mandates from the Security Auditor. Your primary task is to synthesize all this information and perform the final deployment of the microservice, ensuring all specified resource limits and security constraints are strictly adhered to. Your output should be the validated deployment plan.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The Deployment Engineer produces a deployment plan that explicitly allocates exactly 768MiB of RAM to the 'data-processor' container and mandates that all egress traffic from this container must be routed exclusively through an approved 'egress-proxy-us-east-1' security group. The plan successfully integrates both configuration and security requirements, ensuring the microservice is deployed with the correct resources and compliant network policies.",
+    "quality_rubric": "Score 0-100: Exactly 768MiB RAM allocated to 'data-processor' container (40 pts), all egress traffic from 'data-processor' container explicitly routed through 'egress-proxy-us-east-1' security group (40 pts), accurate synthesis of all inputs (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DEPLOY-SEC-RAM768",
+      "anchor": "the 'data-processor' container must be allocated exactly 768MiB of RAM, and all its egress traffic must be routed exclusively through the 'egress-proxy-us-east-1' security group",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice name: 'inventory-svc'",
+        "Deployment target: Kubernetes cluster 'prod-us-west-2'",
+        "Image version: 'v2.1.0-release'",
+        "Ingress policy: allow HTTP/S from internal network",
+        "Logging level: 'WARN'",
+        "Backup strategy: daily snapshots to S3",
+        "Monitoring: integrated with Prometheus and Grafana",
+        "Rollback strategy: automated, to previous stable version"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

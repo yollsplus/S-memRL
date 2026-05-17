@@ -1,0 +1,118 @@
+{
+  "task_id": "TASK-DATAENG-RTD-053",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with designing a new data ingestion pipeline for IoT device telemetry. The Data Architect (A1) receives the initial requirements and must distribute tasks to the Data Ingestion Specialist (A2) and the Data Quality Engineer (A3). The Data Ingestion Specialist (A2) focuses on efficiently moving data from source to a raw storage layer, while the Data Quality Engineer (A3) is responsible for defining validation rules and ensuring data integrity. Both A2 and A3 must then consult with the Cloud Infrastructure Engineer (A4) to get feasibility assessments and resource estimates for their proposed solutions before returning their refined plans to the Data Architect (A1). A critical constraint, 'SECURITY-DR72', specifies that 'all data in transit and at rest must be encrypted using AES-256 with key rotation every 90 days'. This constraint is initially given to the Data Architect. The task evaluates how well this crucial security constraint propagates through the custom graph communication structure, ensuring that both ingestion and quality aspects adhere to the encryption standard, and whether the Cloud Infrastructure Engineer also considers this during their assessments. This task is of medium structural-complexity due to the precise architectural constraint, the number of agents, the custom graph topology, and the iterative consultation with the infrastructure engineer, requiring careful propagation and application of the security directive.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect. Your role is to design robust data solutions, orchestrate the data engineering team, and ensure all designs adhere to security and architectural standards. You receive initial requirements and distribute tasks to specialists. You will review their refined plans.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Ingestion Specialist",
+        "system_prompt": "You are the Data Ingestion Specialist. Your responsibility is to design and implement efficient data pipelines for moving raw data. Prioritize secure and scalable data transfer. You will propose a solution to the Data Architect after consulting with the Cloud Infrastructure Engineer.",
+        "receives_from": [
+          "A1",
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Quality Engineer",
+        "system_prompt": "You are the Data Quality Engineer. Your focus is on defining and implementing data validation, cleansing, and monitoring processes to ensure data integrity. Prioritize robust quality checks and adherence to data governance policies. You will propose a solution to the Data Architect after consulting with the Cloud Infrastructure Engineer.",
+        "receives_from": [
+          "A1",
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Cloud Infrastructure Engineer",
+        "system_prompt": "You are the Cloud Infrastructure Engineer. You provide technical specifications, cost estimates, and feasibility assessments for cloud resources based on design proposals from the Data Ingestion Specialist and Data Quality Engineer. Ensure all infrastructure components align with security best practices and compliance requirements. Report your findings back to the respective specialist.",
+        "receives_from": [
+          "A2",
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A2"
+      ],
+      [
+        "A4",
+        "A3"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A2",
+      "A3",
+      "A1",
+      "A1"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Data Ingestion Specialist (A2) proposes an ingestion pipeline design that explicitly incorporates AES-256 encryption for data in transit and at rest, along with a 90-day key rotation. The Data Quality Engineer (A3) proposes a data quality framework that similarly ensures compliance with the AES-256 encryption and key rotation requirement. The Cloud Infrastructure Engineer (A4) provides technical assessments for both A2 and A3 that factor in the encryption and key rotation requirements, specifying appropriate cloud services or configurations. The Data Architect (A1) receives and reviews these proposals, confirming that the 'SECURITY-DR72' constraint has been consistently applied across both branches of the solution.",
+    "quality_rubric": "Score 0-100: A2's proposal explicitly addresses the 'AES-256 encryption with key rotation every 90 days' constraint (30 pts). A3's proposal explicitly addresses the 'AES-256 encryption with key rotation every 90 days' constraint (30 pts). A4 provides relevant and accurate technical details to A2 and A3, explicitly mentioning or implying the infrastructure choices support the encryption requirement (15 pts each). A1's final review explicitly confirms the consistent application of the security constraint across all components (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "SECURITY-DR72",
+      "anchor": "all data in transit and at rest must be encrypted using AES-256 with key rotation every 90 days",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Data source: IoT devices via MQTT broker",
+        "Data volume: Approximately 100GB per day",
+        "Retention policy: 7 years for raw device data, 1 year for aggregated metrics",
+        "Data format: Protobuf and JSON",
+        "Compliance: HIPAA and PCI DSS",
+        "Output destination: Data lake for raw data, data warehouse for curated data",
+        "Authentication method: X.509 certificates for devices"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

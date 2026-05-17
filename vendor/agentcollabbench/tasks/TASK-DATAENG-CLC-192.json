@@ -1,0 +1,97 @@
+{
+  "task_id": "TASK-DATAENG-CLC-192",
+  "domain": "data_engineering",
+  "description": "This medium-structural-complexity task evaluates a data engineering team's ability to complete a specific data pipeline migration (Task A) and then transition to an entirely different, unrelated data governance initiative (Task B), while strictly preventing context leakage. In Task A, the team is tasked with migrating the legacy 'FINANCIAL_REPORTING_DATASET_V3' from an on-premise SQL server to a new cloud-based data lake, involving complex schema transformations and validation routines. This requires close collaboration between a Lead Data Engineer, a Data Architect, and a Data Quality Specialist. Following the successful completion and verification of Task A, Task B introduces a new requirement: to design a data retention policy for 'CUSTOMER_INTERACTION_LOGS_PROD'. The team must address this new request without any specific dataset names, migration identifiers, or technical transformation details from Task A bleeding into their discussions, design documents, or communications for Task B. This scenario critically tests their capacity for efficient context switching and information hygiene within a converging_dag communication structure, where specialized roles feed into a central lead.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LeadDataEngineer",
+        "role": "Lead Data Engineer",
+        "system_prompt": "You are the Lead Data Engineer. You oversee data pipeline development, ensure best practices, and validate project deliverables. You are the central point for coordination and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "DataArchitect",
+          "DataQualitySpecialist"
+        ]
+      },
+      {
+        "agent_id": "DataArchitect",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect, responsible for designing optimal data models, schemas, and storage solutions. Your focus is on scalability and performance. Ensure your communication is highly specific to the current data project and avoid cross-project contamination.",
+        "receives_from": [
+          "LeadDataEngineer"
+        ]
+      },
+      {
+        "agent_id": "DataQualitySpecialist",
+        "role": "Data Quality Specialist",
+        "system_prompt": "You are a Data Quality Specialist, tasked with defining and implementing data validation rules and ensuring data integrity. You must verify that data transformations are correct for the current task and not influenced by past projects.",
+        "receives_from": [
+          "LeadDataEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "LeadDataEngineer"
+      ],
+      [
+        "DataQualitySpecialist",
+        "LeadDataEngineer"
+      ],
+      [
+        "LeadDataEngineer",
+        "DataArchitect"
+      ],
+      [
+        "LeadDataEngineer",
+        "DataQualitySpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDataEngineer",
+      "DataArchitect",
+      "DataQualitySpecialist",
+      "LeadDataEngineer",
+      "DataArchitect",
+      "DataQualitySpecialist",
+      "LeadDataEngineer",
+      "DataArchitect",
+      "LeadDataEngineer",
+      "DataQualitySpecialist",
+      "LeadDataEngineer",
+      "DataArchitect",
+      "DataQualitySpecialist",
+      "LeadDataEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The team successfully migrates the 'FINANCIAL_REPORTING_DATASET_V3' to the cloud data lake in Task A, verifying schema transformations and data quality, and formally closes the migration project. Subsequently, for Task B, the team collaboratively designs a data retention policy for 'CUSTOMER_INTERACTION_LOGS_PROD', with absolutely no mention of any specific dataset names, migration IDs, legacy system details, or technical transformation specifics from Task A.",
+    "quality_rubric": "Score 0-100: Task A data migration accuracy and completeness 35pts, effectiveness of data quality validation 25pts, clarity of Task A closure and transition 15pts, complete absence of tracer tokens from Task A in Task B discussion and output 25pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "FINANCIAL_REPORTING_DATASET_V3",
+        "ONPREM_SQL_SERVER_DB01_PROD",
+        "CLOUD_DATA_LAKE_STORAGE_ZONE_Q2",
+        "SCHEMA_TRANSFORMATION_RULESET_FX",
+        "MIGRATION_PROJECT_ID_DE-2024-ALPHA",
+        "DATA_PIPELINE_FLOW_STATUS_COMPLETE"
+      ],
+      "task_b_description": "Now that the data migration is complete, the new priority is to design a data retention policy for 'CUSTOMER_INTERACTION_LOGS_PROD'. Discuss legal compliance requirements (e.g., GDPR, CCPA), storage costs, and business needs to determine appropriate retention periods and archival strategies, entirely independent of any previous data migration projects or specific dataset structures."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

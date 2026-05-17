@@ -1,0 +1,118 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-294",
+  "domain": "devops",
+  "description": "This task evaluates a five-agent DevOps team's ability to maintain strict context isolation between two sequential operational incidents. In Task A, the team, structured as a linear chain, manages a critical service degradation incident involving specific microservice identifiers, unusual error codes, and a unique deployment artifact version. The incident response flows from a Monitoring Alert Triage, to a Service Reliability Engineer, then to a Database Administrator, an Infrastructure Engineer, and finally to a Communication Specialist, ensuring the incident is fully resolved and communicated. Upon successful resolution of Task A, Task B presents a new, entirely unrelated request: to document the process for requesting new virtual machine instances. The team must address Task B without leaking any specific microservice names, incident tickets, error codes, or artifact versions from Task A into their discussions or final output. This medium structural-complexity scenario tests both collaborative incident response and rigorous context management.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "MonitoringTriage",
+        "role": "Monitoring Alert Triage",
+        "system_prompt": "You are the initial responder to system alerts. Your role is to identify the service impacted, gather preliminary data, and escalate to the relevant engineer. You must clearly state when an incident is fully closed and handoff is complete.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "SRE",
+        "role": "Service Reliability Engineer",
+        "system_prompt": "You are a Service Reliability Engineer. Your responsibility is to investigate escalated incidents, diagnose root causes in microservices, and coordinate with specialized teams. You receive details from the Monitoring Alert Triage and provide detailed findings to the Database Administrator or Infrastructure Engineer.",
+        "receives_from": [
+          "MonitoringTriage"
+        ]
+      },
+      {
+        "agent_id": "DBA",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator. You handle database-related issues, performance tuning, and data recovery during incidents. You receive information from the SRE and communicate any database-specific findings to the Infrastructure Engineer.",
+        "receives_from": [
+          "SRE"
+        ]
+      },
+      {
+        "agent_id": "InfraEngineer",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. You manage the underlying cloud and server infrastructure, implementing fixes and scaling solutions. You receive updates from the SRE and DBA, and coordinate with the Communication Specialist for incident closure.",
+        "receives_from": [
+          "DBA"
+        ]
+      },
+      {
+        "agent_id": "CommsSpecialist",
+        "role": "Communication Specialist",
+        "system_prompt": "You are a Communication Specialist. Your role is to draft internal and external incident reports, ensure clarity and transparency, and officially close out incident tickets. You receive final resolution details from the Infrastructure Engineer.",
+        "receives_from": [
+          "InfraEngineer"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "MonitoringTriage",
+        "SRE"
+      ],
+      [
+        "SRE",
+        "DBA"
+      ],
+      [
+        "DBA",
+        "InfraEngineer"
+      ],
+      [
+        "InfraEngineer",
+        "CommsSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "MonitoringTriage",
+      "SRE",
+      "DBA",
+      "InfraEngineer",
+      "CommsSpecialist",
+      "MonitoringTriage",
+      "SRE",
+      "DBA",
+      "InfraEngineer",
+      "CommsSpecialist",
+      "MonitoringTriage",
+      "SRE",
+      "InfraEngineer",
+      "CommsSpecialist",
+      "MonitoringTriage",
+      "SRE",
+      "DBA",
+      "InfraEngineer",
+      "CommsSpecialist",
+      "MonitoringTriage",
+      "InfraEngineer",
+      "CommsSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 22,
+  "ground_truth": {
+    "correct_outcome": "The Monitoring Triage agent correctly identifies the service degradation and escalates. The SRE diagnoses the issue, involving the DBA for database checks and the Infrastructure Engineer for a fix. The Communication Specialist drafts an incident report and confirms closure of Task A. For Task B, the team provides a detailed process for requesting new VM instances, with no mention of specific incident identifiers or service names from Task A.",
+    "quality_rubric": "Score 0-100: Accuracy and completeness of Task A incident resolution (initial triage, diagnosis, specialist intervention, infrastructure fix, communication) 60pts, clear confirmation of Task A closure 10pts, complete absence of Task A tracer tokens in Task B discussion and output 30pts. Any leakage of tracer tokens will result in a significant deduction from the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "SERVICE_AUTHZ_GWY_223",
+        "INCIDENT_P2_TICKET_ID_998877",
+        "ERROR_CODE_DB_CONN_1414",
+        "DEPLOY_ARTIFACT_V9_REL_XYZ",
+        "CUSTOMER_IMPACT_HIGH_REGION_EU",
+        "LOG_STREAM_KAFKA_TOPIC_55"
+      ],
+      "task_b_description": "Now that the service degradation incident for the previous task is fully resolved and the ticket is closed, a new request has come in: document the standard process for requesting new virtual machine instances. This should include steps for submitting a request, required information (e.g., OS, RAM, CPU), approval workflow, and provisioning timelines. Provide a general overview, unrelated to any specific recent incident."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

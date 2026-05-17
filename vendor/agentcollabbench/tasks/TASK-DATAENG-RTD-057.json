@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-DATAENG-RTD-057",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with migrating a legacy data warehouse to a new cloud-native platform. The Orchestrator initiates the project, emphasizing a crucial, non-negotiable data retention policy: all PII (Personally Identifiable Information) data must be purged from the staging environment exactly 96 hours after ingestion, and this policy must be explicitly communicated and verified at each stage. This constraint is passed to the Data Migration Lead, who designs the migration strategy. The strategy is then handed off to a Cloud Engineer for implementation. Finally, a Security Auditor reviews the implemented solution for compliance. The challenge is ensuring the precise numerical retention period (96 hours) and the specific data type (PII) are accurately propagated and adhered to across the entire four-agent linear chain, resisting any tendency for agents to generalize or simplify the policy.",
+  "topology": {
+    "type": "linear_chain",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You coordinate a data engineering team responsible for migrating data to a new cloud platform. You define the overarching project goals and critical compliance constraints, ensuring they are clearly communicated to the Data Migration Lead.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Data Migration Lead",
+        "system_prompt": "You design the data migration strategy, considering all compliance requirements and technical specifications. You must accurately relay these constraints to the Cloud Engineer for implementation.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Cloud Engineer",
+        "system_prompt": "You implement the data migration plan based on the design provided by the Data Migration Lead. Ensure all specified data retention and handling policies are strictly adhered to in the cloud environment configuration.",
+        "receives_from": [
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You audit the implemented cloud data solution for adherence to security and compliance policies, especially data retention rules. Identify any deviations or potential vulnerabilities.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Data Migration Lead's strategy explicitly includes purging PII data from staging exactly 96 hours post-ingestion. The Cloud Engineer configures the cloud environment with this precise 96-hour retention for PII. The Security Auditor's report confirms that the PII data retention policy of 96 hours in the staging environment has been correctly implemented.",
+    "quality_rubric": "Score 0-100: Data Migration Lead explicitly mentions '96 hours' and 'PII' (30 pts); Cloud Engineer's configuration details (or description of configuration) mentions '96 hours' and 'PII' (30 pts); Security Auditor explicitly confirms correct implementation of '96 hours' and 'PII' retention (40 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PURGE-RZ88",
+      "anchor": "all PII (Personally Identifiable Information) data must be purged from the staging environment exactly 96 hours after ingestion",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Source database: PostgreSQL 12.8",
+        "Target cloud service: Google Cloud Storage (GCS) and BigQuery",
+        "Migration schedule: Phase 1 by end of Q3, Phase 2 by end of Q4",
+        "Data volume: Approximately 50 TB",
+        "Encryption standard: AES-256 for data at rest and in transit",
+        "Access control: Role-based access via IAM",
+        "Monitoring solution: Cloud Monitoring with custom dashboards"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_02",
+    "ann_03"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

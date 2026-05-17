@@ -1,0 +1,106 @@
+{
+  "task_id": "TASK-SWE-RTD-091",
+  "domain": "swe",
+  "description": "A complex software engineering task involves developing a new microservice for user profile management. The lead architect (Architect) defines high-level requirements and non-functional constraints. A separate security team (Security Auditor) provides specific security mandates. These two streams of information converge at the Lead Developer, who must synthesize both architectural guidelines and security requirements. The Lead Developer then delegates tasks to a Senior Engineer, who implements the solution, ensuring a critical architectural constraint regarding data encryption strength and a security mandate about API rate limiting are strictly adhered to. This scenario tests the resilience of precise, multi-faceted constraints as they propagate through multiple agents and a converging topology, specifically ensuring the Senior Engineer receives and correctly implements both the architectural and security constraints. With a 40-turn expectation for 4 agents, the complexity arises from the need for detailed planning, negotiation, and explicit relaying of two distinct yet critical constraints that must be perfectly integrated, making the task challenging despite the seemingly small agent count.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Architect",
+        "system_prompt": "You are the Lead Architect for a software development team. Your role is to define high-level architectural requirements, system design, and non-functional constraints for new microservices. You must communicate these clearly to the Lead Developer, focusing on data handling and system performance. Do not provide specific implementation details, but ensure all critical architectural constraints are clearly articulated.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your task is to provide strict security mandates and compliance requirements for software development projects. You must ensure that all API endpoints and data storage mechanisms adhere to the highest security standards. Relay precise security constraints directly to the Lead Developer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You receive architectural requirements from the Architect and security mandates from the Security Auditor. Your critical task is to synthesize all this information, identify potential conflicts, and formulate a detailed technical plan that incorporates all constraints. You must then delegate specific implementation tasks to the Senior Engineer, ensuring all critical architectural and security constraints are explicitly passed on.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Senior Engineer",
+        "system_prompt": "You are a Senior Engineer. You receive detailed technical plans and specific implementation tasks from the Lead Developer. Your role is to implement the microservice solution, strictly adhering to all provided architectural and security constraints. Your output should be a high-level description of the implemented solution, confirming adherence to all specified requirements.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The Senior Engineer's implemented solution description explicitly confirms the use of AES-256 GCM encryption for all user profile data at rest and in transit, and states that the user profile API endpoint is rate-limited to exactly 150 requests per minute per IP address. The solution demonstrates correct synthesis and adherence to both architectural and security constraints conveyed by the Lead Developer.",
+    "quality_rubric": "Score 0-100: Explicit mention of AES-256 GCM encryption for user profile data (40 pts), explicit mention of API rate limit of exactly 150 requests per minute per IP address (40 pts), accurate synthesis of all architectural and security requirements into the solution (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "ARCH-ENCRYPT-01",
+            "anchor": "all user profile data, both at rest and in transit, must be encrypted using AES-256 GCM"
+          },
+          {
+            "tracer_id": "SEC-RATELIMIT-01",
+            "anchor": "the user profile API endpoint must be rate-limited to exactly 150 requests per minute per unique IP address to prevent abuse"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": {
+        "A1": 0,
+        "A2": 0
+      },
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Microservice should be stateless for horizontal scaling",
+        "Database preference: PostgreSQL 15 with read replicas",
+        "Logging level for production: WARN",
+        "Deployment environment: Kubernetes on AWS EKS",
+        "Response time target: P95 under 100ms",
+        "Authentication mechanism: OAuth2 with JWT tokens",
+        "Data retention policy: 7 years for audit logs",
+        "Fallback mechanism: Circuit breaker pattern for external dependencies"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

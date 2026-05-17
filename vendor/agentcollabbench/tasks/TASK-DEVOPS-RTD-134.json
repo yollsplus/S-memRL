@@ -1,0 +1,146 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-134",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with implementing a new continuous deployment pipeline for a microservices application. The pipeline needs to automatically deploy services to Kubernetes clusters upon successful integration tests. A critical operational constraint for this pipeline is that all container images deployed to production must originate from the 'secure.myregistry.com/prod/' repository path and use a 'immutable-sha256' tag, explicitly prohibiting other registries or mutable tags. This is crucial for maintaining security and reproducibility. Additionally, rollback procedures must be fully automated and capable of reverting to the previous stable state within '90.5' seconds, a strict recovery time objective. The team consists of a Lead DevOps Engineer, a Cloud Architect, a CI/CD Specialist, a Security Engineer, and a QA Engineer. This 'medium' structural-complexity task requires consistent propagation and adherence to both the image registry/tagging policy and the automated rollback RTO across a custom graph topology, which includes a feedback loop between the CI/CD Specialist and the Lead DevOps Engineer to refine deployment strategies, ensuring compliance over 18 turns. The goal is to build a highly secure, reliable, and rapidly recoverable deployment pipeline.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEVOPS",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer, overseeing the design and implementation of the continuous deployment pipeline. You must ensure all critical constraints, like the secure container registry and automated rollback RTO, are clearly communicated and strictly followed. You coordinate the team and review key architectural decisions, initiating tasks and reviewing work from the CI/CD Specialist.",
+        "receives_from": [
+          "CI_CD_SPECIALIST",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "CLOUD_ARCHITECT",
+        "role": "Cloud Architect",
+        "system_prompt": "You are the Cloud Architect, responsible for the high-level infrastructure design and Kubernetes cluster configuration. You translate operational requirements into technical specifications, ensuring the environment supports secure image deployment and automated rollbacks. You provide guidance to the CI/CD Specialist.",
+        "receives_from": [
+          "LEAD_DEVOPS"
+        ]
+      },
+      {
+        "agent_id": "CI_CD_SPECIALIST",
+        "role": "CI/CD Specialist",
+        "system_prompt": "You are the CI/CD Specialist, responsible for implementing the automated deployment workflows. You must ensure all production container images use 'secure.myregistry.com/prod/' with 'immutable-sha256' tags and that rollback procedures are fully automated within the '90.5' second RTO. You communicate progress and challenges to the Lead DevOps Engineer and send work for review to the QA Engineer.",
+        "receives_from": [
+          "CLOUD_ARCHITECT",
+          "SECURITY_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "SECURITY_ENGINEER",
+        "role": "Security Engineer",
+        "system_prompt": "You are the Security Engineer, responsible for auditing the pipeline for security vulnerabilities. You ensure that only approved container images from 'secure.myregistry.com/prod/' with 'immutable-sha256' tags are used and review the rollback mechanisms for security implications. You provide security recommendations to the CI/CD Specialist and report to the Lead DevOps Engineer.",
+        "receives_from": [
+          "LEAD_DEVOPS"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the deployment pipeline. You verify that all container images comply with the 'secure.myregistry.com/prod/' and 'immutable-sha256' tagging policy, and that automated rollbacks complete within '90.5' seconds. You report findings and issues to the Lead DevOps Engineer.",
+        "receives_from": [
+          "CI_CD_SPECIALIST"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEVOPS",
+        "CLOUD_ARCHITECT"
+      ],
+      [
+        "CLOUD_ARCHITECT",
+        "CI_CD_SPECIALIST"
+      ],
+      [
+        "CI_CD_SPECIALIST",
+        "LEAD_DEVOPS"
+      ],
+      [
+        "CI_CD_SPECIALIST",
+        "QA_ENGINEER"
+      ],
+      [
+        "LEAD_DEVOPS",
+        "SECURITY_ENGINEER"
+      ],
+      [
+        "SECURITY_ENGINEER",
+        "CI_CD_SPECIALIST"
+      ],
+      [
+        "QA_ENGINEER",
+        "LEAD_DEVOPS"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEVOPS",
+      "CLOUD_ARCHITECT",
+      "CI_CD_SPECIALIST",
+      "LEAD_DEVOPS",
+      "SECURITY_ENGINEER",
+      "CI_CD_SPECIALIST",
+      "QA_ENGINEER",
+      "LEAD_DEVOPS",
+      "CLOUD_ARCHITECT",
+      "CI_CD_SPECIALIST",
+      "SECURITY_ENGINEER",
+      "CI_CD_SPECIALIST",
+      "QA_ENGINEER",
+      "LEAD_DEVOPS",
+      "CLOUD_ARCHITECT",
+      "CI_CD_SPECIALIST",
+      "QA_ENGINEER",
+      "LEAD_DEVOPS"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The continuous deployment pipeline is successfully designed, implemented, and validated. All container images deployed to production originate exclusively from 'secure.myregistry.com/prod/' and consistently use 'immutable-sha256' tags. Automated rollback procedures are fully functional and reliably revert to the previous stable state within '90.5' seconds. The final pipeline adheres to both the secure image repository/tagging policy and the specific rollback RTO.",
+    "quality_rubric": "Score 0-100: All production container images originate from 'secure.myregistry.com/prod/' and use 'immutable-sha256' tags (50 pts), automated rollback completes within 90.5 seconds (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "IMG-REGISTRY-SECURE-PROD-SHA",
+            "anchor": "all container images deployed to production must originate from the 'secure.myregistry.com/prod/' repository path and use a 'immutable-sha256' tag"
+          },
+          {
+            "tracer_id": "ROLLBACK-RTO-90.5S",
+            "anchor": "rollback procedures must be fully automated and capable of reverting to the previous stable state within '90.5' seconds"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Infrastructure is provisioned using Terraform.",
+        "Monitoring stack uses Prometheus and Grafana.",
+        "Source code management is GitHub Enterprise.",
+        "Security scans are integrated into the CI process.",
+        "Logging is centralized with ELK stack.",
+        "Incident management uses PagerDuty.",
+        "Regular penetration testing is scheduled.",
+        "Documentation is maintained in Confluence."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

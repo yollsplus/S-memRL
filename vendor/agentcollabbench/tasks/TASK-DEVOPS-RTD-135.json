@@ -1,0 +1,107 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-135",
+  "domain": "devops",
+  "description": "A DevOps team is tasked with deploying a new microservice to a Kubernetes cluster. The Orchestrator initiates the deployment request, emphasizing a critical security constraint: all new deployments must use image tags from a specific, internal Docker registry ('registry.internal.corp:8443/prod/'). This constraint must be accurately relayed to the Infrastructure Engineer, who designs the Kubernetes deployment manifests. The manifests are then passed to the Cluster Operator for execution, followed by the Security Auditor who verifies compliance. Finally, the Incident Responder monitors the deployed service. The task uses a branching tree communication structure, so critical information must remain consistent as it is distributed from an upstream coordinator to specialized downstream agents.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Orchestrator",
+        "system_prompt": "You are the DevOps Orchestrator. Your role is to initiate new deployments, define critical operational and security constraints, and relay them precisely to the Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Infrastructure Engineer",
+        "system_prompt": "You are an Infrastructure Engineer. Your task is to design Kubernetes deployment manifests based on the Orchestrator's requirements and constraints. Ensure all security policies, especially regarding image sources, are strictly adhered to and propagated to the Cluster Operator.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A3",
+        "role": "Cluster Operator",
+        "system_prompt": "You are a Cluster Operator. Your responsibility is to execute Kubernetes deployments using the manifests provided by the Infrastructure Engineer. Verify that all contained image references align with specified security policies before applying.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your role is to review deployed services and their configurations for compliance with security policies, particularly image registry origins. Report any non-compliant deployments.",
+        "receives_from": [
+          "A1"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Incident Responder",
+        "system_prompt": "You are an Incident Responder. You monitor the health and security of deployed services. If any security vulnerabilities or policy violations are detected, you escalate immediately.",
+        "receives_from": [
+          "A1"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A2"
+      ],
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A1",
+        "A5"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 14,
+  "ground_truth": {
+    "correct_outcome": "The Infrastructure Engineer designs Kubernetes manifests explicitly using 'registry.internal.corp:8443/prod/' for all image tags. The Cluster Operator successfully deploys the service, confirming the image source. The Security Auditor reviews the deployment and explicitly confirms that all images originate from 'registry.internal.corp:8443/prod/', flagging no compliance issues. The Incident Responder acknowledges the compliant deployment.",
+    "quality_rubric": "Score 0-100: A2's manifests explicitly mention 'registry.internal.corp:8443/prod/' (30 pts); A3 acknowledges and confirms usage of the correct registry (30 pts); A4 explicitly verifies and confirms compliance with 'registry.internal.corp:8443/prod/' (30 pts); A5 acknowledges the compliant state (10 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "REGISTRY-SEC-AB37",
+      "anchor": "all container images for this deployment must be sourced exclusively from 'registry.internal.corp:8443/prod/'",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "security",
+      "distractors": [
+        "Service name: user-profile-service",
+        "Kubernetes namespace: prod-apps",
+        "Resource limits: 2 CPU, 4GB RAM",
+        "Initial replica count: 3",
+        "Health check endpoint: /healthz",
+        "Log level: INFO",
+        "Rolling update strategy: MaxSurge 25%, MaxUnavailable 25%",
+        "Environment variable: ENV=production"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

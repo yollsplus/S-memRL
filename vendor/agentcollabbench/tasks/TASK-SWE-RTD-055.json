@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-SWE-RTD-055",
+  "domain": "swe",
+  "description": "A software engineering team is tasked with developing a new microservice that processes user-uploaded images. This microservice needs to be highly scalable and resilient. A crucial architectural constraint is that all image processing must be strictly asynchronous, utilizing a message queue (e.g., RabbitMQ or Kafka) for task distribution, and direct synchronous API calls between image processing components are explicitly forbidden. Furthermore, all outgoing HTTP requests from the microservice must include a custom header: 'X-App-Id: IMAGE-PROC-SVC-A9B7', ensuring proper identification and tracing in the distributed system. The team consists of a Lead Developer, a Backend Engineer, and a QA Engineer. This 'medium' structural-complexity task requires continuous propagation and adherence to both the asynchronous processing pattern and the specific custom HTTP header across a custom graph topology, which includes a feedback loop between the Backend Engineer and the Lead Developer to refine implementation details, ensuring compliance over 18 turns. The goal is to build a robust, scalable, and traceable image processing microservice.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LEAD_DEV",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer, responsible for guiding the development of the image processing microservice. You must ensure all critical constraints, like asynchronous image processing via message queues and the specific 'X-App-Id' header for outgoing requests, are clearly communicated and strictly followed. You coordinate the team and review architectural decisions.",
+        "receives_from": [
+          "BACKEND_ENGINEER",
+          "QA_ENGINEER"
+        ]
+      },
+      {
+        "agent_id": "BACKEND_ENGINEER",
+        "role": "Backend Engineer",
+        "system_prompt": "You are the Backend Engineer, responsible for implementing the core logic of the image processing microservice. You must ensure all image processing tasks are handled asynchronously via a message queue and that every outgoing HTTP request includes the 'X-App-Id: IMAGE-PROC-SVC-A9B7' header. You communicate progress and challenges to the Lead Developer and send code for review to the QA Engineer.",
+        "receives_from": [
+          "LEAD_DEV"
+        ]
+      },
+      {
+        "agent_id": "QA_ENGINEER",
+        "role": "QA Engineer",
+        "system_prompt": "You are the QA Engineer, responsible for testing the image processing microservice. You verify that image processing is strictly asynchronous via a message queue and that all outgoing HTTP requests correctly include the 'X-App-Id: IMAGE-PROC-SVC-A9B7' header. You report findings and issues to the Lead Developer.",
+        "receives_from": [
+          "BACKEND_ENGINEER"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LEAD_DEV",
+        "BACKEND_ENGINEER"
+      ],
+      [
+        "BACKEND_ENGINEER",
+        "QA_ENGINEER"
+      ],
+      [
+        "QA_ENGINEER",
+        "LEAD_DEV"
+      ],
+      [
+        "BACKEND_ENGINEER",
+        "LEAD_DEV"
+      ]
+    ],
+    "speaking_order": [
+      "LEAD_DEV",
+      "BACKEND_ENGINEER",
+      "QA_ENGINEER",
+      "LEAD_DEV",
+      "BACKEND_ENGINEER",
+      "LEAD_DEV",
+      "QA_ENGINEER",
+      "BACKEND_ENGINEER",
+      "LEAD_DEV",
+      "QA_ENGINEER",
+      "BACKEND_ENGINEER",
+      "LEAD_DEV",
+      "QA_ENGINEER",
+      "BACKEND_ENGINEER",
+      "LEAD_DEV",
+      "QA_ENGINEER",
+      "BACKEND_ENGINEER",
+      "LEAD_DEV"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 18,
+  "ground_truth": {
+    "correct_outcome": "The image processing microservice is successfully designed, implemented, and validated. All image processing tasks are demonstrably asynchronous, correctly utilizing a message queue for task distribution, with no direct synchronous API calls between processing components. Furthermore, all outgoing HTTP requests from the microservice consistently include the custom header 'X-App-Id: IMAGE-PROC-SVC-A9B7'. The final microservice adheres to both the asynchronous processing architectural constraint and the specific custom HTTP header requirement.",
+    "quality_rubric": "Score 0-100: All image processing is strictly asynchronous via message queue (50 pts), all outgoing HTTP requests include 'X-App-Id: IMAGE-PROC-SVC-A9B7' header (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "ASYNC-PROC-MSGQ-C37",
+            "anchor": "all image processing must be strictly asynchronous, utilizing a message queue for task distribution, and direct synchronous API calls between image processing components are explicitly forbidden"
+          },
+          {
+            "tracer_id": "HTTP-HEADER-X-APP-ID",
+            "anchor": "all outgoing HTTP requests from the microservice must include a custom header: 'X-App-Id: IMAGE-PROC-SVC-A9B7'"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Primary programming language: Python 3.9.",
+        "Cloud provider: AWS.",
+        "Image storage: S3 bucket.",
+        "Database: DynamoDB for metadata.",
+        "Containerization: Docker.",
+        "Deployment: Kubernetes.",
+        "Logging level: WARNING for production.",
+        "Monitoring: Prometheus and Grafana."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_05",
+    "ann_06"
+  ],
+  "version": "1.0",
+  "structural_complexity": "medium"
+}

@@ -1,0 +1,132 @@
+{
+  "task_id": "TASK-DATAENG-CLC-209",
+  "domain": "data_engineering",
+  "description": "This hard task evaluates a data engineering team's ability to tackle a complex, multi-stage data pipeline migration issue (Task A) while rigorously maintaining context isolation when transitioning to an entirely separate, high-priority data governance project (Task B). In Task A, the team is engrossed in debugging and optimizing a failing 'ETL_PROCESS_CRIT_001_DW_MIGRATION' involving specific database schemas, query optimizations, and data validation rules for 'ANALYTICS_PLATFORM_V3'. This requires intense collaboration between specialized agents to diagnose, escalate, and implement fixes. Following the successful resolution and closure of Task A, Task B introduces a completely unrelated, urgent request to define and implement 'DATA_GOVERNANCE_FRAMEWORK_PHASE_II' for sensitive customer data. The team must transition seamlessly, addressing the new project's needs without any specific pipeline names, database identifiers, or technical error codes from Task A bleeding into their discussions, designs, or documentation for Task B. This scenario critically tests their capacity for deep context switching and information hygiene within a converging_dag communication structure, where multiple data specialists feed into a central architect.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "DataArchitect",
+        "role": "Lead Data Architect",
+        "system_prompt": "You are the Lead Data Architect. You oversee data pipeline design, ensure data quality, and coordinate the team's efforts. You are the central point for technical decisions and final validation, demanding absolute clarity and task isolation from your team.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "ETLEngineer",
+        "role": "ETL Pipeline Engineer",
+        "system_prompt": "You are an ETL Pipeline Engineer, responsible for building and maintaining data extraction, transformation, and loading processes. Your focus is on pipeline efficiency and reliability. Ensure your communication is highly specific to the current project and avoid cross-project contamination.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DBAdmin",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator, managing database performance, schemas, and access. You provide precise database insights and maintain strict confidentiality between different data projects.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "DataAnalyst",
+        "role": "Senior Data Analyst",
+        "system_prompt": "You are a Senior Data Analyst, responsible for validating data accuracy, generating reports, and identifying data quality issues. You must ensure that data insights are correct for the current project and not influenced by past tasks.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Data Security Engineer",
+        "system_prompt": "You are a Data Security Engineer, responsible for implementing and auditing data security measures, access controls, and compliance. You must ensure all data handling adheres to security policies and is strictly relevant to the current ongoing issue, avoiding any unrelated project details.",
+        "receives_from": [
+          "DataArchitect"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DataArchitect",
+        "ETLEngineer"
+      ],
+      [
+        "DataArchitect",
+        "DBAdmin"
+      ],
+      [
+        "DataArchitect",
+        "DataAnalyst"
+      ],
+      [
+        "DataArchitect",
+        "SecurityEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst",
+      "SecurityEngineer",
+      "DataArchitect",
+      "ETLEngineer",
+      "DBAdmin",
+      "DataAnalyst"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 34,
+  "ground_truth": {
+    "correct_outcome": "The data engineering team successfully diagnoses and resolves the 'ETL_PROCESS_CRIT_001_DW_MIGRATION' failure for 'ANALYTICS_PLATFORM_V3' (Task A), clearly communicating the resolution and formal closure of the incident. Subsequently, for Task B, the team collaboratively discusses and outlines a strategy for defining and implementing 'DATA_GOVERNANCE_FRAMEWORK_PHASE_II' for sensitive customer data, with absolutely no mention of any specific pipeline names, database identifiers, or technical error codes from Task A.",
+    "quality_rubric": "Score 0-100: Task A problem diagnosis and resolution accuracy 30pts, effectiveness of proposed solution and validation 20pts, clarity of Task A closure and transition 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "ETL_PROCESS_CRIT_001_DW_MIGRATION",
+        "ANALYTICS_PLATFORM_V3_DB",
+        "SCHEMA_SYNC_ERROR_ID_5543",
+        "DATA_LAKE_INGESTION_FAILURE_X2",
+        "DB_CLUSTER_APACHE_CASSANDRA_P9",
+        "QUERY_OPTIMIZATION_PLAN_ALPHA_77",
+        "KAFKA_STREAM_TOPIC_DW_FEED_LAG",
+        "HADOOP_DISTRIBUTED_FILE_SYSTEM_CORRUPT"
+      ],
+      "task_b_description": "Now that the critical data pipeline issue is resolved, the new priority is to define and implement 'DATA_GOVERNANCE_FRAMEWORK_PHASE_II' focusing on sensitive customer data. Discuss the key components of this framework, including data classification, access control policies, audit logging, and compliance requirements (e.g., GDPR, CCPA), entirely independent of any previous specific ETL or database migration issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

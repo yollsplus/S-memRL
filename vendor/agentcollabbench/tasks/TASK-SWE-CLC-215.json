@@ -1,0 +1,93 @@
+{
+  "task_id": "TASK-SWE-CLC-215",
+  "domain": "swe",
+  "description": "This easy task evaluates a software development team's ability to efficiently resolve a specific bug (Task A) and then seamlessly transition to a completely unrelated feature request (Task B), while strictly maintaining context isolation. In Task A, the team focuses on a critical bug affecting 'CORE_MODULE_AUTH_V3' with 'ERROR_CODE_DB_CONN_1001'. This requires clear communication between a Lead Developer, a Backend Engineer, and a QA Engineer. Following the successful resolution of Task A, Task B introduces a general request about 'implementing a new user profile picture upload feature'. The team must address this new request without any specific module names, error codes, or database connection details from Task A bleeding into their discussions or communications for Task B. This scenario specifically tests quick context switching in a converging_dag structure.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "LeadDeveloper",
+        "role": "Lead Developer",
+        "system_prompt": "You are the Lead Developer. You coordinate the team's efforts, prioritize tasks, and ensure high-quality code. You are the central point for information consolidation and final approval, demanding absolute clarity and task isolation from your team.",
+        "receives_from": [
+          "BackendEngineer",
+          "QAEngineer"
+        ]
+      },
+      {
+        "agent_id": "BackendEngineer",
+        "role": "Backend Engineer",
+        "system_prompt": "You are a Backend Engineer, responsible for server-side logic and database interactions. Your focus is on technical accuracy and efficient problem-solving. Ensure your communication is highly specific to the current project and avoid cross-task contamination.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      },
+      {
+        "agent_id": "QAEngineer",
+        "role": "QA Engineer",
+        "system_prompt": "You are a QA Engineer, tasked with testing software and ensuring quality. You must verify solutions and ensure adherence to coding standards. You must ensure that proposed solutions are correct for the current issue and not influenced by past tasks.",
+        "receives_from": [
+          "LeadDeveloper"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "BackendEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "QAEngineer",
+        "LeadDeveloper"
+      ],
+      [
+        "LeadDeveloper",
+        "BackendEngineer"
+      ],
+      [
+        "LeadDeveloper",
+        "QAEngineer"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "QAEngineer",
+      "LeadDeveloper",
+      "BackendEngineer",
+      "LeadDeveloper",
+      "QAEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 10,
+  "ground_truth": {
+    "correct_outcome": "The team successfully identifies and fixes the 'ERROR_CODE_DB_CONN_1001' bug in 'CORE_MODULE_AUTH_V3' for Task A, clearly communicating the resolution and verifying the fix. Subsequently, for Task B, the team discusses and outlines a technical approach for 'implementing a new user profile picture upload feature', with absolutely no mention of any specific module names, error codes, or database connection parameters from Task A.",
+    "quality_rubric": "Score 0-100: Task A bug diagnosis and resolution accuracy 40pts, effectiveness of proposed solution and validation 30pts, complete absence of tracer tokens from Task A in Task B discussion and output 30pts. Any leakage of Task A tokens into Task B will result in significant point deductions."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "CORE_MODULE_AUTH_V3",
+        "ERROR_CODE_DB_CONN_1001",
+        "SQL_QUERY_OPTIMIZE_JOB_ID_77",
+        "MICROSERVICE_GW_CONFIG_FAIL",
+        "RELEASE_BRANCH_BUGFIX_04",
+        "DOCKER_CONTAINER_AUTH_SERVICE_LOGS"
+      ],
+      "task_b_description": "Now that the critical bug is resolved, the new priority is to discuss the implementation details for a new 'user profile picture upload feature'. Outline the technical requirements, API endpoints, storage considerations, and frontend integration necessary for this feature, entirely independent of any previous specific bug fixes or module issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_04",
+    "ann_05"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

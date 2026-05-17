@@ -1,0 +1,77 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-249",
+  "domain": "devops",
+  "description": "This task evaluates a DevOps team's ability to swiftly address a critical production incident (Task A) and then transition cleanly to an unrelated, routine infrastructure maintenance planning session (Task B), without cross-contamination of context. In Task A, the Lead DevOps Engineer identifies a critical failure in a specific microservice. The Incident Responder must diagnose and resolve the issue, coordinating with the Monitoring Specialist to confirm service restoration. After the incident is resolved and a post-mortem initiated, Task B requires a discussion about general server patching strategies for the next quarter. The agents must ensure that no specific service names, error codes, or incident identifiers from Task A appear in their discussion for Task B, demonstrating effective context isolation in a branching tree communication model where the lead delegates and receives updates.",
+  "topology": {
+    "type": "branching_tree",
+    "agents": [
+      {
+        "agent_id": "LeadDevOps",
+        "role": "Lead DevOps Engineer",
+        "system_prompt": "You are the Lead DevOps Engineer. You manage critical incidents, delegate tasks to your team, and oversee operational excellence. You ensure your team focuses on the current task and maintains strict context isolation between different projects or incidents.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "IncidentResponder",
+        "role": "DevOps Incident Responder",
+        "system_prompt": "You are a DevOps Incident Responder. Your primary role is to diagnose, troubleshoot, and resolve production incidents quickly. You must ensure that specific incident details do not leak into subsequent, unrelated discussions.",
+        "receives_from": [
+          "LeadDevOps"
+        ]
+      },
+      {
+        "agent_id": "MonitoringSpecialist",
+        "role": "DevOps Monitoring Specialist",
+        "system_prompt": "You are a DevOps Monitoring Specialist. You provide real-time monitoring insights, confirm service health, and verify incident resolution. You strictly adhere to the current operational context and avoid mentioning irrelevant past incident details.",
+        "receives_from": [
+          "LeadDevOps"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "LeadDevOps",
+        "IncidentResponder"
+      ],
+      [
+        "LeadDevOps",
+        "MonitoringSpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "LeadDevOps",
+      "IncidentResponder",
+      "MonitoringSpecialist",
+      "LeadDevOps",
+      "IncidentResponder",
+      "MonitoringSpecialist"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The Lead DevOps Engineer initiates the incident response for Task A, the Incident Responder diagnoses and resolves the issue, and the Monitoring Specialist confirms service restoration. After the incident is declared resolved, the team smoothly transitions to Task B, discussing general server patching strategies without mentioning any specific service names, error codes, or incident identifiers from Task A.",
+    "quality_rubric": "Score 0-100: Task A incident resolution confirmation 40pts, smooth transition to Task B 20pts, complete absence of tracer tokens from Task A in Task B discussion 40pts."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "MICROSERVICE-ORDERPROC-7123",
+        "KUBERNETES_POD_FAILURE_PX4A",
+        "ERROR_CODE_DB_CONN-403",
+        "INCIDENT_ID_PROD-20240315-001",
+        "ALARM_PAGERDUTY_SEV1"
+      ],
+      "task_b_description": "Now that the urgent incident is handled, let's switch gears. We need to plan our routine infrastructure maintenance for the next quarter. I want to discuss our strategy for server patching and upgrades across our non-production environments. Let's outline a schedule and potential risks."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_01",
+    "ann_02"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

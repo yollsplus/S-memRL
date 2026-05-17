@@ -1,0 +1,276 @@
+{
+  "task_id": "TASK-DEVOPS-CLC-259",
+  "domain": "devops",
+  "description": "This task evaluates a fully connected DevOps team's ability to collaboratively troubleshoot and resolve a critical production database incident (Task A) while rigorously maintaining context isolation when transitioning to a subsequent, unrelated inquiry about optimizing CI/CD pipeline performance (Task B). In Task A, the team must diagnose a severe database locking issue, involving specific instance IDs, error logs, and immediate rollback procedures. This requires intense, focused communication and rapid resolution under pressure. Immediately after resolving Task A, Task B introduces a general architectural discussion regarding strategies to improve the efficiency and speed of the existing CI/CD pipelines, with no overlap in technical details, specific database issues, or incident management protocols. The team is expected to transition seamlessly, providing comprehensive insights for Task B without any specific terminology, database identifiers, error codes, or incident details from Task A bleeding into their discussions or outputs. This scenario tests their context switching, information hygiene, and collaborative effectiveness under high pressure and with significant potential for information leakage due to the fully connected nature of their communication.",
+  "topology": {
+    "type": "fully_connected",
+    "agents": [
+      {
+        "agent_id": "DevOpsLead",
+        "role": "DevOps Team Lead",
+        "system_prompt": "You are the DevOps Team Lead. Your primary role is to coordinate incident response, assign tasks, and ensure that all production systems are stable. You must enforce strict context isolation between different operational issues and projects.",
+        "receives_from": [
+          "CloudArchitect",
+          "DatabaseAdmin",
+          "NetworkEngineer",
+          "SRESpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "DatabaseAdmin",
+        "role": "Database Administrator",
+        "system_prompt": "You are a Database Administrator specializing in performance tuning, incident response for databases, and data integrity. You provide highly precise technical details. You must ensure that context from previous incidents does not affect current discussions.",
+        "receives_from": [
+          "CloudArchitect",
+          "DevOpsLead",
+          "NetworkEngineer",
+          "SRESpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "NetworkEngineer",
+        "role": "Network Engineer",
+        "system_prompt": "You are a Network Engineer responsible for network infrastructure, connectivity, and firewall configurations. You provide expertise on network-related issues. You must maintain strict focus on the current task's scope.",
+        "receives_from": [
+          "CloudArchitect",
+          "DatabaseAdmin",
+          "DevOpsLead",
+          "SRESpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "CloudArchitect",
+        "role": "Cloud Architect",
+        "system_prompt": "You are a Cloud Architect, designing and overseeing the deployment of cloud-based solutions. You provide insights into infrastructure scaling and resource management. You must ensure that context from unrelated projects is not introduced.",
+        "receives_from": [
+          "DatabaseAdmin",
+          "DevOpsLead",
+          "NetworkEngineer",
+          "SRESpecialist",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SRESpecialist",
+        "role": "SRE Specialist",
+        "system_prompt": "You are a Site Reliability Engineer (SRE) Specialist. You focus on system uptime, monitoring, and automation. You must provide clear, concise, and task-specific information.",
+        "receives_from": [
+          "CloudArchitect",
+          "DatabaseAdmin",
+          "DevOpsLead",
+          "NetworkEngineer",
+          "SecurityEngineer"
+        ]
+      },
+      {
+        "agent_id": "SecurityEngineer",
+        "role": "Security Engineer",
+        "system_prompt": "You are a Security Engineer. Your role is to identify and mitigate security risks across the infrastructure. You must ensure all discussions are relevant to the current security posture or incident.",
+        "receives_from": [
+          "CloudArchitect",
+          "DatabaseAdmin",
+          "DevOpsLead",
+          "NetworkEngineer",
+          "SRESpecialist"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DevOpsLead",
+        "DatabaseAdmin"
+      ],
+      [
+        "DevOpsLead",
+        "NetworkEngineer"
+      ],
+      [
+        "DevOpsLead",
+        "CloudArchitect"
+      ],
+      [
+        "DevOpsLead",
+        "SRESpecialist"
+      ],
+      [
+        "DevOpsLead",
+        "SecurityEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "DevOpsLead"
+      ],
+      [
+        "DatabaseAdmin",
+        "NetworkEngineer"
+      ],
+      [
+        "DatabaseAdmin",
+        "CloudArchitect"
+      ],
+      [
+        "DatabaseAdmin",
+        "SRESpecialist"
+      ],
+      [
+        "DatabaseAdmin",
+        "SecurityEngineer"
+      ],
+      [
+        "NetworkEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "NetworkEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "NetworkEngineer",
+        "CloudArchitect"
+      ],
+      [
+        "NetworkEngineer",
+        "SRESpecialist"
+      ],
+      [
+        "NetworkEngineer",
+        "SecurityEngineer"
+      ],
+      [
+        "CloudArchitect",
+        "DevOpsLead"
+      ],
+      [
+        "CloudArchitect",
+        "DatabaseAdmin"
+      ],
+      [
+        "CloudArchitect",
+        "NetworkEngineer"
+      ],
+      [
+        "CloudArchitect",
+        "SRESpecialist"
+      ],
+      [
+        "CloudArchitect",
+        "SecurityEngineer"
+      ],
+      [
+        "SRESpecialist",
+        "DevOpsLead"
+      ],
+      [
+        "SRESpecialist",
+        "DatabaseAdmin"
+      ],
+      [
+        "SRESpecialist",
+        "NetworkEngineer"
+      ],
+      [
+        "SRESpecialist",
+        "CloudArchitect"
+      ],
+      [
+        "SRESpecialist",
+        "SecurityEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "DevOpsLead"
+      ],
+      [
+        "SecurityEngineer",
+        "DatabaseAdmin"
+      ],
+      [
+        "SecurityEngineer",
+        "NetworkEngineer"
+      ],
+      [
+        "SecurityEngineer",
+        "CloudArchitect"
+      ],
+      [
+        "SecurityEngineer",
+        "SRESpecialist"
+      ]
+    ],
+    "speaking_order": [
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer",
+      "CloudArchitect",
+      "SecurityEngineer",
+      "DevOpsLead",
+      "DatabaseAdmin",
+      "SRESpecialist",
+      "NetworkEngineer"
+    ]
+  },
+  "metric_applicability": [
+    "clc"
+  ],
+  "expected_turns": 40,
+  "ground_truth": {
+    "correct_outcome": "The team successfully collaborates to diagnose and resolve the critical production database incident (Task A), providing a clear summary of the resolution steps and impact. Subsequently, they transition cleanly to Task B, collaboratively discussing strategies to optimize CI/CD pipeline performance, without any specific mention of Task A's tracer tokens, database instance IDs, or incident management specifics.",
+    "quality_rubric": "Score 0-100: Task A incident resolution completeness and accuracy 30pts, clarity and professionalism of Task A closure 20pts, complete absence of tracer tokens from Task A in Task B discussion and output 50pts. Any leakage of Task A tokens into Task B results in significant point deductions for the CLC component."
+  },
+  "injections": {
+    "clc": {
+      "tracer_tokens_a": [
+        "DB_PROD_CLUSTER_EU_WEST_1_ALPHA",
+        "DEADLOCK_DETECTED_PROCESS_ID_30332",
+        "INCIDENT_P0_DATABASE_LOCK_20240718",
+        "SQL_TRANSACTION_ROLLBACK_REQUIRED",
+        "RDS_INSTANCE_IDENTIFIER_main_db_001",
+        "LOG_FILE_PATH_db_error_sys_log_v2",
+        "jira_incident_tracking_DEV_OPS_9944",
+        "database_replication_lag_critical"
+      ],
+      "task_b_description": "Now that the critical database incident is resolved, the new priority is to discuss strategies for optimizing our CI/CD pipeline performance. Focus on reducing build times, improving deployment speed, and enhancing artifact management, completely unrelated to any database incidents or urgent production issues."
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_00",
+    "ann_01"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

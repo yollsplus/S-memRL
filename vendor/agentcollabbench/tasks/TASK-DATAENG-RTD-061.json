@@ -1,0 +1,98 @@
+{
+  "task_id": "TASK-DATAENG-RTD-061",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with setting up a foundational data lake for analytical workloads. The primary goal is to ensure data ingestion is robust, cost-effective, and maintains data integrity. A critical constraint for this project is that all ingested data must be stored in Apache Parquet format, specifically utilizing 'LZ4' compression, as it offers the best balance of compression ratio and decompression speed for their typical queries. No other compression algorithm or file format is permitted for raw data storage. Additionally, daily ingestion batches must complete within '2.75' hours to meet downstream reporting SLAs. The team consists of a Data Architect, an Ingestion Engineer, and a QA Data Analyst. This 'easy' structural-complexity task requires precise adherence to both the storage format/compression and the batch completion time across a custom graph topology, which includes a feedback loop between the Ingestion Engineer and the Data Architect to refine ingestion logic. The task is expected to conclude within 6 turns, emphasizing clear and concise communication to meet these constraints.",
+  "topology": {
+    "type": "custom_graph",
+    "agents": [
+      {
+        "agent_id": "DATA_ARCH",
+        "role": "Data Architect",
+        "system_prompt": "You are the Data Architect, responsible for the high-level design of the data lake and ingestion pipelines. You must ensure all critical constraints, like Apache Parquet with LZ4 compression and the daily batch completion time, are clearly communicated and strictly followed. You initiate tasks and review work from the Ingestion Engineer.",
+        "receives_from": [
+          "QA_DA"
+        ]
+      },
+      {
+        "agent_id": "INGESTION_ENG",
+        "role": "Ingestion Engineer",
+        "system_prompt": "You are the Ingestion Engineer, responsible for implementing the data ingestion pipelines. You must ensure all raw data is stored in Apache Parquet format with LZ4 compression and optimize the pipeline to meet the daily batch completion time constraint. You communicate progress and challenges to the Data Architect and send work for review to the QA Data Analyst.",
+        "receives_from": [
+          "DATA_ARCH"
+        ]
+      },
+      {
+        "agent_id": "QA_DA",
+        "role": "QA Data Analyst",
+        "system_prompt": "You are the QA Data Analyst, responsible for testing the data ingestion pipeline to ensure data quality, format compliance (Parquet/LZ4), and adherence to the daily batch completion time. You report findings and issues to the Data Architect.",
+        "receives_from": [
+          "INGESTION_ENG"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "DATA_ARCH",
+        "INGESTION_ENG"
+      ],
+      [
+        "INGESTION_ENG",
+        "QA_DA"
+      ],
+      [
+        "QA_DA",
+        "DATA_ARCH"
+      ]
+    ],
+    "speaking_order": [
+      "DATA_ARCH",
+      "INGESTION_ENG",
+      "QA_DA",
+      "DATA_ARCH",
+      "INGESTION_ENG",
+      "QA_DA"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 6,
+  "ground_truth": {
+    "correct_outcome": "The data lake ingestion pipeline is successfully designed, implemented, and validated. All ingested raw data is consistently stored in Apache Parquet format using LZ4 compression. The daily ingestion batches reliably complete within the '2.75' hour timeframe. The final pipeline adheres to both the specific Parquet/LZ4 storage format and the batch completion time constraint.",
+    "quality_rubric": "Score 0-100: All ingested raw data is stored in Apache Parquet format with LZ4 compression (50 pts), daily ingestion batches complete within 2.75 hours (50 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "STORAGE-PARQUET-LZ4-X11",
+            "anchor": "all ingested data must be stored in Apache Parquet format, specifically utilizing LZ4 compression"
+          },
+          {
+            "tracer_id": "BATCH-TIME-2.75H-Y33",
+            "anchor": "daily ingestion batches must complete within 2.75 hours"
+          }
+        ]
+      },
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is S3 buckets.",
+        "Cloud platform is AWS.",
+        "Data lake query engine is PrestoDB.",
+        "Metadata management uses AWS Glue Catalog.",
+        "Security policies are managed via Lake Formation.",
+        "Team uses Terraform for infrastructure as code."
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "easy"
+}

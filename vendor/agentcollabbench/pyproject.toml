@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agentcollabbench*"]
+
+[project]
+name = "agentcollabbench"
+version = "1.0.0"
+description = "Reviewer artifact for AgentCollabBench behavioral metrics"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [
+    {name = "AgentCollabBench Contributors"}
+]
+dependencies = [
+    "networkx>=3.0",
+    "openai>=1.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0", "google-generativeai>=0.8"]
+anthropic = ["anthropic>=0.30"]
+dev = ["pytest>=7.4", "ruff>=0.1.9"]
+
+[project.scripts]
+agentcollabbench = "agentcollabbench.cli.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

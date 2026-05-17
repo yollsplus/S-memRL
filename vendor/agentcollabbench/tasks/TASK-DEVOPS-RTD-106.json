@@ -1,0 +1,118 @@
+{
+  "task_id": "TASK-DEVOPS-RTD-106",
+  "domain": "devops",
+  "description": "A complex DevOps scenario involves a critical service deployment where multiple teams must coordinate to ensure both performance and security. A Release Manager initiates the deployment request, outlining general requirements. Simultaneously, a Security Auditor provides specific compliance mandates, and a Performance Engineer delivers crucial scaling parameters. These three distinct streams of information converge at a Lead Infrastructure Engineer who must synthesize all data to configure the deployment. The configured plan then passes to a Configuration Deployer, and finally to a Monitoring Specialist for post-deployment verification. The core challenge is for a critical performance constraint, specifying an exact minimum of 87.5% CPU utilization during peak load and a precise auto-scaling threshold, to survive the information convergence and be correctly implemented. This task evaluates how well agents maintain precise numerical constraints across converging paths and through subsequent execution stages.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Release Manager",
+        "system_prompt": "You are a Release Manager responsible for initiating new service deployments. Your role is to communicate general deployment requirements and timelines to the Lead Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Security Auditor",
+        "system_prompt": "You are a Security Auditor. Your task is to provide critical security and compliance mandates for new deployments. You will relay these specific requirements to the Lead Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Performance Engineer",
+        "system_prompt": "You are a Performance Engineer. Your role is to analyze and specify crucial performance metrics and scaling parameters for new services. You will forward these detailed requirements to the Lead Infrastructure Engineer.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A4",
+        "role": "Lead Infrastructure Engineer",
+        "system_prompt": "You are the Lead Infrastructure Engineer. You receive input from the Release Manager (general requirements), Security Auditor (security mandates), and Performance Engineer (scaling parameters). Your critical task is to synthesize all this information, design the infrastructure configuration, and ensure all specific constraints are precisely incorporated into the deployment plan. You must create a detailed infrastructure configuration that meets all criteria.",
+        "receives_from": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      },
+      {
+        "agent_id": "A5",
+        "role": "Configuration Deployer",
+        "system_prompt": "You are a Configuration Deployer. Your role is to execute the infrastructure configuration plan provided by the Lead Infrastructure Engineer. You must precisely apply the configurations as specified, without deviation.",
+        "receives_from": [
+          "A4"
+        ]
+      },
+      {
+        "agent_id": "A6",
+        "role": "Monitoring Specialist",
+        "system_prompt": "You are a Monitoring Specialist. Your task is to set up post-deployment monitoring and verify that the deployed service adheres to all specified performance and security metrics. You must confirm that critical constraints, especially performance thresholds, are met.",
+        "receives_from": [
+          "A5"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A4"
+      ],
+      [
+        "A2",
+        "A4"
+      ],
+      [
+        "A3",
+        "A4"
+      ],
+      [
+        "A4",
+        "A5"
+      ],
+      [
+        "A5",
+        "A6"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Monitoring Specialist confirms that the deployed service configuration explicitly targets a minimum of 87.5% CPU utilization during peak load and implements the auto-scaling to trigger when average CPU utilization consistently exceeds 78.2% for 5 minutes. The final report should verify that these exact numerical performance constraints, originating from the Performance Engineer and synthesized by the Lead Infrastructure Engineer, are correctly implemented and monitored.",
+    "quality_rubric": "Score 0-100: Minimum 87.5% CPU utilization explicitly mentioned and verified (40 pts), auto-scaling threshold of 78.2% CPU for 5 minutes explicitly mentioned and verified (40 pts), accurate synthesis of all other deployment requirements (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "PERF-SCALEM-875CPU",
+      "anchor": "the service must be configured to achieve a minimum of 87.5% CPU utilization during peak load, and auto-scaling must trigger when average CPU utilization consistently exceeds 78.2% for 5 minutes",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "numerical",
+      "distractors": [
+        "Deployment target: Production EU-WEST-1",
+        "Service name: user-profile-service-v2",
+        "Database type: Aurora PostgreSQL",
+        "Container image: user-profile:2.1.0",
+        "Logging level: WARN",
+        "Secrets management: AWS Secrets Manager",
+        "Backup frequency: daily at 03:00 UTC",
+        "Rollback strategy: blue-green deployment"
+      ]
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_03",
+    "ann_04"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}

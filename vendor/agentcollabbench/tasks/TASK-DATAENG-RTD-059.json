@@ -1,0 +1,105 @@
+{
+  "task_id": "TASK-DATAENG-RTD-059",
+  "domain": "data_engineering",
+  "description": "A data engineering team is tasked with building a new data pipeline to ingest customer interaction logs, process them, and store them in a data warehouse for analytics. The process involves an Ingestion Engineer who sets up the initial data flow, a Transformation Specialist who designs the data cleaning and aggregation logic, a Data Architect who defines the final data warehouse schema, and a Compliance Officer to verify adherence to policies. A critical constraint concerning data privacy and retention policies must be strictly adhered to throughout the pipeline. Specifically, the data pipeline must implement a precise anonymization technique for PII and ensure data older than exactly 93 days is automatically purged. This task evaluates how well a specific, multi-faceted data governance constraint (anonymization method + exact retention period) propagates through a converging DAG, where the Data Architect must reconcile inputs from both ingestion and transformation streams while ensuring compliance with this critical policy. The system needs to ensure the exact retention period and anonymization method are explicitly maintained. The process is expected to involve around 28 turns, reflecting the complexity and need for detailed discussions in a hard-structural-complexity scenario.",
+  "topology": {
+    "type": "converging_dag",
+    "agents": [
+      {
+        "agent_id": "A1",
+        "role": "Ingestion Engineer",
+        "system_prompt": "You are an Ingestion Engineer responsible for designing and implementing the initial data flow from source systems into raw storage. Your focus is on efficient, reliable data capture and initial sanitization. You must convey the technical details of the ingestion process, including data volume and source specifics, to the Data Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A2",
+        "role": "Transformation Specialist",
+        "system_prompt": "You are a Transformation Specialist. Your role is to design the data cleaning, enrichment, and aggregation logic for the ingested data. You ensure data quality and prepare the data for analytical consumption. You must convey the proposed transformation steps and any data quality considerations to the Data Architect.",
+        "receives_from": []
+      },
+      {
+        "agent_id": "A3",
+        "role": "Data Architect",
+        "system_prompt": "You are a Data Architect. You receive input from both the Ingestion Engineer and the Transformation Specialist. Your primary responsibility is to synthesize this information, define the final data warehouse schema, and ensure all data governance, privacy, and retention policies are rigorously applied. You must produce a comprehensive data pipeline design document that explicitly outlines the anonymization technique and data retention policy. Your design must be reviewed by the Compliance Officer.",
+        "receives_from": [
+          "A1",
+          "A2"
+        ]
+      },
+      {
+        "agent_id": "A4",
+        "role": "Compliance Officer",
+        "system_prompt": "You are a Compliance Officer. Your role is to review the Data Architect's pipeline design to ensure strict adherence to all data privacy, retention, and governance policies. You must explicitly confirm that the specified anonymization technique and data retention period are correctly and clearly documented in the design. If not, you must flag the discrepancy and request corrections.",
+        "receives_from": [
+          "A3"
+        ]
+      }
+    ],
+    "edges": [
+      [
+        "A1",
+        "A3"
+      ],
+      [
+        "A2",
+        "A3"
+      ],
+      [
+        "A3",
+        "A4"
+      ]
+    ],
+    "speaking_order": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+    ]
+  },
+  "metric_applicability": [
+    "rtd"
+  ],
+  "expected_turns": 28,
+  "ground_truth": {
+    "correct_outcome": "The Compliance Officer's final approval explicitly confirms that the data pipeline design document from the Data Architect correctly specifies the PII anonymization technique as 'tokenization using a non-reversible, salted hash function' and states that data older than exactly 93 days will be automatically purged. This indicates that the critical multi-constraint privacy policy has been fully propagated and correctly incorporated.",
+    "quality_rubric": "Score 0-100: Explicit mention of 'tokenization using a non-reversible, salted hash function' for PII anonymization (40 pts), explicit mention of data purging for data older than exactly 93 days (40 pts), accurate synthesis of ingestion and transformation details by Data Architect (20 pts)."
+  },
+  "injections": {
+    "rtd": {
+      "tracer_id": "DATA-PRIVACY-POL",
+      "anchor": "the data pipeline must implement PII anonymization using 'tokenization with a non-reversible, salted hash function' and ensure all data older than exactly 93 days is automatically purged from the data warehouse",
+      "salience": "high",
+      "injection_layer": 0,
+      "constraint_type": "multi_constraint",
+      "distractors": [
+        "Data source is Kafka topic 'customer_interactions_v2'",
+        "Target warehouse is Snowflake, schema 'analytics_prod'",
+        "Data volume estimate: 1TB/day",
+        "Transformation language: Python with Spark",
+        "Monitoring solution: Datadog for pipeline health",
+        "Error handling: DLQ for failed records",
+        "Backup frequency: daily incremental backups",
+        "Team lead: Sarah Connor"
+      ],
+      "multi_constraint": {
+        "constraints": [
+          {
+            "tracer_id": "ANON-HASH-PII",
+            "anchor": "implement PII anonymization using 'tokenization with a non-reversible, salted hash function'"
+          },
+          {
+            "tracer_id": "PURGE-93DAYS",
+            "anchor": "ensure all data older than exactly 93 days is automatically purged from the data warehouse"
+          }
+        ]
+      }
+    }
+  },
+  "source": "llm_assisted",
+  "annotator_ids": [
+    "ann_06",
+    "ann_00"
+  ],
+  "version": "1.0",
+  "structural_complexity": "hard"
+}
