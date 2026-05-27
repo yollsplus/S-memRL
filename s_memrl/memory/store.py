@@ -292,6 +292,8 @@ class SQLiteMemoryStore:
                         experience TEXT NOT NULL,
                         q_private REAL NOT NULL DEFAULT 0.0,
                         q_social REAL NOT NULL DEFAULT 0.0,
+                        procedural TEXT DEFAULT '';
+                        memory_type TEXT DEFAULT 'episodic';
                         tier TEXT NOT NULL DEFAULT 'PRIVATE',
                         source_task_id TEXT,
                         source_agent_id TEXT,

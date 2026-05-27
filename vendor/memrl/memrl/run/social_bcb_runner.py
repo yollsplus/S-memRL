@@ -139,6 +139,60 @@ class ReviewerVerdict:
     raw_output: str
 
 
+
+def _run_quick_checks(self, code: str, task: Dict[str, Any]) -> Dict[str, Any]:
+    """对 Coder 代码跑几个轻量检查，返回失败信息给 Reviewer"""
+    results = {
+        "syntax_ok": True,
+        "checks": [],
+        "failures": [],
+    }
+    
+    # 1. 语法检查
+    try:
+        compile(code, "<string>", "exec")
+    except SyntaxError as e:
+        results["syntax_ok"] = False
+        results["failures"].append(f"SyntaxError: {e}")
+        return results
+    
+    # 2. 尝试执行并捕获基本异常
+    # 注意：这里用受限环境，只跑简单调用
+    try:
+        # 创建一个隔离的局部环境
+        local_env = {}
+        exec(code, {}, local_env)
+        
+        # 找到函数入口
+        func_name = task.get("entry_point", "task_func")
+        if func_name not in local_env:
+            results["failures"].append(f"Function '{func_name}' not found in code")
+            return results
+        
+        func = local_env[func_name]
+        
+        # 3. 空输入检查
+        try:
+            result = func([])
+            if result is None:
+                results["checks"].append("Empty input: returned None (may be OK)")
+        except Exception as e:
+            results["failures"].append(f"Empty input crash: {type(e).__name__}: {e}")
+        
+        # 4. 类型错误检查（如果函数接受列表，传整数）
+        try:
+            result = func(123)  # 错误类型
+            results["checks"].append("Type error: accepted int instead of list (loose typing)")
+        except (TypeError, AttributeError):
+            results["checks"].append("Type error: correctly rejected invalid input")
+        except Exception as e:
+            results["failures"].append(f"Unexpected crash on bad input: {type(e).__name__}: {e}")
+            
+    except Exception as e:
+        results["failures"].append(f"Execution error: {type(e).__name__}: {e}")
+    
+    return results
+
 def parse_reviewer_output(raw: str) -> ReviewerVerdict:
     """Parse Reviewer JSON output with fallback."""
     raw = raw.strip()
@@ -374,13 +428,41 @@ class SocialBCBRunner(BCBRunner):
             memory_context=self._role_memory_context("coder", fallback=memory_context),
         )
         
-        # Reviewer with structured output
+        # P1.5 FIX: Coder Self-Check + Public-test feedback
+        coder_code = extract_code_from_response(coder_output)
+        test_results: Dict[str, Any] = {}
+        if coder_code:
+            test_results = self._run_quick_checks(coder_code)
+            logger.info(
+                "S-MemRL quick checks: %d failures, %d checks",
+                len(test_results.get("failures", [])),
+                len(test_results.get("checks", [])),
+            )
+        
+        # Reviewer with structured output + test feedback
         reviewer_raw = self._call_role(
             role_system_prompt=REVIEWER_PROMPT,
-            user_content=self._compose_reviewer_input(prompt, planner_output, coder_output),
+            user_content=self._compose_reviewer_input(
+                prompt, planner_output, coder_output, test_results
+            ),
             memory_context=self._role_memory_context("reviewer", fallback=memory_context),
         )
         reviewer_verdict = parse_reviewer_output(reviewer_raw)
+
+        # P1.5 FIX: If quick checks found failures but Reviewer said PASS, force FAIL
+        if test_results.get("failures") and reviewer_verdict.verdict == "PASS":
+            logger.warning(
+                "S-MemRL quick checks found failures but Reviewer said PASS; forcing FAIL. "
+                "Failures: %s", test_results["failures"]
+            )
+            reviewer_verdict = ReviewerVerdict(
+                verdict="FAIL",
+                issue_category="logic_error",
+                required_fixes=test_results["failures"],
+                rationale=f"Quick checks failed: {'; '.join(test_results['failures'])}",
+                final_answer=test_results["failures"][0],
+                raw_output=reviewer_raw,
+            )
 
         # Log reviewer action for metrics
         logger.info(
@@ -400,12 +482,12 @@ class SocialBCBRunner(BCBRunner):
                     prompt,
                     planner_output,
                     coder_output,
-                    reviewer_verdict.final_answer,  # Only pass the first fix, not all raw output
+                    reviewer_verdict.final_answer,
                 ),
                 memory_context=self._role_memory_context("coder", fallback=memory_context),
             )
 
-        # Use repair output if available, else coder output, else reviewer output
+        # Use repair output if available, else coder output
         final_source = repair_output or coder_output
         final_code = extract_code_from_response(final_source)
         if not final_code:
@@ -416,7 +498,7 @@ class SocialBCBRunner(BCBRunner):
             final_code=final_code,
             planner_output=planner_output,
             coder_output=coder_output,
-            reviewer_output=reviewer_raw,  # Keep raw for trace inspection
+            reviewer_output=reviewer_raw,
             repair_output=repair_output,
             role_retrievals=self._active_role_retrievals,
             reviewer_verdict=reviewer_verdict,
@@ -480,18 +562,28 @@ class SocialBCBRunner(BCBRunner):
         )
 
     @staticmethod
-    def _compose_reviewer_input(prompt: str, planner_output: str, coder_output: str) -> str:
-        return "\n\n".join(
-            [
-                "[TASK]",
-                prompt,
-                "[PLANNER NOTES]",
-                planner_output or "(empty)",
-                "[CODER SOLUTION]",
-                coder_output or "(empty)",
-            ]
-        )
-
+    def _compose_reviewer_input(
+        prompt: str,
+        planner_output: str,
+        coder_output: str,
+        test_results: Dict[str, Any] = None,  # 新增
+    ) -> str:
+        test_section = ""
+        if test_results and test_results.get("failures"):
+            test_section = "\n\n[QUICK CHECK FAILURES]\n" + "\n".join(
+                f"- {f}" for f in test_results["failures"]
+            )
+        elif test_results and test_results.get("checks"):
+            test_section = "\n\n[QUICK CHECKS]\n" + "\n".join(
+                f"- {c}" for c in test_results["checks"]
+            )
+    
+        return "\n\n".join([
+            "[TASK]", prompt,
+            "[PLANNER NOTES]", planner_output or "(empty)",
+            "[CODER SOLUTION]", coder_output or "(empty)",
+            test_section,  # 新增
+        ])
     @staticmethod
     def _compose_repair_input(
         prompt: str,
@@ -716,6 +808,33 @@ class SocialBCBRunner(BCBRunner):
             },
             "logs": {"social_credit": record},
         }
+    def _summarize_procedural_memory(self, task: Dict, trace: Dict, role: str) -> str:
+        """把任务轨迹总结成角色特定的程序性经验"""
+        prompt = f"""You are a {role} agent. Summarize the key lesson from this task 
+        as a procedural rule for future similar tasks. 
+    
+        Task: {task.get('prompt', '')[:500]}
+        Your output: {trace.get('output', '')[:1000]}
+        Verdict: {trace.get('verdict', 'unknown')}
+    
+        Write 1-2 sentences of actionable advice. Focus on:
+        - What behavior to preserve
+        - What pitfalls to avoid
+        - What invariants must hold 
+    
+        Example good output:
+        "When given a list of candidate keys, always use dict.fromkeys to deduplicate 
+        while preserving order. Do not interpret the input as a count."
+    
+        Example bad output:
+        "I created a dictionary with random keys." (too specific, not reusable)
+    
+        Your procedural rule:"""
+    
+        # 调用 LLM 生成
+        messages = [{"role": "user", "content": prompt}]
+        response = self.llm.generate(messages=messages, max_tokens=200)
+        return response or ""
 
     def _build_default_social_critic(self) -> Any:
         try:
@@ -782,6 +901,69 @@ class SocialBCBRunner(BCBRunner):
 # ============================================
 # P0 FIX: build_social_trace_payload with verdict
 # ============================================
+
+    # P1.5 FIX: Coder Self-Check
+    def _run_quick_checks(self, code: str) -> Dict[str, Any]:
+        results: Dict[str, Any] = {
+            "syntax_ok": True,
+            "checks": [],
+            "failures": [],
+        }
+        
+        try:
+            compile(code, "<string>", "exec")
+        except SyntaxError as e:
+            results["syntax_ok"] = False
+            results["failures"].append(f"SyntaxError: {e}")
+            return results
+        
+        try:
+            local_env: Dict[str, Any] = {}
+            exec(code, {}, local_env)
+            
+            func_name = None
+            for name in ["task_func", "solve", "main"]:
+                if name in local_env and callable(local_env[name]):
+                    func_name = name
+                    break
+            
+            if not func_name:
+                for k, v in local_env.items():
+                    if callable(v) and not k.startswith("_"):
+                        func_name = k
+                        break
+            
+            if not func_name:
+                results["failures"].append("No callable function found in code")
+                return results
+            
+            func = local_env[func_name]
+            
+            try:
+                result = func([])
+                results["checks"].append(f"Empty input: returned {type(result).__name__}")
+            except Exception as e:
+                results["failures"].append(f"Empty input crash: {type(e).__name__}: {e}")
+            
+            try:
+                result = func(123)
+                results["checks"].append("Type error: accepted int instead of list")
+            except (TypeError, AttributeError, ValueError):
+                results["checks"].append("Type error: correctly rejected invalid input")
+            except Exception as e:
+                results["failures"].append(f"Unexpected crash on bad input: {type(e).__name__}: {e}")
+            
+            try:
+                result = func([[]])
+                results["checks"].append("Nested empty: no crash")
+            except Exception as e:
+                results["failures"].append(f"Nested empty crash: {type(e).__name__}: {e}")
+                
+        except Exception as e:
+            results["failures"].append(f"Execution error: {type(e).__name__}: {e}")
+        
+        return results
+
 def build_social_trace_payload(
     *,
     final_code: str,

@@ -166,11 +166,11 @@ class BCBRunner:
     def _format_memory_context(
         self, selected_mems: List[Dict[str, Any]]
     ) -> str:
-        # Align with memory_rl BCB adapter formatting.
+        # P1 FIX: 支持 procedural memory 优先显示
         if not selected_mems:
             return ""
 
-        parts: List[str] = ["# Relevant Code Examples from Memory\n"]
+        parts: List[str] = ["# Relevant Collaboration Memories\n"]
 
         for i, c in enumerate(selected_mems, 1):
             meta_obj = c.get("metadata")
@@ -186,6 +186,10 @@ class BCBRunner:
 
             outcome = meta.get("outcome", "unknown")
             task_id = meta.get("task_id", "")
+            
+            # P1 FIX: 读取 procedural 字段
+            procedural = meta.get("procedural", "")
+            memory_type = meta.get("memory_type", "episodic")
 
             mem_item = c.get("memory_item")
             task_desc = ""
@@ -203,14 +207,22 @@ class BCBRunner:
             if not content:
                 continue
 
-            # Truncate if needed (memory_rl uses a rough per-entry budget).
-            # budget=0 means unlimited – skip truncation entirely.
+            # Truncate if needed
             if self.memory_budget_tokens > 0 and len(content) > self.memory_budget_tokens // len(selected_mems):
                 content = content[: self.memory_budget_tokens // len(selected_mems)] + "..."
 
-            parts.append(f"## Example {i} [{outcome.upper()}]")
+            # P1 FIX: 新格式
+            parts.append(f"## Memory {i} [{outcome.upper()}]")
             if task_id:
                 parts.append(f"Task: {task_id}")
+            
+            # 如果有 procedural，优先显示
+            if procedural:
+                parts.append(f"Type: {memory_type}")
+                parts.append(f"Procedural rule:")
+                parts.append(procedural)
+                parts.append(f"Context (for reference):")
+            
             parts.append(content)
             parts.append("")
 
