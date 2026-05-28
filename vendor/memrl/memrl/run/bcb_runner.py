@@ -186,6 +186,10 @@ class BCBRunner:
 
             outcome = meta.get("outcome", "unknown")
             task_id = meta.get("task_id", "")
+
+                        # P1 FIX: 读取 procedural 字段
+            procedural = meta.get("procedural", "")
+            memory_type = meta.get("memory_type", "episodic")
             
             # P1 FIX: 读取 procedural 字段
             procedural = meta.get("procedural", "")

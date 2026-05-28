@@ -75,7 +75,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Write split/config artifacts without launching runs.")
     args = parser.parse_args()
 
-    repo_root = Path.cwd()
+    repo_root = Path(__file__).resolve().parents[3]
     output_dir = Path(args.output).expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -502,6 +502,7 @@ class SocialBCBRunner(BCBRunner):
             repair_output=repair_output,
             role_retrievals=self._active_role_retrievals,
             reviewer_verdict=reviewer_verdict,
+            test_results=test_results,
         )
 
     def _role_memory_context(self, agent_id: str, *, fallback: str) -> str:
@@ -617,9 +618,22 @@ class SocialBCBRunner(BCBRunner):
         repair_output: str = "",
         role_retrievals: Dict[str, Dict[str, Any]] | None = None,
         reviewer_verdict: ReviewerVerdict | None = None,
+        test_results: Dict[str, Any] | None = None,  # 新增
     ) -> str:
-        # Keep the final code block first because the upstream BCB runner extracts
-        # the first fenced code block from raw_response.
+        role_retrievals = role_retrievals or {}
+        
+        # P1.5 FIX: 把 quick check 结果加入 trace text
+        quick_check_section = ""
+        if test_results:
+            if test_results.get("failures"):
+                quick_check_section = "\n[QUICK CHECK FAILURES]\n" + "\n".join(
+                    f"- {f}" for f in test_results["failures"]
+                )
+            elif test_results.get("checks"):
+                quick_check_section = "\n[QUICK CHECKS]\n" + "\n".join(
+                    f"- {c}" for c in test_results["checks"]
+                )
+        
         trace = build_social_trace_payload(
             final_code=final_code,
             planner_output=planner_output,
@@ -629,6 +643,7 @@ class SocialBCBRunner(BCBRunner):
             role_retrievals=role_retrievals,
             reviewer_verdict=reviewer_verdict,
         )
+        
         return "\n\n".join(
             [
                 "```python\n" + final_code.strip() + "\n```",
@@ -639,6 +654,7 @@ class SocialBCBRunner(BCBRunner):
                 planner_output or "(empty)",
                 "[CODER]",
                 coder_output or "(empty)",
+                quick_check_section,  # 新增：放在 REVIEWER 前
                 "[REVIEWER]",
                 reviewer_output or "(empty)",
                 "[CODER REPAIR]",
