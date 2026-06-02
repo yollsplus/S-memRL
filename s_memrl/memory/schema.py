@@ -19,8 +19,10 @@ class MemoryItem:
     role: str
     intent: str
     experience: str
+    procedural: str = ""
     q_private: float = 0.0
     q_social: float = 0.0
+    memory_type: str = "episodic"
     tier: MemoryTier = "PRIVATE"
     source_task_id: str | None = None
     source_agent_id: str | None = None
