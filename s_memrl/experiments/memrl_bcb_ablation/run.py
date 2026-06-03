@@ -73,6 +73,7 @@ def main() -> None:
         help="Print variant progress heartbeats while child output is written to runner.log.",
     )
     parser.add_argument("--dry-run", action="store_true", help="Write split/config artifacts without launching runs.")
+    parser.add_argument("--snapshot-path", type=str, default=None, help="Path to a previous run snapshot to load memory from.")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[3]
@@ -128,6 +129,7 @@ def main() -> None:
                 untrusted_hard_timeout=args.untrusted_hard_timeout,
                 enable_repair_loop=not args.disable_repair_loop,
                 skip_existing=args.skip_existing,
+                snapshot_path=args.snapshot_path if hasattr(args, "snapshot_path") else None,
                 heartbeat_seconds=args.heartbeat_seconds,
             )
         except subprocess.CalledProcessError as exc:
@@ -201,6 +203,7 @@ def run_variant(
     enable_repair_loop: bool,
     skip_existing: bool,
     heartbeat_seconds: float,
+    snapshot_path: str | None = None,
 ) -> None:
     variant_output = output_dir / spec.name
     variant_output.mkdir(parents=True, exist_ok=True)
@@ -240,6 +243,8 @@ def run_variant(
         command.append("--disable_role_retrieval")
     if not enable_repair_loop:
         command.append("--disable_repair_loop")
+    if snapshot_path:
+        command.extend(["--snapshot_path", str(snapshot_path)])
 
     env = os.environ.copy()
     vendor_path = str((repo_root / "vendor/memrl").resolve())

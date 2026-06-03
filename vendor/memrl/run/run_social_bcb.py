@@ -130,6 +130,8 @@ def parse_args() -> argparse.Namespace:
         default=str(project_root / "3rdparty" / "bigcodebench-main"),
     )
     p.add_argument("--output_dir", type=str, default=None)
+    p.add_argument("--snapshot_path", type=str, default=None)
+    # 在第132行后面加
     p.add_argument("--temperature", type=float, default=None)
     p.add_argument("--max_tokens", type=int, default=None)
     p.add_argument("--retrieve_k", type=int, default=None)
@@ -185,6 +187,22 @@ def main() -> None:
     run_dir = out_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     runtime_root = resolve_runtime_root(run_dir)
+
+    # P2 FIX: 加载已有 snapshot
+    if args.snapshot_path:
+        snapshot_path = Path(args.snapshot_path).expanduser().resolve()
+        if snapshot_path.exists():
+            import shutil
+            for item in ["cube", "local_cache", "qdrant"]:
+                src = snapshot_path / item
+                dst = runtime_root / item
+                if src.exists():
+                    if dst.exists():
+                        shutil.rmtree(dst)
+                    shutil.copytree(src, dst)
+            print(f"Loaded snapshot from {snapshot_path}")
+        else:
+            print(f"Warning: snapshot_path {snapshot_path} not found")
     runtime_root.mkdir(parents=True, exist_ok=True)
 
     token_log_dir = str((project_root / "logs" / "social_bcb").resolve())
