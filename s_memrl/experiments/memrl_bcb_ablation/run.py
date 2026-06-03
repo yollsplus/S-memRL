@@ -30,6 +30,8 @@ VARIANT_SPECS: dict[str, VariantSpec] = {
         disable_role_retrieval=True,
     ),
     "role_retrieval": VariantSpec("role_retrieval", retrieve_k=1),
+    "role_retrieval_k3": VariantSpec("role_retrieval_k3", retrieve_k=3),
+    "role_retrieval_k5": VariantSpec("role_retrieval_k5", retrieve_k=5),
 }
 
 
