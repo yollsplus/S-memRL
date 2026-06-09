@@ -164,9 +164,8 @@ class BCBRunner:
             return 0.0
 
     def _format_memory_context(
-        self, selected_mems: List[Dict[str, Any]]
+        self, selected_mems: List[Dict[str, Any]], current_role: Optional[str] = None
     ) -> str:
-        # P1 FIX: 支持 procedural memory 优先显示
         if not selected_mems:
             return ""
 
@@ -187,13 +186,22 @@ class BCBRunner:
             outcome = meta.get("outcome", "unknown")
             task_id = meta.get("task_id", "")
 
-                        # P1 FIX: 读取 procedural 字段
-            procedural = meta.get("procedural", "")
             memory_type = meta.get("memory_type", "episodic")
-            
-            # P1 FIX: 读取 procedural 字段
+
+            # Change 1: 按角色选取规则
             procedural = meta.get("procedural", "")
-            memory_type = meta.get("memory_type", "episodic")
+            if current_role:
+                procedural_by_role = meta.get("procedural_by_role", {})
+                if isinstance(procedural_by_role, dict):
+                    role_rule = procedural_by_role.get(current_role)
+                    if role_rule:
+                        procedural = role_rule
+
+            # Change 3: 提取领域信息
+            libs_raw = meta.get("libs", "")
+            domain_hint = ""
+            if libs_raw and isinstance(libs_raw, list) and len(libs_raw) > 0:
+                domain_hint = f"Domain: {', '.join(libs_raw[:5])}"
 
             mem_item = c.get("memory_item")
             task_desc = ""
@@ -208,27 +216,33 @@ class BCBRunner:
                 outcome=outcome,
                 task_description=task_desc,
             )
-            if not content:
+            # 当存在 procedural 规则时只注入规则，跳过原始全文
+            if procedural and memory_type == "procedural":
+                parts.append(f"## Memory {i} [{outcome.upper()}]")
+                if task_id:
+                    parts.append(f"Task: {task_id}")
+                parts.append(f"Type: {memory_type}")
+                if domain_hint:
+                    parts.append(domain_hint)
+
+                # 解析 Condition / Action 格式
+                cond = ""
+                action = procedural
+                for line in procedural.split("\n"):
+                    line = line.strip()
+                    if line.lower().startswith("condition:"):
+                        cond = line[len("condition:"):].strip()
+                    elif line.lower().startswith("action:"):
+                        action = line[len("action:"):].strip()
+
+                if cond:
+                    parts.append(f"When: {cond}")
+                parts.append(f"Rule: {action}")
+                parts.append("")
                 continue
 
-            # Truncate if needed
-            if self.memory_budget_tokens > 0 and len(content) > self.memory_budget_tokens // len(selected_mems):
-                content = content[: self.memory_budget_tokens // len(selected_mems)] + "..."
-
-            # P1 FIX: 新格式
-            parts.append(f"## Memory {i} [{outcome.upper()}]")
-            if task_id:
-                parts.append(f"Task: {task_id}")
-            
-            # 如果有 procedural，优先显示
-            if procedural:
-                parts.append(f"Type: {memory_type}")
-                parts.append(f"Procedural rule:")
-                parts.append(procedural)
-                parts.append(f"Context (for reference):")
-            
-            parts.append(content)
-            parts.append("")
+            if not content:
+                continue
 
         return "\n".join(parts)
 
@@ -367,7 +381,7 @@ class BCBRunner:
     def _generate_code(self, prompt: str, *, memory_context: str = "") -> str:
         return extract_code_from_response(self._generate_raw(prompt, memory_context=memory_context))
 
-    def _retrieve_memory_for_generation(self, prompt: str) -> Dict[str, Any]:
+    def _retrieve_memory_for_generation(self, prompt: str, task_id: Optional[str] = None) -> Dict[str, Any]:
         """Retrieve memory context for a task before generation."""
         selected_ids: List[str] = []
         retrieved_topk_queries: Optional[List[Tuple[str, float]]] = None
@@ -377,7 +391,7 @@ class BCBRunner:
         if self.mem is not None and self.retrieve_k > 0:
             try:
                 thr = self._get_retrieve_threshold()
-                ret = self.mem.retrieve_query(prompt, k=self.retrieve_k, threshold=thr)
+                ret = self.mem.retrieve_query(prompt, k=self.retrieve_k, threshold=thr, exclude_task_id=task_id)
                 if isinstance(ret, tuple):
                     ret_result, retrieved_topk_queries = ret
                 else:
@@ -577,7 +591,7 @@ class BCBRunner:
         for idx, task_id in enumerate(task_ids, start=1):
             task = self._problems[task_id]
             prompt = get_prompt(task, split=self.sel.split)
-            retrieval = self._retrieve_memory_for_generation(prompt)
+            retrieval = self._retrieve_memory_for_generation(prompt, task_id=task_id)
             selected_ids = list(retrieval.get("selected_ids", []) or [])
             retrieved_topk_queries = retrieval.get("retrieved_topk_queries")
             mem_context = str(retrieval.get("memory_context", "") or "")

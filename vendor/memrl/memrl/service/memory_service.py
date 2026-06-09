@@ -1489,10 +1489,19 @@ class MemoryService:
         k: int = 5,
         threshold: float = 0.0,
         role: Optional[str] = None,
+        exclude_task_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Unified retrieval using similarity-Q hybrid weighting.
         No two-stage retrieval; directly scores candidates by sim and Q mixture.
+
+        Args:
+            task_description: Query text to match against stored memories.
+            k: Number of memories to retrieve.
+            threshold: Minimum similarity threshold.
+            role: Optional role filter (planner/coder/reviewer) for visibility.
+            exclude_task_id: If set, excludes memories whose task_id matches
+                this value — prevents same-task self-retrieval.
 
         Returns:
             {
@@ -1710,6 +1719,20 @@ class MemoryService:
                 c["score"] = sim_z * w_sim + q_z * w_q
                 # 2. multiplicative (if needed):
                 # c["score"] = sim * q
+
+            # -------- Exclude same-task memories --------
+            if exclude_task_id is not None:
+                enriched = [
+                    c for c in enriched
+                    if extract_task_id(_meta_to_dict(c.get("metadata"))) != exclude_task_id
+                ]
+                if not enriched:
+                    return {
+                        "actions": [],
+                        "selected": [],
+                        "candidates": [],
+                        "simmax": simmax,
+                    }
 
             # -------- Sort by hybrid score --------
             enriched_sorted = sorted(enriched, key=lambda x: x["score"], reverse=True)

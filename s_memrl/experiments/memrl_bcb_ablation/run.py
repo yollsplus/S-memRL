@@ -254,6 +254,7 @@ def run_variant(
     if model:
         env["S_MEMRL_CHAT_MODEL"] = model
 
+    stale_limit = 1800.0  # 30 min without new log → assume stuck, kill
     with log_path.open("w", encoding="utf-8") as log_file:
         log_file.write("$ " + " ".join(command) + "\n\n")
         log_file.flush()
@@ -269,6 +270,7 @@ def run_variant(
             text=True,
             bufsize=1,
         )
+        last_log_mtime = log_path.stat().st_mtime
         while True:
             return_code = process.poll()
             now = time.monotonic()
@@ -280,6 +282,22 @@ def run_variant(
                 suffix = f" Last log: {last_line}" if last_line else ""
                 print(f"[{spec.name}] Still running after {elapsed}s.{suffix}")
                 last_heartbeat = now
+                # 日志超时检测：超过 stale_limit 没写入 → 认为进程挂死
+                try:
+                    current_mtime = log_path.stat().st_mtime
+                except OSError:
+                    current_mtime = last_log_mtime
+                if current_mtime <= last_log_mtime:
+                    stale_duration = time.time() - current_mtime
+                    if stale_duration > stale_limit:
+                        print(
+                            f"[{spec.name}] No log update for {stale_duration:.0f}s "
+                            f"(>{stale_limit:.0f}s). Killing stuck process."
+                        )
+                        process.kill()
+                        break
+                else:
+                    last_log_mtime = current_mtime
             time.sleep(min(max(heartbeat_seconds, 1.0), 5.0))
         elapsed = int(time.monotonic() - started_at)
         print(f"[{spec.name}] Finished with exit code {return_code} after {elapsed}s.")

@@ -14,7 +14,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from memrl.bigcodebench_eval.bcb_adapter import extract_code_from_response
 from memrl.run.bcb_runner import BCBRunner, DEFAULT_SYSTEM_PROMPT
@@ -139,60 +139,6 @@ class ReviewerVerdict:
     raw_output: str
 
 
-
-def _run_quick_checks(self, code: str, task: Dict[str, Any]) -> Dict[str, Any]:
-    """对 Coder 代码跑几个轻量检查，返回失败信息给 Reviewer"""
-    results = {
-        "syntax_ok": True,
-        "checks": [],
-        "failures": [],
-    }
-    
-    # 1. 语法检查
-    try:
-        compile(code, "<string>", "exec")
-    except SyntaxError as e:
-        results["syntax_ok"] = False
-        results["failures"].append(f"SyntaxError: {e}")
-        return results
-    
-    # 2. 尝试执行并捕获基本异常
-    # 注意：这里用受限环境，只跑简单调用
-    try:
-        # 创建一个隔离的局部环境
-        local_env = {}
-        exec(code, {}, local_env)
-        
-        # 找到函数入口
-        func_name = task.get("entry_point", "task_func")
-        if func_name not in local_env:
-            results["failures"].append(f"Function '{func_name}' not found in code")
-            return results
-        
-        func = local_env[func_name]
-        
-        # 3. 空输入检查
-        try:
-            result = func([])
-            if result is None:
-                results["checks"].append("Empty input: returned None (may be OK)")
-        except Exception as e:
-            results["failures"].append(f"Empty input crash: {type(e).__name__}: {e}")
-        
-        # 4. 类型错误检查（如果函数接受列表，传整数）
-        try:
-            result = func(123)  # 错误类型
-            results["checks"].append("Type error: accepted int instead of list (loose typing)")
-        except (TypeError, AttributeError):
-            results["checks"].append("Type error: correctly rejected invalid input")
-        except Exception as e:
-            results["failures"].append(f"Unexpected crash on bad input: {type(e).__name__}: {e}")
-            
-    except Exception as e:
-        results["failures"].append(f"Execution error: {type(e).__name__}: {e}")
-    
-    return results
-
 def parse_reviewer_output(raw: str) -> ReviewerVerdict:
     """Parse Reviewer JSON output with fallback."""
     raw = raw.strip()
@@ -255,6 +201,11 @@ def parse_reviewer_output(raw: str) -> ReviewerVerdict:
 
     if verdict == "FAIL" and required_fixes:
         final_answer = required_fixes[0]
+    elif verdict == "FAIL" and rationale:
+        # FAIL without specific fixes: pass rationale as repair feedback
+        final_answer = f"FAIL: {rationale}"
+    elif verdict == "FAIL":
+        final_answer = "FAIL: Reviewer flagged an issue but provided no details"
     else:
         final_answer = "No repair needed"
 
@@ -272,12 +223,12 @@ def should_skip_repair(verdict: ReviewerVerdict) -> bool:
     """Return True if repair should be skipped (PASS, UNCERTAIN, or style-only)."""
     if verdict.verdict in {"PASS", "UNCERTAIN"}:
         return True
-    if verdict.verdict == "FAIL" and not verdict.required_fixes:
-        return True
     # Treat certain categories as style-only even if reviewer claims FAIL
     style_only_categories = {"format", "style_only", "documentation"}
     if verdict.issue_category in style_only_categories:
         return True
+    # FAIL with or without fixes: do not skip — the raw output / rationale
+    # is passed to the repair agent which can still learn from the review text
     return False
 
 
@@ -312,11 +263,11 @@ class SocialBCBRunner(BCBRunner):
         if self.enable_social_critic and self.social_critic is None:
             self.social_critic = self._build_default_social_critic()
 
-    def _retrieve_memory_for_generation(self, prompt: str) -> Dict[str, Any]:
+    def _retrieve_memory_for_generation(self, prompt: str, task_id: Optional[str] = None) -> Dict[str, Any]:
         self._active_role_memory_contexts = {}
         self._active_role_retrievals = {}
         if not self.enable_role_retrieval:
-            return super()._retrieve_memory_for_generation(prompt)
+            return super()._retrieve_memory_for_generation(prompt, task_id=task_id)
         if self.mem is None or self.retrieve_k <= 0:
             return {
                 "selected_ids": [],
@@ -346,6 +297,7 @@ class SocialBCBRunner(BCBRunner):
                         k=self.retrieve_k,
                         threshold=threshold,
                         role=agent_id,
+                        exclude_task_id=task_id,
                     )
                 except TypeError:
                     ret = self.mem.retrieve_query(role_query, k=self.retrieve_k, threshold=threshold)
@@ -378,7 +330,7 @@ class SocialBCBRunner(BCBRunner):
                         score_value = 0.0
                     combined_topk[str(query)] = max(combined_topk.get(str(query), -1.0), score_value)
 
-            role_context = self._format_memory_context(selected_mems)
+            role_context = self._format_memory_context(selected_mems, current_role=agent_id)
             if role_context:
                 role_context = f"# Role-specific memory for {role}\n\n{role_context}"
                 self._active_role_memory_contexts[agent_id] = role_context
@@ -780,16 +732,74 @@ class SocialBCBRunner(BCBRunner):
                     record["warnings"].append("role dual-Q update failed")
         elif selected_ids and hasattr(self.mem, "update_dual_q_values"):
             try:
-                dual_q_updates = self.mem.update_dual_q_values(
-                    retrieved_ids=list(selected_ids),
-                    r_private=private_reward,
-                    r_social=avg_social,
-                    source="s_memrl_social_bcb_task",
-                )
+                # Build memory_id → agent_id mapping from active role retrievals
+                # so each memory gets its retrieving agent's social reward, not avg_social
+                mem_to_agent: Dict[str, str] = {}
+                for agent_id, retrieval in self._active_role_retrievals.items():
+                    if not isinstance(retrieval, dict):
+                        continue
+                    for mid in retrieval.get("selected_ids", []):
+                        if mid:
+                            mem_to_agent[str(mid)] = agent_id
+
+                if mem_to_agent:
+                    # Per-agent per-memory update
+                    grouped: Dict[str, Dict[str, List[str]]] = {}
+                    for mid in selected_ids:
+                        mid_str = str(mid)
+                        agent = mem_to_agent.get(mid_str, "unknown")
+                        grouped.setdefault(agent, {"mem_ids": [], "r_social": 0.0})
+                        grouped[agent]["mem_ids"].append(mid_str)
+                    for agent, group in grouped.items():
+                        agent_r_social = social_rewards.get(agent, avg_social)
+                        group["r_social"] = agent_r_social
+                    for agent, group in grouped.items():
+                        dual_q_updates.update(
+                            self.mem.update_dual_q_values(
+                                retrieved_ids=group["mem_ids"],
+                                r_private=private_reward,
+                                r_social=group["r_social"],
+                                source="s_memrl_social_bcb_task",
+                            )
+                        )
+                else:
+                    # No role retrieval mapping: fall back to flat avg_social
+                    dual_q_updates = self.mem.update_dual_q_values(
+                        retrieved_ids=list(selected_ids),
+                        r_private=private_reward,
+                        r_social=avg_social,
+                        source="s_memrl_social_bcb_task",
+                    )
             except Exception:
                 logger.warning("S-MemRL dual-Q update failed for %s", task_id, exc_info=True)
                 record["warnings"].append("dual-Q update failed")
         record["dual_q_updates"] = dual_q_updates
+
+        # --- Generate procedural memory summaries ---
+        procedural_by_role: Dict[str, str] = {}
+        for agent_entry in trace.get("agents", []):
+            if not isinstance(agent_entry, dict):
+                continue
+            agent_id = str(agent_entry.get("agent_id", ""))
+            if agent_id not in ROLE_RETRIEVAL_SPECS:
+                continue
+            try:
+                summary = self._summarize_procedural_memory(
+                    task=task,
+                    trace=trace,
+                    role=agent_entry.get("role", agent_id),
+                )
+                if summary and summary.strip():
+                    procedural_by_role[agent_id] = summary.strip()
+            except Exception:
+                logger.debug("Procedural summary failed for %s", agent_id, exc_info=True)
+
+        # Use coder's summary as primary procedural field (most actionable for future tasks)
+        primary_procedural = (
+            procedural_by_role.get("coder")
+            or procedural_by_role.get("planner")
+            or ""
+        )
 
         return {
             "sample": {
@@ -815,6 +825,9 @@ class SocialBCBRunner(BCBRunner):
                 "s_memrl_memory_schema": "s_memrl.memory_visibility.v1",
                 "s_memrl_memory_tier": "shared",
                 "s_memrl_owner_role": "global",
+                "procedural": primary_procedural,
+                "procedural_by_role": procedural_by_role,
+                "memory_type": "procedural" if primary_procedural else "episodic",
                 "s_memrl_role_memories": _role_private_memories_from_trace(
                     task_id=task_id,
                     trace=trace,
@@ -826,27 +839,48 @@ class SocialBCBRunner(BCBRunner):
         }
     def _summarize_procedural_memory(self, task: Dict, trace: Dict, role: str) -> str:
         """把任务轨迹总结成角色特定的程序性经验"""
-        prompt = f"""You are a {role} agent. Summarize the key lesson from this task 
-        as a procedural rule for future similar tasks. 
-    
+        # Find the agent's output in trace["agents"]
+        agent_output = ""
+        for agent in trace.get("agents", []):
+            if not isinstance(agent, dict):
+                continue
+            if str(agent.get("role", "")).strip().lower() == role.strip().lower():
+                agent_output = str(agent.get("output", "") or "")
+                break
+
+        verdict = "unknown"
+        rv = trace.get("reviewer_verdict", {})
+        if isinstance(rv, dict):
+            verdict = rv.get("verdict", "unknown")
+
+        prompt = f"""You are a {role} agent. Summarize the key lesson from this task
+        as a concise, actionable procedural rule for future similar tasks.
+
         Task: {task.get('prompt', '')[:500]}
-        Your output: {trace.get('output', '')[:1000]}
-        Verdict: {trace.get('verdict', 'unknown')}
-    
-        Write 1-2 sentences of actionable advice. Focus on:
-        - What behavior to preserve
-        - What pitfalls to avoid
-        - What invariants must hold 
-    
-        Example good output:
-        "When given a list of candidate keys, always use dict.fromkeys to deduplicate 
-        while preserving order. Do not interpret the input as a count."
-    
-        Example bad output:
-        "I created a dictionary with random keys." (too specific, not reusable)
-    
-        Your procedural rule:"""
-    
+        Your output: {agent_output[:1000]}
+        Verdict: {verdict}
+
+        Write a 1-2 sentence rule that:
+        - Describes a specific technique, pattern, or invariant (not a general "be careful")
+        - Can be directly applied to code or planning in a different task
+        - Avoids mentioning the specific task details (task name, variable names, etc.)
+
+        Good examples (include HOW, not just WHAT):
+        "When a function must handle a variable number of positional arguments, use *args
+        and iterate with len() to determine the count before applying logic."
+        "Before converting input elements with int(), wrap in try/except and filter out
+        non-convertible items with a list comprehension, so a single bad element doesn't
+        crash the whole batch."
+        "If a task requires both starting and terminating a system process, always use
+        psutil.process_iter with a name match loop before calling terminate() to avoid
+        operating on a stale PID."
+
+        Bad examples (too vague or too specific):
+        "Be careful with input validation." (vague, no technique)
+        "Use int(x) for T1 list." (ties to specific task variables)
+
+        Your procedural rule for a {role}:"""
+
         # 调用 LLM 生成
         messages = [{"role": "user", "content": prompt}]
         response = self.llm.generate(messages=messages, max_tokens=200)
@@ -925,59 +959,122 @@ class SocialBCBRunner(BCBRunner):
             "checks": [],
             "failures": [],
         }
-        
+
         try:
             compile(code, "<string>", "exec")
         except SyntaxError as e:
             results["syntax_ok"] = False
             results["failures"].append(f"SyntaxError: {e}")
             return results
-        
+
         try:
             local_env: Dict[str, Any] = {}
             exec(code, {}, local_env)
-            
+
             func_name = None
             for name in ["task_func", "solve", "main"]:
                 if name in local_env and callable(local_env[name]):
                     func_name = name
                     break
-            
+
             if not func_name:
                 for k, v in local_env.items():
                     if callable(v) and not k.startswith("_"):
                         func_name = k
                         break
-            
+
             if not func_name:
                 results["failures"].append("No callable function found in code")
                 return results
-            
+
             func = local_env[func_name]
-            
+
+            # Adaptive quick check: inspect function signature and generate
+            # appropriate test arguments instead of blindly passing []
+            import inspect
             try:
-                result = func([])
-                results["checks"].append(f"Empty input: returned {type(result).__name__}")
-            except Exception as e:
-                results["failures"].append(f"Empty input crash: {type(e).__name__}: {e}")
-            
-            try:
-                result = func(123)
-                results["checks"].append("Type error: accepted int instead of list")
-            except (TypeError, AttributeError, ValueError):
-                results["checks"].append("Type error: correctly rejected invalid input")
-            except Exception as e:
-                results["failures"].append(f"Unexpected crash on bad input: {type(e).__name__}: {e}")
-            
-            try:
-                result = func([[]])
-                results["checks"].append("Nested empty: no crash")
-            except Exception as e:
-                results["failures"].append(f"Nested empty crash: {type(e).__name__}: {e}")
-                
+                sig = inspect.signature(func)
+                params = list(sig.parameters.values())
+            except (ValueError, TypeError):
+                params = []
+
+            if params:
+                # Generate zero/empty value matching each parameter's annotation
+                test_args = []
+                for param in params:
+                    if param.annotation is param.empty:
+                        # No annotation: try common defaults
+                        test_args.append(None)  # sentinel for "try candidates"
+                    else:
+                        hint = param.annotation
+                        # Resolve string annotations and typing generics
+                        origin = getattr(hint, "__origin__", None)
+                        if origin is not None:
+                            hint = origin
+                        hint_str = str(hint)
+                        if hint in (int,):
+                            test_args.append(0)
+                        elif hint in (float,):
+                            test_args.append(0.0)
+                        elif hint in (str,):
+                            test_args.append("")
+                        elif hint in (bool,):
+                            test_args.append(False)
+                        elif hint in (bytes,):
+                            test_args.append(b"")
+                        elif hint in (list, tuple, set, frozenset) or "list" in hint_str or "List" in hint_str:
+                            test_args.append([])
+                        elif hint in (dict,) or "dict" in hint_str or "Dict" in hint_str:
+                            test_args.append({})
+                        else:
+                            test_args.append(None)
+
+                # Call with inferred arguments
+                # If any arg is None (no annotation), try candidates
+                if any(a is None for a in test_args):
+                    # Try progressively: empty list, zero, empty string, empty dict
+                    candidates = [[], 0, "", {}, object()]
+                    succeeded = False
+                    for candidate in candidates:
+                        candidate_args = [
+                            candidate if a is None else a for a in test_args
+                        ]
+                        try:
+                            func(*candidate_args)
+                            succeeded = True
+                            results["checks"].append(
+                                f"Adaptive check: called with {type(candidate_args[0]).__name__}"
+                            )
+                            break
+                        except (TypeError, AttributeError, ValueError):
+                            continue
+                        except Exception:
+                            continue
+                    if not succeeded:
+                        results["checks"].append(
+                            "Adaptive check: all candidate inputs raised errors"
+                        )
+                else:
+                    try:
+                        func(*test_args)
+                        results["checks"].append(
+                            f"Adaptive check: called with annotated types, no crash"
+                        )
+                    except Exception as e:
+                        results["failures"].append(
+                            f"Annotated-input crash: {type(e).__name__}: {e}"
+                        )
+            else:
+                # No signature available: fall back to original check
+                try:
+                    func([])
+                    results["checks"].append("Empty input: no crash")
+                except Exception as e:
+                    results["failures"].append(f"Empty input crash: {type(e).__name__}: {e}")
+
         except Exception as e:
             results["failures"].append(f"Execution error: {type(e).__name__}: {e}")
-        
+
         return results
 
 def build_social_trace_payload(

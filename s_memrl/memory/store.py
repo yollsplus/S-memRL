@@ -33,11 +33,12 @@ class SQLiteMemoryStore:
             conn.execute(
                 f"""
                 INSERT INTO {table} (
-                    memory_id, role, intent, experience, q_private, q_social, tier,
+                    memory_id, role, intent, experience, procedural, memory_type,
+                    q_private, q_social, tier,
                     source_task_id, source_agent_id, tags_json, metadata_json,
                     created_at, updated_at, visits
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 self._item_to_row(item),
             )
@@ -48,15 +49,18 @@ class SQLiteMemoryStore:
             conn.execute(
                 f"""
                 INSERT INTO {table} (
-                    memory_id, role, intent, experience, q_private, q_social, tier,
+                    memory_id, role, intent, experience, procedural, memory_type,
+                    q_private, q_social, tier,
                     source_task_id, source_agent_id, tags_json, metadata_json,
                     created_at, updated_at, visits
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(memory_id) DO UPDATE SET
                     role = excluded.role,
                     intent = excluded.intent,
                     experience = excluded.experience,
+                    procedural = excluded.procedural,
+                    memory_type = excluded.memory_type,
                     q_private = excluded.q_private,
                     q_social = excluded.q_social,
                     tier = excluded.tier,
@@ -156,14 +160,16 @@ class SQLiteMemoryStore:
                 conn.execute(
                     f"""
                     INSERT INTO {target_table} (
-                        memory_id, role, intent, experience, q_private, q_social, tier,
+                        memory_id, role, intent, experience, procedural, memory_type,
+                        q_private, q_social, tier,
                         source_task_id, source_agent_id, tags_json, metadata_json,
                         created_at, updated_at, visits
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         memory_id, role, row["intent"], row["experience"],
+                        row["procedural"] if "procedural" in row.keys() else "", row["memory_type"] if "memory_type" in row.keys() else "episodic",
                         q_private, q_social, new_tier,
                         row["source_task_id"], row["source_agent_id"],
                         row["tags_json"], row["metadata_json"],
@@ -203,14 +209,16 @@ class SQLiteMemoryStore:
                         conn.execute(
                             """
                             INSERT INTO shared (
-                                memory_id, role, intent, experience, q_private, q_social, tier,
+                                memory_id, role, intent, experience, procedural, memory_type,
+                                q_private, q_social, tier,
                                 source_task_id, source_agent_id, tags_json, metadata_json,
                                 created_at, updated_at, visits
                             )
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """,
                             (
                                 mem_id, row["role"], row["intent"], row["experience"],
+                                row["procedural"] if "procedural" in row.keys() else "", row["memory_type"] if "memory_type" in row.keys() else "episodic",
                                 row["q_private"], row["q_social"], "SHARED",
                                 row["source_task_id"], row["source_agent_id"],
                                 row["tags_json"], row["metadata_json"],
@@ -248,14 +256,16 @@ class SQLiteMemoryStore:
                     conn.execute(
                         f"""
                         INSERT INTO {target_table} (
-                            memory_id, role, intent, experience, q_private, q_social, tier,
+                            memory_id, role, intent, experience, procedural, memory_type,
+                            q_private, q_social, tier,
                             source_task_id, source_agent_id, tags_json, metadata_json,
                             created_at, updated_at, visits
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             mem_id, role, row["intent"], row["experience"],
+                            row["procedural"] if "procedural" in row.keys() else "", row["memory_type"] if "memory_type" in row.keys() else "episodic",
                             row["q_private"], row["q_social"], "PRIVATE",
                             row["source_task_id"], row["source_agent_id"],
                             json.dumps(tags), row["metadata_json"],
@@ -292,8 +302,8 @@ class SQLiteMemoryStore:
                         experience TEXT NOT NULL,
                         q_private REAL NOT NULL DEFAULT 0.0,
                         q_social REAL NOT NULL DEFAULT 0.0,
-                        procedural TEXT DEFAULT '';
-                        memory_type TEXT DEFAULT 'episodic';
+                        procedural TEXT DEFAULT '',
+                        memory_type TEXT DEFAULT 'episodic',
                         tier TEXT NOT NULL DEFAULT 'PRIVATE',
                         source_task_id TEXT,
                         source_agent_id TEXT,
@@ -305,6 +315,17 @@ class SQLiteMemoryStore:
                     )
                     """
                 )
+            # Migration: add columns for existing databases that were created
+            # before the procedural/memory_type columns were added.
+            for table in ["planner_private", "coder_private", "reviewer_private", "shared"]:
+                for col_def in [
+                    "procedural TEXT DEFAULT ''",
+                    "memory_type TEXT DEFAULT 'episodic'",
+                ]:
+                    try:
+                        conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+                    except sqlite3.OperationalError:
+                        pass  # Column already exists — safe to ignore
 
     @staticmethod
     def _item_to_row(item: MemoryItem) -> tuple:
@@ -313,6 +334,8 @@ class SQLiteMemoryStore:
             item.role,
             item.intent,
             item.experience,
+            item.procedural,
+            item.memory_type,
             item.q_private,
             item.q_social,
             item.tier.value if hasattr(item.tier, "value") else str(item.tier),
@@ -332,6 +355,8 @@ class SQLiteMemoryStore:
             role=row["role"],
             intent=row["intent"],
             experience=row["experience"],
+            procedural=row["procedural"] if "procedural" in row.keys() else "",
+            memory_type=row["memory_type"] if "memory_type" in row.keys() else "episodic",
             q_private=row["q_private"],
             q_social=row["q_social"],
             tier=_coerce_tier(row["tier"]),

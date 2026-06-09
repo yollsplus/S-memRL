@@ -220,7 +220,7 @@ def main() -> None:
     )
     embedder = OpenAIEmbedder(
         api_key=cfg.embedding.api_key,
-        base_url=cfg.embedding.base_url,
+        base_url=os.environ.get("S_MEMRL_EMBEDDING_BASE_URL", cfg.embedding.base_url),
         model=cfg.embedding.model,
         max_text_len=getattr(cfg.embedding, "max_text_len", 8196),
     )
@@ -292,6 +292,7 @@ def main() -> None:
         sim_norm_std=getattr(cfg.memory, "sim_norm_std", 0.09407906234264374),
         mem_cube_root=str(runtime_root / "mem_cubes"),
         memos_base_path=str(runtime_root / "memos_home"),
+        dedup_by_task_id=True,
     )
 
     sel = BCBSelection(
