@@ -775,24 +775,25 @@ class SocialBCBRunner(BCBRunner):
                 record["warnings"].append("dual-Q update failed")
         record["dual_q_updates"] = dual_q_updates
 
-        # --- Generate procedural memory summaries ---
+        # --- Generate procedural memory summaries (only for PASS tasks) ---
         procedural_by_role: Dict[str, str] = {}
-        for agent_entry in trace.get("agents", []):
-            if not isinstance(agent_entry, dict):
-                continue
-            agent_id = str(agent_entry.get("agent_id", ""))
-            if agent_id not in ROLE_RETRIEVAL_SPECS:
-                continue
-            try:
-                summary = self._summarize_procedural_memory(
-                    task=task,
-                    trace=trace,
-                    role=agent_entry.get("role", agent_id),
-                )
-                if summary and summary.strip():
-                    procedural_by_role[agent_id] = summary.strip()
-            except Exception:
-                logger.debug("Procedural summary failed for %s", agent_id, exc_info=True)
+        if eval_res.get("status") == "PASS":
+            for agent_entry in trace.get("agents", []):
+                if not isinstance(agent_entry, dict):
+                    continue
+                agent_id = str(agent_entry.get("agent_id", ""))
+                if agent_id not in ROLE_RETRIEVAL_SPECS:
+                    continue
+                try:
+                    summary = self._summarize_procedural_memory(
+                        task=task,
+                        trace=trace,
+                        role=agent_entry.get("role", agent_id),
+                    )
+                    if summary and summary.strip():
+                        procedural_by_role[agent_id] = summary.strip()
+                except Exception:
+                    logger.debug("Procedural summary failed for %s", agent_id, exc_info=True)
 
         # Use coder's summary as primary procedural field (most actionable for future tasks)
         primary_procedural = (
