@@ -144,6 +144,7 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument("--critic_model", type=str, default=None)
     p.add_argument("--critic_max_tokens", type=int, default=4096)
+    p.add_argument("--critic_temperature", type=float, default=0.0)
     p.add_argument("--critic_max_retries", type=int, default=1)
     p.add_argument(
         "--disable_role_retrieval",
@@ -331,7 +332,7 @@ def main() -> None:
         eval_timeout_s=float(args.eval_timeout),
         enable_social_critic=not bool(args.disable_social_critic),
         critic_model=args.critic_model or cfg.llm.model,
-        critic_temperature=0.0,
+        critic_temperature=args.critic_temperature,
         critic_max_tokens=int(args.critic_max_tokens),
         critic_max_retries=int(args.critic_max_retries),
         enable_role_retrieval=not bool(args.disable_role_retrieval),

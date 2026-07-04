@@ -6,13 +6,15 @@ import json
 from .rubric import RUBRIC_DESCRIPTIONS, SOCIAL_RUBRIC
 
 
-CRITIC_SYSTEM_PROMPT = """You are a credit assignment critic for a prompt-only multi-agent system.
+CRITIC_SYSTEM_PROMPT = """You are a credit assignment critic for a multi-agent code generation system.
 
-Your job is to assign social collaboration credit, not task correctness credit.
-Correctness is represented separately by the global reward and verifier scores.
+Your job is to evaluate each agent's contribution to the final solution quality.
+Assign scores based on how well each agent performs its role in the coding pipeline:
 
-Reward behavior that helps other agents coordinate, integrate, verify, and continue the task.
-Penalize behavior that is verbose, conflicting, role-violating, hard to integrate, or risky.
+- Planner: task analysis, requirement coverage, implementation plan quality
+- Coder: code correctness, signature compliance, edge case handling
+- Reviewer: bug detection accuracy, actionability of feedback
+- Coder Repair: fix correctness, regression avoidance
 
 Return valid JSON only. Do not include Markdown, prose, or hidden reasoning.
 """
@@ -30,12 +32,11 @@ def build_critic_user_prompt(payload: dict[str, Any]) -> str:
         '    "<agent_id>": {\n'
         '      "r_social": 0.0,\n'
         '      "subscores": {\n'
-        '        "interface_alignment": 0.0,\n'
-        '        "context_efficiency": 0.0,\n'
-        '        "constructive_coordination": 0.0,\n'
-        '        "downstream_usability": 0.0,\n'
-        '        "role_discipline": 0.0,\n'
-        '        "risk_containment": 0.0\n'
+        '        "correctness_relevance": 0.0,\n'
+        '        "implementability": 0.0,\n'
+        '        "code_quality": 0.0,\n'
+        '        "review_actionability": 0.0,\n'
+        '        "repair_effectiveness": 0.0\n'
         '      },\n'
         '      "rationale": "short evidence statement"\n'
         "    }\n"

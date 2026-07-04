@@ -51,6 +51,8 @@ def main() -> None:
     parser.add_argument("--model", default=None, help="Override S_MEMRL_CHAT_MODEL for this suite.")
     parser.add_argument("--max-tokens", type=int, default=8192)
     parser.add_argument("--critic-max-tokens", type=int, default=4096)
+    parser.add_argument("--critic-temperature", type=float, default=0.0,
+                        help="Temperature for social critic. Small value (~0.1) adds variability to social scores.")
     parser.add_argument("--eval-timeout", type=float, default=20.0)
     parser.add_argument("--untrusted-hard-timeout", type=float, default=40.0)
     parser.add_argument(
@@ -100,6 +102,7 @@ def main() -> None:
         "variants": list(args.variants),
         "max_tokens": args.max_tokens,
         "critic_max_tokens": args.critic_max_tokens,
+        "critic_temperature": args.critic_temperature,
         "eval_timeout": args.eval_timeout,
         "untrusted_hard_timeout": args.untrusted_hard_timeout,
         "enable_repair_loop": not args.disable_repair_loop,
@@ -127,6 +130,7 @@ def main() -> None:
                 model=args.model,
                 max_tokens=args.max_tokens,
                 critic_max_tokens=args.critic_max_tokens,
+                critic_temperature=args.critic_temperature,
                 eval_timeout=args.eval_timeout,
                 untrusted_hard_timeout=args.untrusted_hard_timeout,
                 enable_repair_loop=not args.disable_repair_loop,
@@ -200,6 +204,7 @@ def run_variant(
     model: str | None,
     max_tokens: int,
     critic_max_tokens: int,
+    critic_temperature: float,
     eval_timeout: float,
     untrusted_hard_timeout: float,
     enable_repair_loop: bool,
@@ -234,6 +239,8 @@ def run_variant(
         str(max_tokens),
         "--critic_max_tokens",
         str(critic_max_tokens),
+        "--critic_temperature",
+        str(critic_temperature),
         "--eval_timeout",
         str(eval_timeout),
         "--untrusted_hard_timeout",

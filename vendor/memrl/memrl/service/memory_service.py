@@ -1490,6 +1490,7 @@ class MemoryService:
         threshold: float = 0.0,
         role: Optional[str] = None,
         exclude_task_id: Optional[str] = None,
+        memory_type: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Unified retrieval using similarity-Q hybrid weighting.
@@ -1502,6 +1503,7 @@ class MemoryService:
             role: Optional role filter (planner/coder/reviewer) for visibility.
             exclude_task_id: If set, excludes memories whose task_id matches
                 this value — prevents same-task self-retrieval.
+            memory_type: If set, only return memories with this metadata type.
 
         Returns:
             {
@@ -1721,18 +1723,30 @@ class MemoryService:
                 # c["score"] = sim * q
 
             # -------- Exclude same-task memories --------
-            if exclude_task_id is not None:
+            if memory_type is not None:
+                required_type = str(memory_type).strip().lower()
                 enriched = [
                     c for c in enriched
-                    if extract_task_id(_meta_to_dict(c.get("metadata"))) != exclude_task_id
+                    if str(
+                        _meta_to_dict(c.get("metadata")).get("memory_type", "")
+                    ).strip().lower() == required_type
                 ]
-                if not enriched:
-                    return {
-                        "actions": [],
-                        "selected": [],
-                        "candidates": [],
-                        "simmax": simmax,
-                    }
+
+            if exclude_task_id is not None:
+                excluded = str(exclude_task_id).strip()
+                enriched = [
+                    c for c in enriched
+                    if str(
+                        extract_task_id(_meta_to_dict(c.get("metadata"))) or ""
+                    ).strip() != excluded
+                ]
+            if not enriched:
+                return {
+                    "actions": [],
+                    "selected": [],
+                    "candidates": [],
+                    "simmax": simmax,
+                }
 
             # -------- Sort by hybrid score --------
             enriched_sorted = sorted(enriched, key=lambda x: x["score"], reverse=True)
@@ -1837,6 +1851,13 @@ class MemoryService:
                 meta = dict(metadatas[i] or {})
                 role_private_memories = meta.pop("s_memrl_role_memories", []) or []
 
+                # Canonical provenance used by retrieval filtering and traces.
+                # Keep legacy fields intact for compatibility with old cubes.
+                source_task_id = extract_task_id(meta)
+                if source_task_id is not None:
+                    meta.setdefault("source_task_id", source_task_id)
+                meta.setdefault("source_status", "PASS" if bool(succ) else "FAIL")
+
                 # 记录本次检索到的记忆，以便成功样本也能追溯引用链路
                 if retrieved_ids:
                     meta["related_memory_ids"] = [
@@ -1931,6 +1952,8 @@ class MemoryService:
                                 "s_memrl_memory_tier": "private",
                                 "s_memrl_owner_role": owner_role,
                                 "s_memrl_parent_task_id": role_memory.get("task_id") or meta.get("task_id"),
+                                "source_task_id": role_memory.get("task_id") or meta.get("source_task_id"),
+                                "source_status": "PASS" if bool(succ) else "FAIL",
                                 "s_memrl_agent_id": role_memory.get("agent_id") or owner_role,
                                 "s_memrl_role": role_label,
                                 "s_memrl_phase": role_memory.get("phase"),

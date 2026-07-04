@@ -278,6 +278,7 @@ class SocialBCBRunner(BCBRunner):
 
         selected_union: List[str] = []
         selected_seen: set[str] = set()
+        selected_memory_map: Dict[str, Dict[str, Any]] = {}
         combined_topk: Dict[str, float] = {}
         role_traces: List[Dict[str, Any]] = []
         combined_context_parts: List[str] = []
@@ -298,6 +299,7 @@ class SocialBCBRunner(BCBRunner):
                         threshold=threshold,
                         role=agent_id,
                         exclude_task_id=task_id,
+                        memory_type="procedural",
                     )
                 except TypeError:
                     ret = self.mem.retrieve_query(role_query, k=self.retrieve_k, threshold=threshold)
@@ -317,6 +319,38 @@ class SocialBCBRunner(BCBRunner):
                 for m in selected_mems
                 if isinstance(m, dict) and (m.get("memory_id") or m.get("id"))
             ]
+            role_memory_map: List[Dict[str, Any]] = []
+            for memory in selected_mems:
+                if not isinstance(memory, dict):
+                    continue
+                memory_id = memory.get("memory_id") or memory.get("id")
+                if not memory_id:
+                    continue
+                meta_obj = memory.get("metadata")
+                if hasattr(meta_obj, "model_dump"):
+                    try:
+                        meta = meta_obj.model_dump()
+                    except Exception:
+                        meta = {}
+                elif isinstance(meta_obj, dict):
+                    meta = meta_obj
+                else:
+                    meta = {}
+                mapping = {
+                    "selected_id": str(memory_id),
+                    "memory_type": meta.get("memory_type", "unknown"),
+                    "source_task_id": (
+                        meta.get("source_task_id")
+                        or meta.get("s_memrl_parent_task_id")
+                        or meta.get("task_id")
+                    ),
+                    "source_status": meta.get("source_status") or (
+                        "PASS" if meta.get("success") is True else
+                        "FAIL" if meta.get("success") is False else "unknown"
+                    ),
+                }
+                role_memory_map.append(mapping)
+                selected_memory_map[str(memory_id)] = mapping
             for mem_id in role_ids:
                 if mem_id not in selected_seen:
                     selected_seen.add(mem_id)
@@ -341,6 +375,7 @@ class SocialBCBRunner(BCBRunner):
                 "role": role,
                 "query_focus": spec["focus"],
                 "selected_ids": role_ids,
+                "selected_memory_map": role_memory_map,
                 "retrieved_count": len(role_ids),
                 "simmax": role_simmax,
                 "visibility_scope": "private_plus_shared",
@@ -351,6 +386,7 @@ class SocialBCBRunner(BCBRunner):
 
         return {
             "selected_ids": selected_union,
+            "selected_memory_map": list(selected_memory_map.values()),
             "retrieved_topk_queries": sorted(
                 combined_topk.items(), key=lambda item: item[1], reverse=True
             )
@@ -390,31 +426,52 @@ class SocialBCBRunner(BCBRunner):
                 len(test_results.get("failures", [])),
                 len(test_results.get("checks", [])),
             )
-        
-        # Reviewer with structured output + test feedback
-        reviewer_raw = self._call_role(
-            role_system_prompt=REVIEWER_PROMPT,
-            user_content=self._compose_reviewer_input(
-                prompt, planner_output, coder_output, test_results
-            ),
-            memory_context=self._role_memory_context("reviewer", fallback=memory_context),
-        )
-        reviewer_verdict = parse_reviewer_output(reviewer_raw)
 
-        # P1.5 FIX: If quick checks found failures but Reviewer said PASS, force FAIL
-        if test_results.get("failures") and reviewer_verdict.verdict == "PASS":
+        reviewer_raw = ""
+        reviewer_verdict: ReviewerVerdict
+        # P1.5 FIX: If quick checks found hard failures (import/syntax), skip Reviewer entirely
+        hard_failures = [
+            f for f in test_results.get("failures", [])
+            if "ModuleNotFoundError" in f or "No module named" in f
+        ]
+        if hard_failures:
             logger.warning(
-                "S-MemRL quick checks found failures but Reviewer said PASS; forcing FAIL. "
-                "Failures: %s", test_results["failures"]
+                "S-MemRL quick checks found hard failures (%d), skipping Reviewer. "
+                "Failures: %s", len(hard_failures), hard_failures
             )
             reviewer_verdict = ReviewerVerdict(
                 verdict="FAIL",
                 issue_category="logic_error",
-                required_fixes=test_results["failures"],
-                rationale=f"Quick checks failed: {'; '.join(test_results['failures'])}",
-                final_answer=test_results["failures"][0],
-                raw_output=reviewer_raw,
+                required_fixes=hard_failures,
+                rationale=f"Quick checks failed: {'; '.join(hard_failures)}",
+                final_answer=hard_failures[0],
+                raw_output="",
             )
+        else:
+            # Reviewer with structured output + test feedback
+            reviewer_raw = self._call_role(
+                role_system_prompt=REVIEWER_PROMPT,
+                user_content=self._compose_reviewer_input(
+                    prompt, planner_output, coder_output, test_results
+                ),
+                memory_context=self._role_memory_context("reviewer", fallback=memory_context),
+            )
+            reviewer_verdict = parse_reviewer_output(reviewer_raw)
+
+            # P1.5 FIX: If quick checks found failures but Reviewer said PASS, force FAIL
+            if test_results.get("failures") and reviewer_verdict.verdict == "PASS":
+                logger.warning(
+                    "S-MemRL quick checks found failures but Reviewer said PASS; forcing FAIL. "
+                    "Failures: %s", test_results["failures"]
+                )
+                reviewer_verdict = ReviewerVerdict(
+                    verdict="FAIL",
+                    issue_category="logic_error",
+                    required_fixes=test_results["failures"],
+                    rationale=f"Quick checks failed: {'; '.join(test_results['failures'])}",
+                    final_answer=test_results["failures"][0],
+                    raw_output=reviewer_raw,
+                )
 
         # Log reviewer action for metrics
         logger.info(
@@ -790,17 +847,26 @@ class SocialBCBRunner(BCBRunner):
                         trace=trace,
                         role=agent_entry.get("role", agent_id),
                     )
-                    if summary and summary.strip():
-                        procedural_by_role[agent_id] = summary.strip()
+                    if isinstance(summary, dict) and summary.get("action", "").strip():
+                        procedural_by_role[agent_id] = summary
                 except Exception:
                     logger.debug("Procedural summary failed for %s", agent_id, exc_info=True)
 
         # Use coder's summary as primary procedural field (most actionable for future tasks)
-        primary_procedural = (
-            procedural_by_role.get("coder")
-            or procedural_by_role.get("planner")
-            or ""
-        )
+        primary_procedural_raw = ""
+        primary_structured: Dict[str, str] = {}
+        if "coder" in procedural_by_role:
+            primary_structured = procedural_by_role["coder"]
+            primary_procedural_raw = _format_structured_rule(primary_structured)
+        elif "planner" in procedural_by_role:
+            primary_structured = procedural_by_role["planner"]
+            primary_procedural_raw = _format_structured_rule(primary_structured)
+
+        # Build structured_by_role for metadata
+        structured_by_role: Dict[str, Dict[str, str]] = {}
+        for agent_id, rule in procedural_by_role.items():
+            if isinstance(rule, dict):
+                structured_by_role[agent_id] = rule
 
         return {
             "sample": {
@@ -826,20 +892,33 @@ class SocialBCBRunner(BCBRunner):
                 "s_memrl_memory_schema": "s_memrl.memory_visibility.v1",
                 "s_memrl_memory_tier": "shared",
                 "s_memrl_owner_role": "global",
-                "procedural": primary_procedural,
+                "procedural": primary_procedural_raw,
                 "procedural_by_role": procedural_by_role,
-                "memory_type": "procedural" if primary_procedural else "episodic",
-                "s_memrl_role_memories": _role_private_memories_from_trace(
-                    task_id=task_id,
-                    trace=trace,
-                    social_rewards=social_rewards,
-                    private_reward=private_reward,
+                "procedural_structured": primary_structured,
+                "procedural_structured_by_role": structured_by_role,
+                "memory_type": "procedural" if primary_procedural_raw else "episodic",
+                # Role-private memories are procedural retrieval inputs too;
+                # never write them for failed tasks.
+                "s_memrl_role_memories": (
+                    _role_private_memories_from_trace(
+                        task_id=task_id,
+                        trace=trace,
+                        social_rewards=social_rewards,
+                        private_reward=private_reward,
+                    )
+                    if eval_res.get("status") == "PASS"
+                    else []
                 ),
             },
             "logs": {"social_credit": record},
         }
-    def _summarize_procedural_memory(self, task: Dict, trace: Dict, role: str) -> str:
-        """把任务轨迹总结成角色特定的程序性经验"""
+    def _summarize_procedural_memory(self, task: Dict, trace: Dict, role: str) -> Dict[str, str]:
+        """把任务轨迹总结成角色特定的结构化程序性经验。
+
+        Returns:
+            {"condition": "...", "action": "...", "avoid": "...", "evidence": "..."}
+            如果 LLM 生成不符合格式，返回空 dict 表示拒写。
+        """
         # Find the agent's output in trace["agents"]
         agent_output = ""
         for agent in trace.get("agents", []):
@@ -855,37 +934,44 @@ class SocialBCBRunner(BCBRunner):
             verdict = rv.get("verdict", "unknown")
 
         prompt = f"""You are a {role} agent. Summarize the key lesson from this task
-        as a concise, actionable procedural rule for future similar tasks.
+as a structured procedural rule for future similar tasks.
 
-        Task: {task.get('prompt', '')[:500]}
-        Your output: {agent_output[:1000]}
-        Verdict: {verdict}
+Use exactly this format:
 
-        Write a 1-2 sentence rule that:
-        - Describes a specific technique, pattern, or invariant (not a general "be careful")
-        - Can be directly applied to code or planning in a different task
-        - Avoids mentioning the specific task details (task name, variable names, etc.)
+Condition: <when this rule applies — describe the code situation, NOT the task name>
+Action: <specific implementation technique — include exact API calls, data structures, or boundary handling>
+Avoid: <specific antipattern to avoid — what NOT to do>
+Evidence: <which requirement, test-sensitive behavior, or code decision supports this rule>
 
-        Good examples (include HOW, not just WHAT):
-        "When a function must handle a variable number of positional arguments, use *args
-        and iterate with len() to determine the count before applying logic."
-        "Before converting input elements with int(), wrap in try/except and filter out
-        non-convertible items with a list comprehension, so a single bad element doesn't
-        crash the whole batch."
-        "If a task requires both starting and terminating a system process, always use
-        psutil.process_iter with a name match loop before calling terminate() to avoid
-        operating on a stale PID."
+RULES:
+- Action MUST include a concrete technique (specific API, data structure, or pattern).
+- Avoid MUST name a concrete antipattern (not "handle errors gracefully").
+- Evidence MUST reference a specific task requirement or test-sensitive behavior.
+- NEVER write "validate inputs", "handle errors gracefully", "consider edge cases" without specifics.
 
-        Bad examples (too vague or too specific):
-        "Be careful with input validation." (vague, no technique)
-        "Use int(x) for T1 list." (ties to specific task variables)
+Good example:
+Condition: A function needs to read files from a directory and filter by extension pattern
+Action: Use glob.glob(pattern) to get matching paths, then iterate with open() and process each file
+Avoid: Don't hardcode path separators or assume files exist — use os.path.join and wrap in try/except
+Evidence: Hidden tests check that files with non-matching extensions are skipped
 
-        Your procedural rule for a {role}:"""
+Task: {task.get('prompt', '')[:500]}
+Your output: {agent_output[:1000]}
+Verdict: {verdict}
 
-        # 调用 LLM 生成
+Your structured rule for a {role}:"""
+
         messages = [{"role": "user", "content": prompt}]
-        response = self.llm.generate(messages=messages, max_tokens=200)
-        return response or ""
+        raw = self.llm.generate(messages=messages, max_tokens=300) or ""
+
+        parsed = _parse_structured_rule(raw)
+        if not parsed.get("action", "").strip():
+            logger.debug("Structured rule rejected for %s: empty action field. Raw: %s", role, raw[:100])
+            return {}
+        if _is_vague_action(parsed.get("action", "")):
+            logger.debug("Structured rule rejected for %s: vague action. Action: %s", role, parsed["action"][:100])
+            return {}
+        return parsed
 
     def _build_default_social_critic(self) -> Any:
         try:
@@ -1283,3 +1369,63 @@ class _MemRLCriticChatClient:
             model=str(model or getattr(self.llm, "model", "")),
             usage={},
         )
+
+
+def _parse_structured_rule(raw: str) -> Dict[str, str]:
+    """解析四段式结构化规则，宽容匹配字段标签。"""
+    result: Dict[str, str] = {}
+    current_field = ""
+    for line in raw.split("\n"):
+        line_lower = line.strip().lower()
+        if line_lower.startswith("condition:"):
+            current_field = "condition"
+            result[current_field] = line[len("condition:"):].strip()
+        elif line_lower.startswith("action:"):
+            current_field = "action"
+            result[current_field] = line[len("action:"):].strip()
+        elif line_lower.startswith("avoid:"):
+            current_field = "avoid"
+            result[current_field] = line[len("avoid:"):].strip()
+        elif line_lower.startswith("evidence:"):
+            current_field = "evidence"
+            result[current_field] = line[len("evidence:"):].strip()
+        elif current_field and line.strip():
+            result[current_field] = result.get(current_field, "") + " " + line.strip()
+    return result
+
+
+_VAGUE_PATTERNS = [
+    "validate input", "handle error", "consider edge case",
+    "be careful", "ensure correct", "make sure", "check for",
+    "handle exception", "process error", "verify exist",
+]
+
+
+def _is_vague_action(action: str) -> bool:
+    """检查 Action 是否太泛，拒绝无具体 API/结构/模式的规则。"""
+    lower = action.lower()
+    for pattern in _VAGUE_PATTERNS:
+        if pattern in lower:
+            return True
+    # Must contain at least one concrete technical keyword
+    concrete_keywords = [
+        "use ", "call ", "import ", "with ", "try", "except",
+        "for ", "while ", "if ", "return ", "def ",
+        "list", "dict", "set", "tuple", "str", "int", "float",
+        "open(", "read(", "write(", "glob(", "re.", "os.",
+        "pd.", "np.", "json.", "csv.",
+    ]
+    for kw in concrete_keywords:
+        if kw in lower:
+            return False
+    return True
+
+
+def _format_structured_rule(rule: Dict[str, str]) -> str:
+    """将结构化规则格式化为可读字符串，兼容旧版 procedural 字段。"""
+    parts = []
+    for field in ("condition", "action", "avoid", "evidence"):
+        val = rule.get(field, "").strip()
+        if val:
+            parts.append(f"{field.capitalize()}: {val}")
+    return "\n".join(parts) if parts else ""

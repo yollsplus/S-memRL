@@ -195,7 +195,15 @@ class BCBRunner:
                 if isinstance(procedural_by_role, dict):
                     role_rule = procedural_by_role.get(current_role)
                     if role_rule:
-                        procedural = role_rule
+                        if isinstance(role_rule, dict):
+                            pars = []
+                            for fld in ("condition", "action", "avoid", "evidence"):
+                                v = role_rule.get(fld, "").strip()
+                                if v:
+                                    pars.append(f"{fld.capitalize()}: {v}")
+                            procedural = "\n".join(pars)
+                        else:
+                            procedural = role_rule
 
             # Change 3: 提取领域信息
             libs_raw = meta.get("libs", "")

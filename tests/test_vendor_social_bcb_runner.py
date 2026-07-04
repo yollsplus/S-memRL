@@ -78,8 +78,18 @@ class _FakeRoleRetrievalMemory:
     def __init__(self):
         self.roles = []
 
-    def retrieve_query(self, query, k, threshold, role=None):  # noqa: ANN001
+    def retrieve_query(
+        self,
+        query,
+        k,
+        threshold,
+        role=None,
+        exclude_task_id=None,
+        memory_type=None,
+    ):  # noqa: ANN001
         self.roles.append(role)
+        assert exclude_task_id == ""
+        assert memory_type == "procedural"
         if "Role: Planner" in query:
             mem_id = "P1"
             content = "planner should preserve signature and edge cases"
@@ -165,6 +175,15 @@ def test_social_bcb_uses_role_specific_retrieval_contexts(tmp_path: Path):
     trace = extract_social_trace_payload(raw)
 
     assert retrieval["selected_ids"] == ["P1", "C1", "R1"]
+    assert [
+        item["selected_id"] for item in retrieval["selected_memory_map"]
+    ] == ["P1", "C1", "R1"]
+    assert retrieval["selected_memory_map"][0] == {
+        "selected_id": "P1",
+        "memory_type": "unknown",
+        "source_task_id": None,
+        "source_status": "unknown",
+    }
     assert retrieval["retrieval_trace"]["mode"] == "role_retrieve_query"
     assert memory.roles == ["planner", "coder", "reviewer"]
     assert trace["role_retrieval"]["planner"]["selected_ids"] == ["P1"]
@@ -231,6 +250,37 @@ def test_social_bcb_hook_logs_social_credit(tmp_path: Path):
         "coder_repair",
     ]
     assert log["dual_q_updates"]["M1"]["q_private"] == pytest.approx(0.3)
+
+
+def test_social_bcb_failed_task_does_not_create_role_private_memories(tmp_path: Path):
+    runner = SocialBCBRunner(
+        root=VENDORED_MEMRL,
+        selection=BCBSelection(),
+        llm=_FakeLLM(),
+        memory_service=None,
+        output_dir=str(tmp_path),
+        model_name="fake",
+        retrieve_k=0,
+        bcb_repo=str(VENDORED_MEMRL / "3rdparty" / "bigcodebench-main"),
+        enable_social_critic=False,
+    )
+    raw = runner._generate_raw("Write task_func.", memory_context="")
+
+    extra = runner._after_task_evaluated(
+        task={"task_id": "BigCodeBench/failed", "entry_point": "task_func"},
+        prompt="Write task_func.",
+        raw_response=raw,
+        code=extract_code_from_response(raw),
+        eval_res={"status": "FAIL", "error": "wrong answer"},
+        selected_ids=[],
+        retrieved_topk_queries=None,
+        retrieval_trace={"retrieved_count": 0},
+        epoch=1,
+        phase="train",
+    )
+
+    assert extra["metadata"]["memory_type"] == "episodic"
+    assert extra["metadata"]["s_memrl_role_memories"] == []
 
 
 def test_social_bcb_hook_uses_role_retrieval_for_dual_q_updates(tmp_path: Path):

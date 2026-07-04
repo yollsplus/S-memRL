@@ -12,7 +12,16 @@ def extract_task_id(meta: Optional[Mapping[str, Any]]) -> Optional[Any]:
     if not meta:
         return None
 
-    for key in ("task_id", "sample_index", "id"):
+    # Prefer explicit provenance fields. Role-private memories copy the parent
+    # task into ``s_memrl_parent_task_id`` and may also carry a storage-local
+    # ``task_id``/``id`` that is not the benchmark task id.
+    for key in (
+        "source_task_id",
+        "s_memrl_parent_task_id",
+        "task_id",
+        "sample_index",
+        "id",
+    ):
         if key not in meta:
             continue
         v = meta.get(key)
@@ -24,4 +33,3 @@ def extract_task_id(meta: Optional[Mapping[str, Any]]) -> Optional[Any]:
         return v
 
     return None
-

@@ -38,8 +38,8 @@ def parse_critic_response(text: str, expected_agent_ids: list[str]) -> CriticPar
             warnings.append(f"Missing critic score for agent: {agent_id}")
             continue
 
-        r_social = _clip(_coerce_float(agent_payload.get("r_social", 0.0), f"{agent_id}.r_social"))
         subscores = _parse_subscores(agent_id, agent_payload.get("subscores", {}), warnings)
+        r_social = _weighted_r_social(subscores)
         rationale = str(agent_payload.get("rationale", ""))
         parsed[agent_id] = AgentCredit(
             agent_id=agent_id,
@@ -61,6 +61,14 @@ def _parse_subscores(agent_id: str, raw: Any, warnings: list[str]) -> dict[str, 
             warnings.append(f"Missing subscore {name} for agent: {agent_id}")
         parsed[name] = _clip(_coerce_float(raw.get(name, 0.0), f"{agent_id}.{name}"))
     return parsed
+
+
+def _weighted_r_social(subscores: dict[str, float]) -> float:
+    """从 subscores 按 rubric 权重加权计算 r_social，替代 LLM 直接输出的 r_social。"""
+    total = 0.0
+    for name, weight in SOCIAL_RUBRIC.items():
+        total += subscores.get(name, 0.0) * weight
+    return _clip(total)
 
 
 def _coerce_float(value: Any, field_name: str) -> float:
