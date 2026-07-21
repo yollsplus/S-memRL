@@ -39,6 +39,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run vendored MemRL social BigCodeBench ablation variants."
     )
+    parser.add_argument("--retrieve-threshold", type=float, default=None)
     parser.add_argument("--config", default="vendor/memrl/configs/social_bcb_config.yaml")
     parser.add_argument("--data-path", default="vendor/memrl/data/bigcodebench/bigcodebench_full.jsonl")
     parser.add_argument("--output", default="results/memrl_bcb_ablation")
@@ -78,6 +79,9 @@ def main() -> None:
     )
     parser.add_argument("--dry-run", action="store_true", help="Write split/config artifacts without launching runs.")
     parser.add_argument("--snapshot-path", type=str, default=None, help="Path to a previous run snapshot to load memory from.")
+    parser.add_argument("--q-utility-path", type=str, default=None, help="Path to evidence-audit q_update.json for utility-guided retrieval.")
+    parser.add_argument("--q-private-threshold", type=float, default=None, help="Reject role-memory slots with q_private below this value.")
+    parser.add_argument("--q-social-threshold", type=float, default=None, help="Reject memories with q_social below this value.")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[3]
@@ -109,6 +113,10 @@ def main() -> None:
         "continue_on_error": args.continue_on_error,
         "skip_existing": args.skip_existing,
         "heartbeat_seconds": args.heartbeat_seconds,
+        "retrieve_threshold": args.retrieve_threshold,
+        "q_utility_path": args.q_utility_path,
+        "q_private_threshold": args.q_private_threshold,
+        "q_social_threshold": args.q_social_threshold,
     }
     (output_dir / "run_plan.json").write_text(json.dumps(run_plan, indent=2), encoding="utf-8")
 
@@ -137,6 +145,10 @@ def main() -> None:
                 skip_existing=args.skip_existing,
                 snapshot_path=args.snapshot_path if hasattr(args, "snapshot_path") else None,
                 heartbeat_seconds=args.heartbeat_seconds,
+                retrieve_threshold=args.retrieve_threshold,
+                q_utility_path=args.q_utility_path,
+                q_private_threshold=args.q_private_threshold,
+                q_social_threshold=args.q_social_threshold,
             )
         except subprocess.CalledProcessError as exc:
             if not args.continue_on_error:
@@ -211,9 +223,16 @@ def run_variant(
     skip_existing: bool,
     heartbeat_seconds: float,
     snapshot_path: str | None = None,
+    retrieve_threshold=None,
+    q_utility_path: str | None = None,
+    q_private_threshold: float | None = None,
+    q_social_threshold: float | None = None,
 ) -> None:
     variant_output = output_dir / spec.name
     variant_output.mkdir(parents=True, exist_ok=True)
+    failure_path = variant_output / "variant_failure.json"
+    if failure_path.exists():
+        failure_path.unlink()
     log_path = variant_output / "runner.log"
     if skip_existing and has_completed_run(variant_output):
         print(f"[{spec.name}] Existing completed run found; skipping.")
@@ -254,6 +273,14 @@ def run_variant(
         command.append("--disable_repair_loop")
     if snapshot_path:
         command.extend(["--snapshot_path", str(snapshot_path)])
+    if retrieve_threshold is not None:
+        command.extend(["--retrieve_threshold", str(retrieve_threshold)])
+    if q_utility_path:
+        command.extend(["--q_utility_path", str(q_utility_path)])
+    if q_private_threshold is not None:
+        command.extend(["--q_private_threshold", str(q_private_threshold)])
+    if q_social_threshold is not None:
+        command.extend(["--q_social_threshold", str(q_social_threshold)])
 
     env = os.environ.copy()
     vendor_path = str((repo_root / "vendor/memrl").resolve())
@@ -302,6 +329,10 @@ def run_variant(
                             f"(>{stale_limit:.0f}s). Killing stuck process."
                         )
                         process.kill()
+                        try:
+                            return_code = process.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            return_code = -9
                         break
                 else:
                     last_log_mtime = current_mtime
@@ -366,6 +397,9 @@ def summarize_suite(output_dir: Path, *, variants: Iterable[str]) -> dict[str, A
     variant_rows: list[dict[str, Any]] = []
     for variant in variants:
         variant_output = output_dir / variant
+        if (variant_output / "variant_failure.json").exists():
+            variant_rows.append(summarize_failed_variant(variant, variant_output))
+            continue
         try:
             run_dir = latest_run_dir(variant_output)
         except FileNotFoundError:
@@ -409,9 +443,12 @@ def summarize_failed_variant(variant: str, variant_output: Path) -> dict[str, An
 
 def latest_run_dir(variant_output: Path) -> Path:
     root = variant_output / "bigcodebench_eval" / "instruct_full" / "social_memory"
-    runs = sorted(path for path in root.glob("*") if path.is_dir())
+    runs = sorted(
+        path for path in root.glob("*")
+        if path.is_dir() and (path / "summary.json").is_file()
+    )
     if not runs:
-        raise FileNotFoundError(f"No run directories found under {root}")
+        raise FileNotFoundError(f"No completed run directories found under {root}")
     return runs[-1]
 
 
@@ -587,3 +624,4 @@ def summary_markdown(summary: dict[str, Any], task_rows: list[dict[str, str]]) -
 
 if __name__ == "__main__":
     main()
+

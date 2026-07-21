@@ -14,7 +14,8 @@ import json
 import logging
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 from memrl.bigcodebench_eval.bcb_adapter import extract_code_from_response
 from memrl.run.bcb_runner import BCBRunner, DEFAULT_SYSTEM_PROMPT
@@ -246,6 +247,9 @@ class SocialBCBRunner(BCBRunner):
         critic_max_retries: int = 1,
         enable_role_retrieval: bool = True,
         enable_repair_loop: bool = True,
+        q_utility_path: str | None = None,
+        q_private_threshold: float | None = None,
+        q_social_threshold: float | None = None,
         **kwargs,
     ):
         self.enable_social_critic = bool(enable_social_critic)
@@ -256,6 +260,10 @@ class SocialBCBRunner(BCBRunner):
         self.critic_max_retries = int(critic_max_retries)
         self.enable_role_retrieval = bool(enable_role_retrieval)
         self.enable_repair_loop = bool(enable_repair_loop)
+        self.q_utility_path = str(q_utility_path) if q_utility_path else None
+        self.q_private_threshold = q_private_threshold
+        self.q_social_threshold = q_social_threshold
+        self._q_utility = self._load_q_utility(self.q_utility_path)
         self._active_role_memory_contexts: Dict[str, str] = {}
         self._active_role_retrievals: Dict[str, Dict[str, Any]] = {}
         kwargs.setdefault("system_prompt", SOCIAL_SYSTEM_PROMPT)
@@ -263,6 +271,81 @@ class SocialBCBRunner(BCBRunner):
         if self.enable_social_critic and self.social_critic is None:
             self.social_critic = self._build_default_social_critic()
 
+
+    @staticmethod
+    def _load_q_utility(path: str | None) -> Dict[str, Any]:
+        if not path:
+            return {"q_private": {}, "q_social": {}}
+
+        utility_path = Path(path).expanduser()
+        if not utility_path.is_file():
+            raise FileNotFoundError(f"q utility file not found: {utility_path}")
+
+        try:
+            with utility_path.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid q utility JSON: {utility_path}") from exc
+
+        expected_schema = "s_memrl.counterfactual_q_update.v1"
+        if not isinstance(data, dict) or data.get("schema") != expected_schema:
+            raise ValueError(
+                f"Unsupported q utility schema in {utility_path}; expected {expected_schema!r}"
+            )
+        q_private = data.get("q_private")
+        q_social = data.get("q_social")
+        if not isinstance(q_private, dict) or not isinstance(q_social, dict):
+            raise ValueError(
+                f"q utility file must contain object-valued q_private and q_social: {utility_path}"
+            )
+
+        logger.info(
+            "Loaded counterfactual q utility: private=%d social=%d path=%s",
+            len(q_private),
+            len(q_social),
+            utility_path,
+        )
+        return {"q_private": q_private, "q_social": q_social}
+    def _q_scores_for_memory(self, role: str, memory_id: str) -> Dict[str, Any]:
+        q_private = self._q_utility.get("q_private", {}) if isinstance(self._q_utility, dict) else {}
+        q_social = self._q_utility.get("q_social", {}) if isinstance(self._q_utility, dict) else {}
+        private = q_private.get(f"{role}:{memory_id}", {}) if isinstance(q_private, dict) else {}
+        social = q_social.get(memory_id, {}) if isinstance(q_social, dict) else {}
+
+        def _utility(obj: Any) -> float:
+            if isinstance(obj, dict):
+                try:
+                    return float(obj.get("utility", 0.0) or 0.0)
+                except (TypeError, ValueError):
+                    return 0.0
+            return 0.0
+
+        return {
+            "q_private": _utility(private),
+            "q_social": _utility(social),
+            "q_private_observed": isinstance(private, dict) and bool(private),
+            "q_social_observed": isinstance(social, dict) and bool(social),
+            "q_private_record": private if isinstance(private, dict) else {},
+            "q_social_record": social if isinstance(social, dict) else {},
+        }
+
+    def _q_allows_memory(self, role: str, memory_id: str) -> Tuple[bool, Dict[str, Any]]:
+        scores = self._q_scores_for_memory(role, memory_id)
+        rejected_by: List[str] = []
+        if (
+            self.q_private_threshold is not None
+            and scores["q_private_observed"]
+            and scores["q_private"] < float(self.q_private_threshold)
+        ):
+            rejected_by.append("q_private")
+        if (
+            self.q_social_threshold is not None
+            and scores["q_social_observed"]
+            and scores["q_social"] < float(self.q_social_threshold)
+        ):
+            rejected_by.append("q_social")
+        scores["q_rejected_by"] = rejected_by
+        return not rejected_by, scores
     def _retrieve_memory_for_generation(self, prompt: str, task_id: Optional[str] = None) -> Dict[str, Any]:
         self._active_role_memory_contexts = {}
         self._active_role_retrievals = {}
@@ -314,6 +397,28 @@ class SocialBCBRunner(BCBRunner):
             except Exception:
                 logger.debug("S-MemRL role retrieval failed for %s", role, exc_info=True)
 
+            q_rejected_memory_map: List[Dict[str, Any]] = []
+            q_filtered_mems: List[Dict[str, Any]] = []
+            for memory in selected_mems:
+                if not isinstance(memory, dict):
+                    continue
+                memory_id = str(memory.get("memory_id") or memory.get("id") or "")
+                if not memory_id:
+                    continue
+                allowed, q_scores = self._q_allows_memory(agent_id, memory_id)
+                memory["q_utility"] = q_scores
+                if allowed:
+                    q_filtered_mems.append(memory)
+                else:
+                    q_rejected_memory_map.append({
+                        "selected_id": memory_id,
+                        "q_private": q_scores.get("q_private", 0.0),
+                        "q_social": q_scores.get("q_social", 0.0),
+                        "q_private_observed": q_scores.get("q_private_observed", False),
+                        "q_social_observed": q_scores.get("q_social_observed", False),
+                        "q_rejected_by": q_scores.get("q_rejected_by", []),
+                    })
+            selected_mems = q_filtered_mems
             role_ids = [
                 str(m.get("memory_id") or m.get("id"))
                 for m in selected_mems
@@ -348,6 +453,7 @@ class SocialBCBRunner(BCBRunner):
                         "PASS" if meta.get("success") is True else
                         "FAIL" if meta.get("success") is False else "unknown"
                     ),
+                    "q_utility": memory.get("q_utility", {}),
                 }
                 role_memory_map.append(mapping)
                 selected_memory_map[str(memory_id)] = mapping
@@ -376,7 +482,9 @@ class SocialBCBRunner(BCBRunner):
                 "query_focus": spec["focus"],
                 "selected_ids": role_ids,
                 "selected_memory_map": role_memory_map,
+                "q_rejected_memory_map": q_rejected_memory_map,
                 "retrieved_count": len(role_ids),
+                "raw_retrieved_count": len(role_ids) + len(q_rejected_memory_map),
                 "simmax": role_simmax,
                 "visibility_scope": "private_plus_shared",
             }
@@ -685,6 +793,7 @@ class SocialBCBRunner(BCBRunner):
         epoch: int,
         phase: str,
     ) -> Dict[str, Any]:
+        
         trace = extract_social_trace_payload(raw_response)
         if not trace:
             return {
@@ -848,7 +957,32 @@ class SocialBCBRunner(BCBRunner):
                         role=agent_entry.get("role", agent_id),
                     )
                     if isinstance(summary, dict) and summary.get("action", "").strip():
+                        try:
+                            verdict = self._verify_procedural_rule(
+                                task=task,
+                                rule=summary,
+                                role=agent_entry.get("role", agent_id),
+                            )
+                        except Exception:
+                            logger.debug(
+                                "Verifier call failed for %s; keeping unverified rule after hard filters",
+                                agent_id,
+                                exc_info=True,
+                            )
+                            verdict = {"accepted": False, "reason": "verifier_failed"}
+
+                        accepted = bool(verdict.get("accepted")) if isinstance(verdict, dict) else False
+
+                        summary["verification"] = verdict
                         procedural_by_role[agent_id] = summary
+
+                        if not accepted:
+                            reason = verdict.get("reason", "no reason") if isinstance(verdict, dict) else "verifier failed"
+                            logger.debug(
+                                "Verifier would reject rule for %s but keeping after hard filters: %s",
+                                agent_id,
+                                reason,
+                            )
                 except Exception:
                     logger.debug("Procedural summary failed for %s", agent_id, exc_info=True)
 
@@ -867,7 +1001,49 @@ class SocialBCBRunner(BCBRunner):
         for agent_id, rule in procedural_by_role.items():
             if isinstance(rule, dict):
                 structured_by_role[agent_id] = rule
+        
+        metadata_update = {
+            "social_trace_schema": trace.get("schema"),
+            "social_credit_avg": avg_social,
+            "social_credit_by_agent": social_rewards,
+            "social_critic_warnings": record["warnings"],
+            "q_axes_version": "s_memrl.dual_q.v1",
+            "q_private": private_reward,
+            "q_social": avg_social,
+            "q_social_by_agent": social_rewards,
+            "q_private_source": "bigcodebench_pass_fail",
+            "q_social_source": "llm_mca_trace_critic",
+            "role_retrieval": trace.get("role_retrieval", {}),
+            "s_memrl_memory_schema": "s_memrl.memory_visibility.v1",
+            "s_memrl_memory_tier": "shared",
+            "s_memrl_owner_role": "global",
+            "procedural": primary_procedural_raw,
+            "procedural_by_role": procedural_by_role,
+            "procedural_structured": primary_structured,
+            "procedural_structured_by_role": structured_by_role,
+            "memory_type": "procedural" if primary_procedural_raw else "episodic",
+        }
 
+# 添加操作签名顶层字段
+        if primary_structured:
+            metadata_update.update({
+                "operation_input_source": primary_structured.get("input_source", ""),
+                "operation_output_target": primary_structured.get("output_target", ""),
+                "operation_main": primary_structured.get("main_operation", ""),
+                "operation_required_apis": primary_structured.get("required_apis", ""),
+            })
+        metadata = metadata_update  # 直接用
+        metadata["s_memrl_role_memories"] = (
+            _role_private_memories_from_trace(
+                task_id=task_id,
+                trace=trace,
+                social_rewards=social_rewards,
+                private_reward=private_reward,
+                procedural_by_role=procedural_by_role,
+            )
+            if eval_res.get("status") == "PASS"
+            else []
+        )
         return {
             "sample": {
                 "social_trace_schema": trace.get("schema"),
@@ -877,46 +1053,14 @@ class SocialBCBRunner(BCBRunner):
                 "dual_q_updates": dual_q_updates,
                 "role_retrieval": trace.get("role_retrieval", {}),
             },
-            "metadata": {
-                "social_trace_schema": trace.get("schema"),
-                "social_credit_avg": avg_social,
-                "social_credit_by_agent": social_rewards,
-                "social_critic_warnings": record["warnings"],
-                "q_axes_version": "s_memrl.dual_q.v1",
-                "q_private": private_reward,
-                "q_social": avg_social,
-                "q_social_by_agent": social_rewards,
-                "q_private_source": "bigcodebench_pass_fail",
-                "q_social_source": "llm_mca_trace_critic",
-                "role_retrieval": trace.get("role_retrieval", {}),
-                "s_memrl_memory_schema": "s_memrl.memory_visibility.v1",
-                "s_memrl_memory_tier": "shared",
-                "s_memrl_owner_role": "global",
-                "procedural": primary_procedural_raw,
-                "procedural_by_role": procedural_by_role,
-                "procedural_structured": primary_structured,
-                "procedural_structured_by_role": structured_by_role,
-                "memory_type": "procedural" if primary_procedural_raw else "episodic",
-                # Role-private memories are procedural retrieval inputs too;
-                # never write them for failed tasks.
-                "s_memrl_role_memories": (
-                    _role_private_memories_from_trace(
-                        task_id=task_id,
-                        trace=trace,
-                        social_rewards=social_rewards,
-                        private_reward=private_reward,
-                    )
-                    if eval_res.get("status") == "PASS"
-                    else []
-                ),
-            },
+            "metadata": metadata,
             "logs": {"social_credit": record},
         }
     def _summarize_procedural_memory(self, task: Dict, trace: Dict, role: str) -> Dict[str, str]:
         """把任务轨迹总结成角色特定的结构化程序性经验。
 
         Returns:
-            {"condition": "...", "action": "...", "avoid": "...", "evidence": "..."}
+            {"condition": "...", "action": "...", "do_not_apply_when": "...", "evidence": "...", "risk": "..."}
             如果 LLM 生成不符合格式，返回空 dict 表示拒写。
         """
         # Find the agent's output in trace["agents"]
@@ -933,45 +1077,153 @@ class SocialBCBRunner(BCBRunner):
         if isinstance(rv, dict):
             verdict = rv.get("verdict", "unknown")
 
-        prompt = f"""You are a {role} agent. Summarize the key lesson from this task
-as a structured procedural rule for future similar tasks.
+        prompt = f"""You are a {role} agent. Summarize the key transferable lesson from this task as a structured procedural memory for future similar coding tasks.
+
+The memory must include both:
+1. a reusable implementation rule, and
+2. an operation signature that describes when the rule is actually applicable.
 
 Use exactly this format:
 
-Condition: <when this rule applies — describe the code situation, NOT the task name>
+Condition: <when this rule applies — describe the reusable code situation, NOT the task name>
+Input source: <where the input comes from — e.g. remote URL, local directory, existing CSV file, generated synthetic data, database, in-memory list>
+Output target: <what the function must produce or modify — e.g. integer count, pandas DataFrame, CSV file, renamed files, database rows>
+Main operation: <the core operation direction — e.g. download-then-search, read-local-files-then-extract, generate-then-write-csv, rename-files, query-database>
+Required APIs: <specific libraries/APIs central to the rule, comma-separated; use "none" if not essential>
 Action: <specific implementation technique — include exact API calls, data structures, or boundary handling>
-Avoid: <specific antipattern to avoid — what NOT to do>
+Do not apply when: <specific situations where this rule does NOT apply — different input source, output target, operation direction, environment, or edge cases>
 Evidence: <which requirement, test-sensitive behavior, or code decision supports this rule>
+Risk: <what could go wrong if this rule is applied incorrectly — specific failure modes>
 
 RULES:
-- Action MUST include a concrete technique (specific API, data structure, or pattern).
-- Avoid MUST name a concrete antipattern (not "handle errors gracefully").
+- Input source, Output target, and Main operation MUST be explicit and concrete.
+- Main operation must describe direction, not just topic. Prefer forms like "download-then-search", "read-local-files-then-extract", "generate-then-write-csv".
+- Action MUST include a concrete technique: specific API, data structure, algorithm, or boundary handling.
+- Do not apply when MUST name specific boundary conditions, especially mismatched input source or operation direction.
 - Evidence MUST reference a specific task requirement or test-sensitive behavior.
-- NEVER write "validate inputs", "handle errors gracefully", "consider edge cases" without specifics.
+- Risk MUST describe a concrete failure mode.
+- NEVER write only generic advice like "validate inputs", "handle errors gracefully", or "consider edge cases".
+- NEVER copy or paraphrase the task specification as the rule.
+- NEVER include the required function signature, "def task_func", import template, output type, constants, or task-specific object names.
+- Condition must describe a reusable code situation, not the source task goal.
+- Action must describe HOW to implement the pattern, not WHAT the source task asks for.
+- If the only lesson is task-specific, output an empty Action.
 
 Good example:
-Condition: A function needs to read files from a directory and filter by extension pattern
-Action: Use glob.glob(pattern) to get matching paths, then iterate with open() and process each file
-Avoid: Don't hardcode path separators or assume files exist — use os.path.join and wrap in try/except
-Evidence: Hidden tests check that files with non-matching extensions are skipped
+Condition: A function needs to read existing files from a local directory and filter them by filename pattern
+Input source: local directory containing existing files
+Output target: processed records or table derived from file contents
+Main operation: read-local-files-then-extract
+Required APIs: glob.glob, os.path.join, open
+Action: Use glob.glob(os.path.join(directory, pattern)) to collect matching paths, then iterate over those paths with open() and process each file's content
+Do not apply when: The input is a remote URL or generated data rather than existing local files
+Evidence: Hidden tests check that files with non-matching patterns are skipped
+Risk: If applied to a URL-download task, the code may incorrectly search the local filesystem instead of downloading the file
 
-Task: {task.get('prompt', '')[:500]}
-Your output: {agent_output[:1000]}
+Task: {task.get('prompt', '')[:700]}
+Your output: {agent_output[:1200]}
 Verdict: {verdict}
 
-Your structured rule for a {role}:"""
+Your structured procedural memory for a {role}:"""
 
         messages = [{"role": "user", "content": prompt}]
         raw = self.llm.generate(messages=messages, max_tokens=300) or ""
 
         parsed = _parse_structured_rule(raw)
+    
+        # 检查空 action
         if not parsed.get("action", "").strip():
             logger.debug("Structured rule rejected for %s: empty action field. Raw: %s", role, raw[:100])
             return {}
+    
+        # 检查 vague action
         if _is_vague_action(parsed.get("action", "")):
             logger.debug("Structured rule rejected for %s: vague action. Action: %s", role, parsed["action"][:100])
             return {}
+    
+            # 检查是否是任务描述复述
+        if _looks_like_task_spec_echo(parsed):
+            logger.debug(
+                "Structured rule rejected for %s: task-spec echo. Raw: %s",
+                role,
+                raw[:200],
+            )
+            return {}
+    
+        # 检查操作签名的有效性
+        if not _is_valid_operation_signature(parsed):
+            logger.debug(
+                "Structured rule rejected for %s: invalid operation signature. Sig: input=%s, output=%s, op=%s",
+                role,
+                parsed.get("input_source", "")[:50],
+                parsed.get("output_target", "")[:50],
+                parsed.get("main_operation", "")[:50],
+            )
+            return {}
+        
+    
         return parsed
+
+    def _verify_procedural_rule(self, task: Dict, rule: Dict[str, str], role: str) -> Dict[str, Any]:
+        prompt = f"""You are a quality verifier for procedural rules extracted from coding tasks.
+
+A {role} agent produced this rule from a successful task. Decide whether this rule is safe and
+applicable enough to transfer to new tasks.
+
+Rule:
+Condition: {rule.get('condition', '')[:300]}
+Input source: {rule.get('input_source', '')[:200]}
+Output target: {rule.get('output_target', '')[:200]}
+Main operation: {rule.get('main_operation', '')[:200]}
+Required APIs: {rule.get('required_apis', '')[:200]}
+Action: {rule.get('action', '')[:300]}
+Do not apply when: {rule.get('do_not_apply_when', '')[:300]}
+Evidence: {rule.get('evidence', '')[:300]}
+Risk: {rule.get('risk', '')[:300]}
+
+Original task specification:
+{task.get('prompt', '')[:500]}
+
+REJECT this rule if ANY of the following is true:
+1. The Action is too vague to produce correct code (no concrete API, pattern, or structure)
+2. The Do not apply when field is empty or generic ("when the task is different")
+3. The Risk describes a failure that is too generic or unlikely to actually happen
+4. The Evidence invents or imagines hidden test behavior that is NOT in the task spec
+5. The rule would cause harm if applied to a task outside its Condition (overgeneralization)
+6. The rule mainly restates the original task specification, expected output, function signature, import template, or constants.
+7. The rule contains phrases like "The function should output", "You should write self-contained code", or "def task_func".
+8. The Condition describes the source task goal instead of a reusable programming situation.
+9. The Action tells what the source task should accomplish instead of how to implement a reusable technique.
+10. The Main operation is too generic or doesn't describe a clear operation direction.
+11. The Input source or Output target is task-specific rather than a reusable pattern description.
+
+ACCEPT this rule if ALL of these are true:
+1. Action is concrete and implementable
+2. Do not apply when describes real boundary cases
+3. Risk describes a specific, plausible failure mode
+4. Evidence is truthful (references only what the task spec actually says)
+5. The rule is specific enough that it won't cause harm when applied to similar tasks
+6. The rule is an implementation lesson, not a task summary.
+7. The rule can be useful without knowing the original task name, function signature, or output schema.
+8. The operation signature (Input source + Output target + Main operation) is concrete and reusable.
+
+Respond with exactly:
+Accepted: Yes or No
+Reason: one sentence explanation"""
+
+        messages = [{"role": "user", "content": prompt}]
+        response = self.llm.generate(messages=messages, max_tokens=150) or ""
+    
+    # ... 其余代码保持不变
+
+        accepted = response.lower().strip().startswith("accepted: yes")
+        reason = ""
+        for line in response.split("\n"):
+            if line.lower().startswith("reason"):
+                reason = line.split(":", 1)[1].strip() if ":" in line else ""
+                break
+
+        return {"accepted": accepted, "reason": reason, "raw": response[:200]}
 
     def _build_default_social_critic(self) -> Any:
         try:
@@ -997,6 +1249,9 @@ Your structured rule for a {role}:"""
             "critic_max_retries": self.critic_max_retries,
             "enable_role_retrieval": self.enable_role_retrieval,
             "enable_repair_loop": self.enable_repair_loop,
+            "q_utility_path": self.q_utility_path,
+            "q_private_threshold": self.q_private_threshold,
+            "q_social_threshold": self.q_social_threshold,
         }
 
     @staticmethod
@@ -1294,42 +1549,56 @@ def _role_private_memories_from_trace(
     trace: Dict[str, Any],
     social_rewards: Dict[str, float],
     private_reward: float,
+    procedural_by_role: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> List[Dict[str, Any]]:
     agents = trace.get("agents", [])
     if not isinstance(agents, list):
         return []
+    
     role_memories: List[Dict[str, Any]] = []
     for agent in agents:
         if not isinstance(agent, dict):
             continue
+        
         agent_id = str(agent.get("agent_id") or "").strip().lower()
         role = str(agent.get("role") or agent_id or "").strip()
-        output = str(agent.get("output") or "").strip()
-        if agent_id not in ROLE_RETRIEVAL_SPECS or not output:
+        rule = (procedural_by_role or {}).get(agent_id)
+        rule_text = _format_structured_rule(rule) if isinstance(rule, dict) else ""
+        
+        if agent_id not in ROLE_RETRIEVAL_SPECS or not rule_text.strip():
             continue
-        role_memories.append(
-            {
-                "agent_id": agent_id,
-                "owner_role": agent_id,
-                "role": role,
-                "task_id": task_id,
-                "phase": agent.get("phase"),
-                "trajectory": "\n\n".join(
-                    [
-                        f"[S-MemRL ROLE PRIVATE MEMORY]",
-                        f"Task: {task_id}",
-                        f"Owner role: {role}",
-                        f"Agent phase: {agent.get('phase')}",
-                        f"Social reward: {float(social_rewards.get(agent_id, 0.0)):.4f}",
-                        "",
-                        "Role output:",
-                        output,
-                    ]
-                ),
-                "q_private": float(private_reward),
-                "q_social": float(social_rewards.get(agent_id, 0.0)),
-            }
-        )
+        
+        memory_entry = {
+            "agent_id": agent_id,
+            "owner_role": agent_id,
+            "role": role,
+            "task_id": task_id,
+            "phase": agent.get("phase"),
+            "trajectory": "\n\n".join([
+                "[S-MemRL ROLE PRIVATE PROCEDURAL MEMORY]",
+                f"Source task: {task_id}",
+                f"Owner role: {role}",
+                f"Agent phase: {agent.get('phase')}",
+                f"Social reward: {float(social_rewards.get(agent_id, 0.0)):.4f}",
+                "",
+                "Procedural rule:",
+                rule_text,
+            ]),
+            "q_private": float(private_reward),
+            "q_social": float(social_rewards.get(agent_id, 0.0)),
+        }
+        
+        # 添加操作签名字段到 role-private memory
+        if isinstance(rule, dict):
+            memory_entry.update({
+                "operation_input_source": rule.get("input_source", ""),
+                "operation_output_target": rule.get("output_target", ""),
+                "operation_main": rule.get("main_operation", ""),
+                "operation_required_apis": rule.get("required_apis", ""),
+            })
+        
+        role_memories.append(memory_entry)
+    
     return role_memories
 
 
@@ -1372,25 +1641,81 @@ class _MemRLCriticChatClient:
 
 
 def _parse_structured_rule(raw: str) -> Dict[str, str]:
-    """解析四段式结构化规则，宽容匹配字段标签。"""
-    result: Dict[str, str] = {}
+    """解析结构化规则，支持操作签名字段。"""
+    result: Dict[str, str] = {
+        "condition": "",
+        "input_source": "",
+        "output_target": "",
+        "main_operation": "",
+        "required_apis": "",
+        "action": "",
+        "do_not_apply_when": "",
+        "evidence": "",
+        "risk": "",
+    }
     current_field = ""
-    for line in raw.split("\n"):
-        line_lower = line.strip().lower()
-        if line_lower.startswith("condition:"):
-            current_field = "condition"
-            result[current_field] = line[len("condition:"):].strip()
-        elif line_lower.startswith("action:"):
-            current_field = "action"
-            result[current_field] = line[len("action:"):].strip()
-        elif line_lower.startswith("avoid:"):
-            current_field = "avoid"
-            result[current_field] = line[len("avoid:"):].strip()
-        elif line_lower.startswith("evidence:"):
-            current_field = "evidence"
-            result[current_field] = line[len("evidence:"):].strip()
-        elif current_field and line.strip():
-            result[current_field] = result.get(current_field, "") + " " + line.strip()
+
+    field_aliases = {
+        "condition": "condition",
+        "input source": "input_source",
+        "output target": "output_target",
+        "main operation": "main_operation",
+        "required apis": "required_apis",
+        "required api": "required_apis",
+        "action": "action",
+        "do not apply when": "do_not_apply_when",
+        "avoid": "do_not_apply_when",
+        "evidence": "evidence",
+        "risk": "risk",
+    }
+
+    for line in raw.splitlines():
+        line_stripped = line.strip()
+        if not line_stripped:
+            continue
+
+        line_lower = line_stripped.lower()
+        matched = False
+
+        for prefix, field_name in sorted(field_aliases.items(), key=lambda x: -len(x[0])):
+            if line_lower.startswith(f"{prefix}:"):
+                current_field = field_name
+                colon_idx = line_stripped.index(":")
+                result[current_field] = line_stripped[colon_idx + 1:].strip()
+                matched = True
+                break
+
+        if not matched and current_field:
+            result[current_field] = (result.get(current_field, "") + " " + line_stripped).strip()
+
+    # 拒绝 task spec echo
+    bad_text = "\n".join(result.values()).lower()
+    if any(x in bad_text for x in [
+        "the function should output",
+        "you should write self-contained code",
+        "def task_func",
+        "starting with:",
+        "role output:",
+        "agent id:",
+        "owner role:",
+        "```",
+    ]):
+        return {}
+
+    # 最低接受条件：核心规则 + 操作签名
+    required = ["condition", "input_source", "output_target", "main_operation", "action"]
+    if not all(result.get(k, "").strip() for k in required):
+        return {}
+
+    # 防止 operation signature 太空泛
+    sig_text = " ".join([
+        result.get("input_source", ""),
+        result.get("output_target", ""),
+        result.get("main_operation", ""),
+    ]).strip()
+    if len(sig_text) < 20:
+        return {}
+
     return result
 
 
@@ -1400,6 +1725,62 @@ _VAGUE_PATTERNS = [
     "handle exception", "process error", "verify exist",
 ]
 
+def _looks_like_task_spec_echo(rule: Dict[str, str]) -> bool:
+    """检查规则是否是任务描述的复述，包括新字段。"""
+    # 检查所有字段的文本
+    all_text = "\n".join(
+        str(rule.get(k, ""))
+        for k in (
+            "condition",
+            "input_source", 
+            "output_target",
+            "main_operation",
+            "required_apis",
+            "action",
+            "do_not_apply_when",
+            "evidence",
+            "risk",
+        )
+    ).lower()
+
+    banned = [
+        "the function should output",
+        "you should write self-contained code",
+        "def task_func",
+        "starting with:",
+        "role output:",
+        "owner role:",
+        "agent id:",
+        "role private memory key",
+        "```",  # 代码块标记
+    ]
+
+    return any(x in all_text for x in banned)
+
+
+def _is_valid_operation_signature(rule: Dict[str, str]) -> bool:
+    """检查操作签名是否足够具体。"""
+    sig_parts = [
+        rule.get("input_source", ""),
+        rule.get("output_target", ""),
+        rule.get("main_operation", ""),
+    ]
+    sig_text = " ".join(part.strip() for part in sig_parts if part.strip())
+    
+    # 操作签名至少要有一定的长度和内容
+    if len(sig_text) < 20:
+        return False
+    
+    # 检查是否包含具体的关键词
+    operation_keywords = [
+        "download", "read", "write", "parse", "query", "filter",
+        "transform", "generate", "compute", "extract", "search",
+        "local", "remote", "file", "database", "api", "csv", "json",
+        "directory", "url", "http", "path", "column", "row",
+    ]
+    
+    has_concrete_op = any(kw in sig_text.lower() for kw in operation_keywords)
+    return has_concrete_op
 
 def _is_vague_action(action: str) -> bool:
     """检查 Action 是否太泛，拒绝无具体 API/结构/模式的规则。"""
@@ -1421,11 +1802,25 @@ def _is_vague_action(action: str) -> bool:
     return True
 
 
+
 def _format_structured_rule(rule: Dict[str, str]) -> str:
-    """将结构化规则格式化为可读字符串，兼容旧版 procedural 字段。"""
+    """将结构化规则格式化为可读字符串，包含操作签名字段。"""
+    fields = [
+        ("condition", "Condition"),
+        ("input_source", "Input source"),
+        ("output_target", "Output target"),
+        ("main_operation", "Main operation"),
+        ("required_apis", "Required APIs"),
+        ("action", "Action"),
+        ("do_not_apply_when", "Do not apply when"),
+        ("evidence", "Evidence"),
+        ("risk", "Risk"),
+    ]
+
     parts = []
-    for field in ("condition", "action", "avoid", "evidence"):
-        val = rule.get(field, "").strip()
+    for field_name, display_name in fields:
+        val = str(rule.get(field_name, "") or "").strip()
         if val:
-            parts.append(f"{field.capitalize()}: {val}")
-    return "\n".join(parts) if parts else ""
+            parts.append(f"{display_name}: {val}")
+
+    return "\n".join(parts)

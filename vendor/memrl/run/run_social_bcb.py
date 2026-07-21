@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import json as _json
 import logging
 import os
@@ -122,6 +122,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--retrieve_threshold", type=float, default=None)
     p.add_argument("--memory_budget_tokens", type=int, default=None)
+    p.add_argument("--q_utility_path", type=str, default=None, help="Path to counterfactual q_update.json for evidence-guided retrieval filtering.")
+    p.add_argument("--q_private_threshold", type=float, default=None, help="Reject role-memory slots with q_private below this value.")
+    p.add_argument("--q_social_threshold", type=float, default=None, help="Reject memories with q_social below this value.")
     p.add_argument("--split_file", type=str, default=None)
     p.add_argument("--data_path", type=str, default=None)
     p.add_argument(
@@ -189,22 +192,12 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     runtime_root = resolve_runtime_root(run_dir)
 
-    # P2 FIX: 加载已有 snapshot
+    runtime_root.mkdir(parents=True, exist_ok=True)
+    snapshot_path = None
     if args.snapshot_path:
         snapshot_path = Path(args.snapshot_path).expanduser().resolve()
-        if snapshot_path.exists():
-            import shutil
-            for item in ["cube", "local_cache", "qdrant"]:
-                src = snapshot_path / item
-                dst = runtime_root / item
-                if src.exists():
-                    if dst.exists():
-                        shutil.rmtree(dst)
-                    shutil.copytree(src, dst)
-            print(f"Loaded snapshot from {snapshot_path}")
-        else:
-            print(f"Warning: snapshot_path {snapshot_path} not found")
-    runtime_root.mkdir(parents=True, exist_ok=True)
+        if not snapshot_path.exists():
+            raise FileNotFoundError(f"snapshot_path not found: {snapshot_path}")
 
     token_log_dir = str((project_root / "logs" / "social_bcb").resolve())
     llm = OpenAILLM(
@@ -295,6 +288,9 @@ def main() -> None:
         memos_base_path=str(runtime_root / "memos_home"),
         dedup_by_task_id=True,
     )
+    if snapshot_path is not None:
+        memsvc.load_checkpoint_snapshot(str(snapshot_path))
+        print(f"Loaded snapshot from {snapshot_path}")
 
     sel = BCBSelection(
         subset=args.subset,
@@ -337,6 +333,9 @@ def main() -> None:
         critic_max_retries=int(args.critic_max_retries),
         enable_role_retrieval=not bool(args.disable_role_retrieval),
         enable_repair_loop=not bool(args.disable_repair_loop),
+        q_utility_path=args.q_utility_path,
+        q_private_threshold=args.q_private_threshold,
+        q_social_threshold=args.q_social_threshold,
     )
 
     logger.info("S-MemRL BCB run_dir: %s", run_dir)
@@ -345,3 +344,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

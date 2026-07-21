@@ -1,4 +1,4 @@
-"""
+﻿"""
 BigCodeBench (BCB) multi-epoch runner for MemRL.
 
 This runner implements the same high-level structure used by other benchmarks:
@@ -197,7 +197,7 @@ class BCBRunner:
                     if role_rule:
                         if isinstance(role_rule, dict):
                             pars = []
-                            for fld in ("condition", "action", "avoid", "evidence"):
+                            for fld in ("condition", "action", "do_not_apply_when", "evidence", "risk"):
                                 v = role_rule.get(fld, "").strip()
                                 if v:
                                     pars.append(f"{fld.capitalize()}: {v}")
@@ -623,7 +623,9 @@ class BCBRunner:
                     "epoch": epoch,
                     "phase": phase,
                     "selected_ids": selected_ids,
+                    "selected_memory_map": retrieval.get("selected_memory_map", []),
                     "retrieved_topk_queries": retrieved_topk_queries,
+                    "retrieval_trace": retrieval_trace,
                     "threshold": self._get_retrieve_threshold(),
                 }
             )

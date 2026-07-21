@@ -1841,6 +1841,7 @@ class MemoryService:
             retrieved_queries_payload = []
             retrieved_ids_payload = []
             metadata_list = []
+            
 
             for i in range(n):
                 td = task_descriptions[i]
@@ -1913,6 +1914,12 @@ class MemoryService:
                 meta.setdefault("q_social", social_default)
                 meta.setdefault("q_private_visits", 0)
                 meta.setdefault("q_social_visits", 0)
+                procedural_text = ""
+                if meta.get("memory_type") == "procedural":
+                    procedural_text = str(meta.get("procedural") or "").strip()
+
+                if procedural_text:
+                    td = procedural_text
 
                 # append to parallel lists
                 td_list.append(td[:4096])  # Truncate to avoid excessive length)
@@ -1937,14 +1944,7 @@ class MemoryService:
                         if not role_traj:
                             continue
                         role_label = str(role_memory.get("role") or owner_role).strip()
-                        role_td = "\n\n".join(
-                            [
-                                str(td),
-                                "[S-MemRL ROLE PRIVATE MEMORY KEY]",
-                                f"Owner role: {role_label}",
-                                f"Agent id: {owner_role}",
-                            ]
-                        )
+                        role_td = role_traj
                         role_meta = dict(meta)
                         role_meta.update(
                             {
